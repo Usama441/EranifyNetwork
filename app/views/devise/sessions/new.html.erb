@@ -1,0 +1,627 @@
+<!DOCTYPE html>
+<html lang="en" data-turbo="false">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>EarnifyNetwork - Secure Access</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet">
+    <%= csrf_meta_tags %>
+    <%= stylesheet_link_tag "tailwind", "inter-font", "data-turbo-track": "reload" %>
+    <%= stylesheet_link_tag :app, "data-turbo-track": "reload" %>
+    <%= stylesheet_link_tag "signin_or_signup", "data-turbo-track": "reload" %>
+    <%= javascript_importmap_tags %>
+    <script>
+        // Registration form handling
+        async function handleRegistration(form) {
+            const formData = new FormData(form);
+            const errorDiv = document.getElementById('registration-error');
+            
+            try {
+                const response = await fetch(form.action, {
+                    method: 'POST',
+                    body: formData,
+                    headers: {
+                        'X-CSRF-Token': getCsrfToken()
+                    }
+                });
+                
+                const data = await response.json();
+                
+                if (response.ok) {
+                    // Show verification form
+                    document.getElementById('verification-email').textContent = data.email || 'your email';
+                    showPage('verify');
+                    startResendTimer();
+                } else {
+                    if (errorDiv) {
+                        errorDiv.textContent = data.error || 'Registration failed';
+                        errorDiv.style.display = 'block';
+                    }
+                }
+            } catch (error) {
+                if (errorDiv) {
+                    errorDiv.textContent = 'Something went wrong. Please try again.';
+                    errorDiv.style.display = 'block';
+                }
+            }
+        }
+
+        // Get CSRF token
+        function getCsrfToken() {
+            const token = document.querySelector('meta[name="csrf-token"]');
+            return token ? token.getAttribute('content') : '';
+        }
+
+        // Start resend timer
+        let resendTimer = null;
+        function startResendTimer() {
+            const timerSpan = document.getElementById('resend-timer');
+            const resendLink = document.getElementById('resend-link');
+            
+            if (!timerSpan || !resendLink) return;
+            
+            let seconds = 60;
+            resendLink.style.display = 'none';
+            timerSpan.style.display = 'inline';
+            
+            if (resendTimer) clearInterval(resendTimer);
+            
+            resendTimer = setInterval(() => {
+                seconds--;
+                if (seconds <= 0) {
+                    clearInterval(resendTimer);
+                    timerSpan.style.display = 'none';
+                    resendLink.style.display = 'inline';
+                } else {
+                    timerSpan.textContent = 'Resend code in ' + seconds + 's ';
+                }
+            }, 1000);
+        }
+
+        // Initialize when DOM is ready
+        document.addEventListener('DOMContentLoaded', function() {
+            const registerForm = document.getElementById('register-form');
+            if (registerForm) {
+                registerForm.addEventListener('submit', function(e) {
+                    e.preventDefault();
+                    handleRegistration(this);
+                });
+            }
+        });
+    </script>
+</head>
+<body class="bg-navy-900 text-white font-body">
+
+    <!-- Header -->
+    <%= render 'shared/header' %>
+
+    <div style="padding-top: 80px;"></div>
+
+    <div class="main-container">
+        
+        <!-- LEFT SIDE: Forms -->
+        <div class="auth-section">
+            <div class="bg-orb orb-1"></div>
+            <div class="bg-orb orb-2"></div>
+
+            <div class="auth-container">
+                
+                <!-- LOGIN FORM -->
+                <div id="page-login" class="auth-card page-content active">
+                    <div class="auth-header">
+                        <a href="<%= root_path %>" class="logo">
+                            <div class="logo-icon">
+                                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor">
+                                    <path d="M12 2L2 7l10 5 10-5-10-5z" stroke-linecap="round" stroke-linejoin="round"/>
+                                    <path d="M2 17l10 5 10-5" stroke-linecap="round" stroke-linejoin="round"/>
+                                    <path d="M2 12l10 5 10-5" stroke-linecap="round" stroke-linejoin="round"/>
+                                </svg>
+                            </div>
+                            <span class="logo-text">EarnifyNetwork</span>
+                        </a>
+                        <h1 class="auth-title">Welcome Back</h1>
+                        <p class="auth-subtitle">Login to access your dashboard</p>
+                    </div>
+
+                    <!-- Login error container -->
+                    <div id="login-error" class="error-container" style="display: none;"></div>
+                    
+                    <%= form_for(resource, as: resource_name, url: session_path(resource_name), html: { id: "login-form", "data-turbo": "false" }) do |f| %>
+                        <div class="login-toggle">
+                            <button type="button" class="toggle-btn active" onclick="setLoginRole('earner', this)">Earner</button>
+                            <button type="button" class="toggle-btn" onclick="setLoginRole('advertiser', this)">Advertiser</button>
+                            <%= f.hidden_field :role, id: "login_role", value: "earner" %>
+                        </div>
+
+                        <div class="form-group">
+                            <div class="input-group">
+                                <%= f.email_field :email, class: "form-input", placeholder: "Email Address", autofocus: true, autocomplete: "email", required: true %>
+                                <svg class="input-icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                    <path d="M3 8l7.89 5.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z"/>
+                                </svg>
+                            </div>
+                        </div>
+
+                        <div class="form-group">
+                            <div class="input-group">
+                                <%= f.password_field :password, class: "form-input", placeholder: "Password", autocomplete: "current-password", required: true %>
+                                <svg class="input-icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                    <rect x="3" y="11" width="18" height="11" rx="2" ry="2"/>
+                                    <path d="M7 11V7a5 5 0 0110 0v4"/>
+                                </svg>
+                            </div>
+                        </div>
+
+                        <div class="form-row">
+                            <label class="form-check">
+                                <%= f.check_box :remember_me %>
+                                <span>Remember me</span>
+                            </label>
+                            <a href="#" onclick="showPage('forgot'); return false;" class="forgot-link">Forgot Password?</a>
+                        </div>
+
+                        <%= f.submit "Sign In", class: "btn btn-primary" %>
+                    <% end %>
+
+                    <div class="divider"><span>Or continue with</span></div>
+
+                    <div class="social-login">
+                        <button class="btn btn-social">
+                            <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><path d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z"/><path d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84C3.99 20.53 7.7 23 12 23z"/><path d="M5.84 14.09c-.22-.66-.35-1.36-.35-2.09s.13-1.43.35-2.09V7.07H2.18C1.43 8.55 1 10.22 1 12s.43 3.45 1.18 4.93l2.85-2.22.81-.62z"/><path d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.07l3.66 2.84c.87-2.6 3.3-4.53 6.16-4.53z"/></svg>
+                            Google
+                        </button>
+                        <button class="btn btn-social">
+                            <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><path d="M24 12.073c0-6.627-5.373-12-12-12s-12 5.373-12 12c0 5.99 4.388 10.954 10.125 11.854v-8.385H7.078v-3.47h3.047V9.43c0-3.007 1.792-4.669 4.533-4.669 1.312 0 2.686.235 2.686.235v2.953H15.83c-1.491 0-1.956.925-1.956 1.874v2.25h3.328l-.532 3.47h-2.796v8.385C19.612 23.027 24 18.062 24 12.073z"/></svg>
+                            Facebook
+                        </button>
+                    </div>
+
+                    <div class="auth-footer" style="margin-top: 20px; padding-top: 20px; border-top: 1px solid rgba(255,255,255,0.1);">
+                        <span style="color: #94a3b8;">Don't have an account?</span>
+                        <a href="#" onclick="showPage('register'); return false;" style="color: #fbbf24; font-weight: 700; font-size: 1rem;">Create Account</a>
+                    </div>
+                </div>
+
+                <!-- REGISTER FORM -->
+                <div id="page-register" class="auth-card page-content">
+                    <div class="auth-header">
+                        <a href="#" onclick="showPage('login'); return false;" class="logo">
+                            <div class="logo-icon">
+                                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor">
+                                    <path d="M12 2L2 7l10 5 10-5-10-5z" stroke-linecap="round" stroke-linejoin="round"/>
+                                    <path d="M2 17l10 5 10-5" stroke-linecap="round" stroke-linejoin="round"/>
+                                    <path d="M2 12l10 5 10-5" stroke-linecap="round" stroke-linejoin="round"/>
+                                </svg>
+                            </div>
+                            <span class="logo-text">EarnifyNetwork</span>
+                        </a>
+                        <h1 class="auth-title">Create Account</h1>
+                        <p class="auth-subtitle">Start your journey today</p>
+                    </div>
+
+                    <%= form_for(resource, as: resource_name, url: registration_path(resource_name), html: { id: "register-form", data: { turbo: false } }) do |f| %>
+                        <div class="role-selector-compact">
+                            <div class="role-card">
+                                <%= f.radio_button :role, 'earner', id: "role-user", checked: true, onchange: "updateBenefits()" %>
+                                <label for="role-user" class="role-label-compact">
+                                    <div class="role-title-compact">Earner</div>
+                                    <div class="role-desc-compact">Make Money</div>
+                                </label>
+                            </div>
+                            <div class="role-card">
+                                <%= f.radio_button :role, 'advertiser', id: "role-adv", onchange: "updateBenefits()" %>
+                                <label for="role-adv" class="role-label-compact">
+                                    <div class="role-title-compact">Advertiser</div>
+                                    <div class="role-desc-compact">Promote Brand</div>
+                                </label>
+                            </div>
+                        </div>
+
+                        <div id="benefits-user" class="benefits-box">
+                            <ul class="benefits-list">
+                                <li class="benefit-item">
+                                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><path d="M5 13l4 4L19 7"/></svg>
+                                    Earn up to Rs. 500 daily
+                                </li>
+                            </ul>
+                        </div>
+                        <div id="benefits-adv" class="benefits-box hidden">
+                            <ul class="benefits-list">
+                                <li class="benefit-item">
+                                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><path d="M5 13l4 4L19 7"/></svg>
+                                    Access 50,000+ active users
+                                </li>
+                            </ul>
+                        </div>
+
+                        <div class="form-grid">
+                            <div class="form-group">
+                                <div class="input-group">
+                                    <input type="text" name="user[first_name]" class="form-input" placeholder="First Name" required>
+                                    <svg class="input-icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 21v-2a4 4 0 00-4-4H8a4 4 0 00-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+                                </div>
+                            </div>
+
+                            <div class="form-group">
+                                <div class="input-group">
+                                    <input type="text" name="user[last_name]" class="form-input" placeholder="Last Name" required>
+                                    <svg class="input-icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 21v-2a4 4 0 00-4-4H8a4 4 0 00-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="form-group">
+                            <div class="input-group">
+                                <%= f.email_field :email, class: "form-input", placeholder: "Email Address", autocomplete: "email", required: true %>
+                                <svg class="input-icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 8l7.89 5.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z"/></svg>
+                            </div>
+                        </div>
+
+                        <div class="form-group">
+                            <div class="input-group">
+                                <%= f.password_field :password, class: "form-input", placeholder: "Password (min 6 characters)", autocomplete: "new-password", required: true, minlength: 6 %>
+                                <svg class="input-icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0110 0v4"/></svg>
+                            </div>
+                        </div>
+
+                        <div class="form-group">
+                            <div class="input-group">
+                                <%= f.password_field :password_confirmation, class: "form-input", placeholder: "Confirm Password", autocomplete: "new-password", required: true %>
+                                <svg class="input-icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0110 0v4"/></svg>
+                            </div>
+                        </div>
+
+                        <div class="form-group">
+                            <div class="input-group">
+                                <%= f.telephone_field :phone, class: "form-input", placeholder: "Mobile Number (e.g., 03001234567)", autocomplete: "tel", required: true %>
+                                <svg class="input-icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="5" y="2" width="14" height="20" rx="2" ry="2"/><path d="M12 18h.01"/></svg>
+                            </div>
+                        </div>
+
+                        <!-- Registration error container -->
+                        <div id="registration-error" class="error-container" style="display: none;"></div>
+
+                        <%= f.submit "Create Account", class: "btn btn-primary" %>
+                    <% end %>
+
+                    <div class="auth-footer" style="margin-top: 20px; padding-top: 20px; border-top: 1px solid rgba(255,255,255,0.1);">
+                        <span style="color: #94a3b8;">Already have an account?</span>
+                        <a href="#" onclick="showPage('login'); return false;" style="color: #fbbf24; font-weight: 700; font-size: 1rem;">Sign In</a>
+                    </div>
+                </div>
+
+                <!-- FORGOT PASSWORD -->
+                <div id="page-forgot" class="auth-card page-content">
+                    <div class="auth-header">
+                        <a href="#" onclick="showPage('login'); return false;" class="logo">
+                            <div class="logo-icon">
+                                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor">
+                                    <path d="M12 2L2 7l10 5 10-5-10-5z" stroke-linecap="round" stroke-linejoin="round"/>
+                                    <path d="M2 17l10 5 10-5" stroke-linecap="round" stroke-linejoin="round"/>
+                                    <path d="M2 12l10 5 10-5" stroke-linecap="round" stroke-linejoin="round"/>
+                                </svg>
+                            </div>
+                            <span class="logo-text">EarnifyNetwork</span>
+                        </a>
+                        <h1 class="auth-title">Forgot Password?</h1>
+                        <p class="auth-subtitle">We'll send you reset instructions.</p>
+                    </div>
+
+                    <%= form_for(resource, as: resource_name, url: password_path(resource_name), html: { method: :post }) do |f| %>
+                        <div class="form-group">
+                            <div class="input-group">
+                                <%= f.email_field :email, class: "form-input", placeholder: "Enter your registered email", autofocus: true %>
+                                <svg class="input-icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 8l7.89 5.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z"/></svg>
+                            </div>
+                        </div>
+
+                        <%= f.submit "Send Reset Code", class: "btn btn-primary" %>
+                    <% end %>
+
+                    <div class="auth-footer">
+                        <a href="#" onclick="showPage('login'); return false;">Back to Login</a>
+                    </div>
+                </div>
+
+                <!-- VERIFICATION FORM -->
+                <%= render 'shared/verification_form' %>
+
+            </div>
+        </div>
+
+
+        <!-- RIGHT SIDE: Image Carousel -->
+
+
+        <!-- RIGHT SIDE: Image Carousel -->
+
+        <!-- RIGHT SIDE: Image Carousel -->
+        <div class="carousel-section">
+            <div class="carousel-slide active" style="background-image: url('https://picsum.photos/1200/900?random=1');">
+                <div class="carousel-overlay">
+                    <div class="carousel-content">
+                        <h2>Turn Your Time Into Money</h2>
+                        <p>Complete simple tasks and earn rewards instantly.</p>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="carousel-slide" style="background-image: url('https://picsum.photos/1200/900?random=2');">
+                <div class="carousel-overlay">
+                    <div class="carousel-content">
+                        <h2>Trusted by 50,000+</h2>
+                        <p>Join the fastest growing community in Pakistan.</p>
+                    </div>
+                </div>
+            </div>
+
+            <div class="carousel-slide" style="background-image: url('https://picsum.photos/1200/900?random=3');">
+                <div class="carousel-overlay">
+                    <div class="carousel-content">
+                        <h2>Withdraw Instantly</h2>
+                        <p>Seamless transfers to JazzCash or Bank.</p>
+                    </div>
+                </div>
+            </div>
+
+            <div class="carousel-slide" style="background-image: url('https://picsum.photos/1200/900?random=4');">
+                <div class="carousel-overlay">
+                    <div class="carousel-content">
+                        <h2>Grow Your Business</h2>
+                        <p>Get real engagement from active users.</p>
+                    </div>
+                </div>
+            </div>
+
+            <div class="carousel-slide" style="background-image: url('https://picsum.photos/1200/900?random=5');">
+                <div class="carousel-overlay">
+                    <div class="carousel-content">
+                        <h2>Safe & Secure</h2>
+                        <p>Your data and earnings are protected.</p>
+                    </div>
+                </div>
+            </div>
+
+            <div class="carousel-dots">
+                <button class="dot active" onclick="goToSlide(0)"></button>
+                <button class="dot" onclick="goToSlide(1)"></button>
+                <button class="dot" onclick="goToSlide(2)"></button>
+                <button class="dot" onclick="goToSlide(3)"></button>
+                <button class="dot" onclick="goToSlide(4)"></button>
+            </div>
+        </div>
+    </div>
+
+ 
+
+    <!-- Footer -->
+    <%= render 'shared/footer' %>
+
+    <script>
+        /* ==========================================
+           CAROUSEL LOGIC
+           ========================================== */
+        let currentSlide = 0;
+        const slides = document.querySelectorAll('.carousel-slide');
+        const dots = document.querySelectorAll('.dot');
+        const totalSlides = slides.length;
+
+        function showSlide(index) {
+            if (index >= totalSlides) index = 0;
+            if (index < 0) index = totalSlides - 1;
+
+            slides.forEach(slide => slide.classList.remove('active'));
+            slides[index].classList.add('active');
+
+            dots.forEach(dot => dot.classList.remove('active'));
+            dots[index].classList.add('active');
+
+            currentSlide = index;
+        }
+
+        function nextSlide() { showSlide(currentSlide + 1); }
+        function goToSlide(index) { showSlide(index); }
+
+        setInterval(nextSlide, 6000);
+
+
+        /* ==========================================
+           PAGE SWITCHING LOGIC
+           ========================================== */
+        function showPage(pageId) {
+            document.querySelectorAll('.page-content').forEach(page => {
+                page.classList.remove('active');
+            });
+            
+            const target = document.getElementById('page-' + pageId);
+            if(target) {
+                target.classList.add('active');
+            }
+        }
+
+        /* ==========================================
+           ROLE & BUTTON SWITCHING
+           ========================================== */
+        function updateBenefits() {
+            var isUser = document.getElementById('role-user').checked;
+            if(isUser) {
+                document.getElementById('benefits-user').classList.remove('hidden');
+                document.getElementById('benefits-adv').classList.add('hidden');
+            } else {
+                document.getElementById('benefits-user').classList.add('hidden');
+                document.getElementById('benefits-adv').classList.remove('hidden');
+            }
+        }
+
+        function setLoginRole(role, btn) {
+            btn.parentElement.querySelectorAll('.toggle-btn').forEach(b => b.classList.remove('active'));
+            btn.classList.add('active');
+            document.getElementById('login_role').value = role;
+        }
+
+        /* ==========================================
+           LOGIN FORM HANDLING
+           ========================================== */
+        document.addEventListener('DOMContentLoaded', function() {
+            const loginForm = document.getElementById('login-form');
+            const loginErrorDiv = document.getElementById('login-error');
+            
+            if (loginForm) {
+                loginForm.addEventListener('submit', async function(e) {
+                    e.preventDefault();
+                    
+                    // Clear previous errors
+                    if (loginErrorDiv) {
+                        loginErrorDiv.style.display = 'none';
+                        loginErrorDiv.innerHTML = '';
+                    }
+                    
+                    const formData = new FormData(loginForm);
+                    
+                    try {
+                        const response = await fetch(loginForm.action, {
+                            method: 'POST',
+                            body: formData,
+                            headers: {
+                                'X-CSRF-Token': getCsrfToken(),
+                                'Accept': 'application/json'
+                            }
+                        });
+                        
+                        // Check if response is JSON
+                        const contentType = response.headers.get('content-type');
+                        if (contentType && contentType.includes('application/json')) {
+                            const data = await response.json();
+                            
+                            if (data.success) {
+                                // Redirect to dashboard
+                                if (data.redirect) {
+                                    window.location.href = data.redirect;
+                                } else {
+                                    window.location.href = '/';
+                                }
+                            } else if (data.needs_verification) {
+                                // User needs to verify email - show verification form
+                                const emailDisplay = document.getElementById('verification-email');
+                                if (emailDisplay && data.email) {
+                                    emailDisplay.textContent = data.email;
+                                }
+                                showPage('verify');
+                                if (typeof startResendTimer === 'function') {
+                                    startResendTimer();
+                                }
+                            } else {
+                                // Show error
+                                if (loginErrorDiv) {
+                                    loginErrorDiv.innerHTML = '<div style="color: #ef4444; background: rgba(239, 68, 68, 0.1); border: 1px solid rgba(239, 68, 68, 0.3); padding: 10px; border-radius: 8px;">' + (data.error || 'Invalid email or password.') + '</div>';
+                                    loginErrorDiv.style.display = 'block';
+                                }
+                            }
+                        } else {
+                            // Response is HTML - likely a redirect, just reload the page
+                            window.location.reload();
+                        }
+                    } catch (error) {
+                        console.error('Login error:', error);
+                        if (loginErrorDiv) {
+                            loginErrorDiv.innerHTML = '<div style="color: #ef4444; background: rgba(239, 68, 68, 0.1); border: 1px solid rgba(239, 68, 68, 0.3); padding: 10px; border-radius: 8px;">Something went wrong. Please try again.</div>';
+                            loginErrorDiv.style.display = 'block';
+                        }
+                    }
+                });
+            }
+            
+            // REGISTRATION FORM HANDLING
+            const registerForm = document.getElementById('register-form');
+            const regErrorDiv = document.getElementById('registration-error');
+            
+            if (registerForm) {
+                // Clear errors on input
+                registerForm.querySelectorAll('.form-input').forEach(input => {
+                    input.addEventListener('input', function() {
+                        this.style.borderColor = '';
+                        if (regErrorDiv) {
+                            regErrorDiv.style.display = 'none';
+                            regErrorDiv.innerHTML = '';
+                        }
+                    });
+                });
+                
+                registerForm.addEventListener('submit', async function(e) {
+                    e.preventDefault();
+                    
+                    // Clear previous errors
+                    registerForm.querySelectorAll('.form-input').forEach(input => input.style.borderColor = '');
+                    if (regErrorDiv) {
+                        regErrorDiv.style.display = 'none';
+                        regErrorDiv.innerHTML = '';
+                    }
+                    
+                    const formData = new FormData(registerForm);
+                    
+                    try {
+                        const response = await fetch(registerForm.action, {
+                            method: 'POST',
+                            body: formData,
+                            headers: {
+                                'X-CSRF-Token': getCsrfToken()
+                            }
+                        });
+                        
+                        const data = await response.json();
+                        
+                        if (data.success) {
+                            // Show verification form
+                            const emailDisplay = document.getElementById('verification-email');
+                            if (emailDisplay && data.email) {
+                                emailDisplay.textContent = data.email;
+                            }
+                            showPage('verify');
+                            startResendTimer();
+                        } else if (data.errors) {
+                            // Show errors
+                            if (regErrorDiv) {
+                                let errorHtml = '<ul style="list-style: none; padding: 0; margin: 0;">';
+                                data.errors.forEach(function(error) {
+                                    errorHtml += '<li style="color: #ef4444; background: rgba(239, 68, 68, 0.1); border: 1px solid rgba(239, 68, 68, 0.3); padding: 10px; border-radius: 8px; margin-bottom: 10px;">' + error + '</li>';
+                                });
+                                errorHtml += '</ul>';
+                                regErrorDiv.innerHTML = errorHtml;
+                                regErrorDiv.style.display = 'block';
+                            }
+                            
+                            // Highlight error fields
+                            if (data.error_fields) {
+                                data.error_fields.forEach(function(field) {
+                                    const input = registerForm.querySelector('[name*="' + field + '"]');
+                                    if (input) {
+                                        input.style.borderColor = '#ef4444';
+                                    }
+                                });
+                            }
+                        } else {
+                            if (regErrorDiv) {
+                                regErrorDiv.innerHTML = '<div style="color: #ef4444; background: rgba(239, 68, 68, 0.1); border: 1px solid rgba(239, 68, 68, 0.3); padding: 10px; border-radius: 8px;">' + (data.error || 'Registration failed') + '</div>';
+                                regErrorDiv.style.display = 'block';
+                            }
+                        }
+                    } catch (error) {
+                        console.error('Registration error:', error);
+                        if (regErrorDiv) {
+                            regErrorDiv.innerHTML = '<div style="color: #ef4444; background: rgba(239, 68, 68, 0.1); border: 1px solid rgba(239, 68, 68, 0.3); padding: 10px; border-radius: 8px;">Something went wrong. Please try again.</div>';
+                            regErrorDiv.style.display = 'block';
+                        }
+                    }
+                });
+            }
+        });
+
+        function getCsrfToken() {
+            const token = document.querySelector('meta[name="csrf-token"]');
+            return token ? token.getAttribute('content') : '';
+        }
+    </script>
+</body>
+</html>

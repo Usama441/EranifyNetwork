@@ -1,0 +1,172 @@
+/* ==========================================
+   FORM COMPONENTS
+   ========================================== */
+.form-group { 
+    margin-bottom: var(--space-4); 
+}
+
+.form-label { 
+    display: block; 
+    margin-bottom: var(--space-2); 
+    font-size: var(--text-sm); 
+    font-weight: 500; 
+    color: var(--color-text-main); 
+}
+
+.form-input {
+    width: 100%;
+    padding: var(--space-3) var(--space-4);
+    background: var(--bg-body);
+    border: 1px solid var(--border-color);
+    border-radius: 8px;
+    color: var(--color-text-main);
+    font-family: var(--font-body);
+    font-size: var(--text-sm);
+    transition: border-color 0.2s;
+}
+
+.form-input:focus { 
+    outline: none; 
+    border-color: var(--color-primary); 
+}
+
+.form-input::placeholder {
+    color: var(--color-text-muted);
+}
+
+/* Select */
+.form-select {
+    appearance: none;
+    background: var(--bg-card);
+    border: 1px solid var(--border-color);
+    color: var(--color-text-main);
+    padding: var(--space-3) var(--space-4);
+    padding-right: 40px;
+    border-radius: 8px;
+    font-family: var(--font-body);
+    font-size: var(--text-sm);
+    cursor: pointer;
+    min-width: 150px;
+}
+
+.select-wrap { 
+    position: relative; 
+}
+
+.select-wrap::after {
+    content: '▼';
+    font-size: 0.7rem;
+    color: var(--color-text-muted);
+    position: absolute;
+    right: var(--space-4);
+    top: 50%;
+    transform: translateY(-50%);
+    pointer-events: none;
+}
+
+/* Textarea */
+.form-textarea {
+    width: 100%;
+    min-height: 100px;
+    padding: var(--space-3) var(--space-4);
+    background: var(--bg-body);
+    border: 1px solid var(--border-color);
+    border-radius: 8px;
+    color: var(--color-text-main);
+    font-family: var(--font-body);
+    font-size: var(--text-sm);
+    resize: vertical;
+}
+
+.form-textarea:focus {
+    outline: none;
+    border-color: var(--color-primary);
+}
+
+/* Checkbox & Radio */
+.form-check {
+    display: flex;
+    align-items: center;
+    gap: var(--space-2);
+    cursor: pointer;
+}
+
+.form-check-input {
+    width: 18px;
+    height: 18px;
+    accent-color: var(--color-primary);
+    cursor: pointer;
+}
+
+.form-check-label {
+    font-size: var(--text-sm);
+    color: var(--color-text-main);
+}
+
+/* Form Helpers */
+.form-text {
+    font-size: var(--text-xs);
+    color: var(--color-text-muted);
+    margin-top: var(--space-1);
+}
+
+.form-error {
+    font-size: var(--text-xs);
+    color: var(--color-danger);
+    margin-top: var(--space-1);
+}
+
+/* Payment Method Selector */
+.method-selector {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: var(--space-3);
+    margin-bottom: var(--space-4);
+}
+
+.method-card {
+    border: 1px solid var(--border-color);
+    padding: var(--space-4);
+    text-align: center;
+    border-radius: var(--card-radius);
+    cursor: pointer;
+    transition: all 0.2s;
+}
+
+.method-card:hover {
+    border-color: rgba(255,255,255,0.2);
+}
+
+.method-card.selected { 
+    border-color: var(--color-primary); 
+    background: rgba(251, 191, 36, 0.05); 
+}
+
+.method-card h4 { 
+    font-size: var(--text-sm); 
+    margin-top: var(--space-2); 
+}
+
+.method-card-icon {
+    width: 40px;
+    height: 40px;
+    border-radius: 8px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin: 0 auto;
+    font-weight: 800;
+    color: white;
+}
+
+.method-card-icon.jazzcash {
+    background: linear-gradient(135deg, #ef4444, #dc2626);
+}
+
+.method-card-icon.easypaisa {
+    background: linear-gradient(135deg, #22c55e, #16a34a);
+}
+
+.method-card-icon.bank {
+    background: linear-gradient(135deg, #3b82f6, #1d4ed8);
+}

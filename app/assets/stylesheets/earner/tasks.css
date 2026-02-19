@@ -1,0 +1,164 @@
+/* ==========================================
+   TASK COMPONENTS
+   ========================================== */
+
+/* Task List */
+.task-list { 
+    display: flex; 
+    flex-direction: column; 
+    gap: var(--space-3); 
+}
+
+/* Task Item */
+.task-item {
+    display: flex;
+    align-items: center;
+    padding: var(--space-4);
+    background: var(--bg-card);
+    border: 1px solid var(--border-color);
+    border-radius: var(--card-radius);
+    gap: var(--space-4);
+    transition: all 0.2s;
+    cursor: pointer;
+}
+
+.task-item:hover { 
+    border-color: var(--color-primary); 
+}
+
+.task-icon {
+    width: 48px; 
+    height: 48px;
+    border-radius: 10px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    color: white;
+}
+
+.task-icon svg { 
+    width: 24px; 
+    height: 24px; 
+    stroke-width: 2; 
+}
+
+.task-details { 
+    flex: 1; 
+    min-width: 0;
+}
+
+.task-title { 
+    font-weight: 600; 
+    font-size: var(--text-base); 
+    margin-bottom: 4px; 
+}
+
+.task-meta { 
+    display: flex; 
+    gap: var(--space-3); 
+    font-size: var(--text-xs); 
+    color: var(--color-text-muted); 
+}
+
+.task-reward { 
+    text-align: right; 
+    flex-shrink: 0;
+}
+
+.task-points { 
+    font-weight: 700; 
+    color: var(--color-primary); 
+    font-size: var(--text-base);
+}
+
+.task-time { 
+    font-size: 0.75rem; 
+    color: var(--color-text-muted); 
+}
+
+/* Status Badges */
+.status-badge {
+    padding: 4px 8px;
+    border-radius: 4px;
+    font-size: 0.7rem;
+    font-weight: 600;
+    text-transform: uppercase;
+}
+
+.status-approved { 
+    background: rgba(52, 211, 153, 0.1); 
+    color: var(--color-accent); 
+}
+
+.status-pending { 
+    background: rgba(251, 191, 36, 0.1); 
+    color: var(--color-primary); 
+}
+
+.status-rejected { 
+    background: rgba(248, 113, 113, 0.1); 
+    color: var(--color-danger); 
+}
+
+/* Task Filters */
+.filter-bar {
+    display: flex;
+    gap: var(--space-4);
+    margin-bottom: var(--space-4);
+    flex-wrap: wrap;
+}
+
+.filter-bar .select-wrap select {
+    appearance: none;
+    background: var(--bg-card);
+    border: 1px solid var(--border-color);
+    color: var(--color-text-main);
+    padding: var(--space-2) var(--space-4);
+    padding-right: 36px;
+    border-radius: 6px;
+    font-family: var(--font-body);
+    font-size: var(--text-sm);
+    cursor: pointer;
+    min-width: 140px;
+}
+
+/* Task Type Colors */
+.task-type-social { background: #e1306c; }
+.task-type-video { background: #ff0000; }
+.task-type-app { background: #3ddc84; }
+.task-type-web { background: #4285f4; }
+
+/* Task Card Grid */
+.task-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+    gap: var(--space-4);
+}
+
+/* Proof Form */
+.proof-form {
+    margin-top: var(--space-4);
+    padding-top: var(--space-4);
+    border-top: 1px solid var(--border-light);
+}
+
+.proof-upload {
+    border: 2px dashed var(--border-color);
+    border-radius: 8px;
+    padding: var(--space-5);
+    text-align: center;
+    cursor: pointer;
+    transition: border-color 0.2s;
+}
+
+.proof-upload:hover {
+    border-color: var(--color-primary);
+}
+
+.proof-upload-icon {
+    width: 48px;
+    height: 48px;
+    margin: 0 auto var(--space-3);
+    color: var(--color-text-muted);
+}

@@ -1,0 +1,8 @@
+<!-- Recent Activity Card -->
+<div class="card col-span-2 row-span-2" data-card-id="recent-activity">
+    <div class="card-header">
+        <h3 class="card-title">Recent Activity</h3>
+        <%= link_to 'View All', earner_my_tasks_path, data: { turbo_frame: 'dashboard_content' }, style: 'color: var(--color-primary); text-decoration: none; font-size: var(--text-xs);' %>
+    </div>
+    <%= render 'earner/dashboard/recent_tasks', tasks: tasks %>
+</div>

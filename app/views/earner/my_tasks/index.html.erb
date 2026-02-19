@@ -1,0 +1,43 @@
+<% content_for :page_title, 'My Tasks' %>
+
+<!-- Filter Tabs -->
+<div class="filter-tabs" style="display: flex; gap: var(--space-2); margin-bottom: var(--space-4);">
+    <%= link_to 'All', earner_my_tasks_path, class: 'btn btn-outline active', style: 'padding: var(--space-2) var(--space-4); font-size: var(--text-sm);' %>
+    <%= link_to 'Pending', '#', class: 'btn btn-outline', style: 'padding: var(--space-2) var(--space-4); font-size: var(--text-sm);' %>
+    <%= link_to 'Approved', '#', class: 'btn btn-outline', style: 'padding: var(--space-2) var(--space-4); font-size: var(--text-sm);' %>
+    <%= link_to 'Rejected', '#', class: 'btn btn-outline', style: 'padding: var(--space-2) var(--space-4); font-size: var(--text-sm);' %>
+</div>
+
+<!-- Task List -->
+<div class="card">
+    <div class="card-header">
+        <h3 class="card-title">Task History</h3>
+    </div>
+    <div class="tx-list">
+        <% @tasks.each do |task| %>
+            <div class="tx-item">
+                <div>
+                    <div class="tx-desc"><%= task[:title] %></div>
+                    <div class="tx-date"><%= task[:date] %></div>
+                </div>
+                <div style="text-align: right;">
+                    <span class="status-badge status-<%= task[:status] %>"><%= task[:status].capitalize %></span>
+                    <div class="tx-amount <%= task[:status] == 'approved' ? 'credit' : 'debit' %>">
+                        <%= task[:status] == 'approved' ? '+' : '' %><%= task[:points] %> Pts
+                    </div>
+                </div>
+            </div>
+        <% end %>
+    </div>
+</div>
+
+<% if @tasks.empty? %>
+    <div class="empty-state" style="text-align: center; padding: var(--space-8);">
+        <svg width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="var(--color-text-muted)" stroke-width="1.5" style="margin: 0 auto var(--space-4);">
+            <path d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2"/>
+        </svg>
+        <h3 style="color: var(--color-text-main); margin-bottom: var(--space-2);">No Tasks Completed Yet</h3>
+        <p style="color: var(--color-text-muted); margin-bottom: var(--space-4);">Start completing tasks to earn points!</p>
+        <%= link_to 'Browse Tasks', earner_tasks_path, data: { turbo_frame: 'dashboard_content' }, class: 'btn btn-primary' %>
+    </div>
+<% end %>

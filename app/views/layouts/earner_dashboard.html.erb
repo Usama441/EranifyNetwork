@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="csrf-token" content="<%= form_authenticity_token %>">
+    <title><%= content_for(:title) || 'Dashboard' %> - EarnifyNetwork</title>
+    
+    <!-- Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet">
+    
+    <!-- Styles -->
+    <%= stylesheet_link_tag "tailwind", "data-turbo-track": "reload" %>
+    <%= stylesheet_link_tag "earner_dashboard", "data-turbo-track": "reload" %>
+    <%= javascript_importmap_tags %>
+</head>
+<body>
+    <div class="app-layout">
+        <!-- Fixed Sidebar -->
+        <%= render 'earner/shared/sidebar' %>
+        
+        <!-- Main Area -->
+        <div class="main-area">
+            <!-- Fixed Topbar -->
+            <%= render 'earner/shared/topbar' %>
+            
+            <!-- Turbo Frame Content -->
+            <div class="content-view">
+                <%= turbo_frame_tag "dashboard_content" do %>
+                    <%= yield %>
+                <% end %>
+            </div>
+        </div>
+    </div>
+
+    <!-- Floating Utility Menu -->
+    <%= render 'shared/utility_menu' %>
+
+    <script>
+        // Mobile sidebar toggle
+        function toggleSidebar() {
+            document.getElementById('sidebar').classList.toggle('open');
+        }
+
+        // Sidebar dropdown toggle
+        function toggleDropdown(btn) {
+            const dropdown = btn.closest('.nav-item-has-dropdown');
+            dropdown.classList.toggle('open');
+        }
+
+        // Close sidebar when clicking outside on mobile
+        document.addEventListener('click', function(e) {
+            const sidebar = document.getElementById('sidebar');
+            const menuBtn = document.querySelector('.mobile-menu-btn');
+            if (sidebar && !sidebar.contains(e.target) && !menuBtn.contains(e.target)) {
+                sidebar.classList.remove('open');
+            }
+        });
+    </script>
+</body>
+</html>

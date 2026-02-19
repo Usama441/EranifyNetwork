@@ -1,0 +1,188 @@
+<!-- VERIFICATION FORM -->
+<div id="page-verify" class="auth-card page-content">
+    <div class="auth-header" style="text-align: center; margin-bottom: 20px;">
+        <h1 class="auth-title" style="color: #ffffff; font-size: 1.5rem; margin-bottom: 10px;">Verify Your Email</h1>
+        <p class="auth-subtitle" style="color: #94a3b8;">We sent a verification code to</p>
+        <p style="color: #fbbf24; font-weight: 600;" id="verification-email">your email</p>
+    </div>
+
+    <!-- OTP Input Container -->
+    <div class="otp-container" style="display: flex; justify-content: center; gap: 10px; margin: 25px 0;">
+        <input type="text" class="otp-input" maxlength="1" data-index="0" oninput="handleOtpInput(this)" onkeydown="handleOtpKeydown(this, event)" style="width: 45px; height: 55px; text-align: center; font-size: 24px; font-weight: 600; background: rgba(255,255,255,0.05); border: 2px solid #334155; border-radius: 12px; color: #ffffff; outline: none; transition: all 0.3s;">
+        <input type="text" class="otp-input" maxlength="1" data-index="1" oninput="handleOtpInput(this)" onkeydown="handleOtpKeydown(this, event)" style="width: 45px; height: 55px; text-align: center; font-size: 24px; font-weight: 600; background: rgba(255,255,255,0.05); border: 2px solid #334155; border-radius: 12px; color: #ffffff; outline: none; transition: all 0.3s;">
+        <input type="text" class="otp-input" maxlength="1" data-index="2" oninput="handleOtpInput(this)" onkeydown="handleOtpKeydown(this, event)" style="width: 45px; height: 55px; text-align: center; font-size: 24px; font-weight: 600; background: rgba(255,255,255,0.05); border: 2px solid #334155; border-radius: 12px; color: #ffffff; outline: none; transition: all 0.3s;">
+        <input type="text" class="otp-input" maxlength="1" data-index="3" oninput="handleOtpInput(this)" onkeydown="handleOtpKeydown(this, event)" style="width: 45px; height: 55px; text-align: center; font-size: 24px; font-weight: 600; background: rgba(255,255,255,0.05); border: 2px solid #334155; border-radius: 12px; color: #ffffff; outline: none; transition: all 0.3s;">
+        <input type="text" class="otp-input" maxlength="1" data-index="4" oninput="handleOtpInput(this)" onkeydown="handleOtpKeydown(this, event)" style="width: 45px; height: 55px; text-align: center; font-size: 24px; font-weight: 600; background: rgba(255,255,255,0.05); border: 2px solid #334155; border-radius: 12px; color: #ffffff; outline: none; transition: all 0.3s;">
+        <input type="text" class="otp-input" maxlength="1" data-index="5" oninput="handleOtpInput(this)" onkeydown="handleOtpKeydown(this, event)" style="width: 45px; height: 55px; text-align: center; font-size: 24px; font-weight: 600; background: rgba(255,255,255,0.05); border: 2px solid #334155; border-radius: 12px; color: #ffffff; outline: none; transition: all 0.3s;">
+    </div>
+
+    <!-- Error Message -->
+    <div id="otp-error" style="display: none; color: #ef4444; background: rgba(239, 68, 68, 0.15); border: 2px solid #ef4444; border-radius: 8px; padding: 12px; text-align: center; margin-bottom: 16px; font-size: 0.95rem;"></div>
+    
+    <!-- Success Message -->
+    <div id="otp-success" style="display: none; color: #22c55e; background: rgba(34, 197, 94, 0.15); border: 2px solid #22c55e; border-radius: 8px; padding: 12px; text-align: center; margin-bottom: 16px; font-size: 0.95rem;"></div>
+
+    <!-- Verify Button -->
+    <button type="button" onclick="submitVerification()" style="width: 100%; padding: 14px; background: linear-gradient(135deg, #fbbf24, #d97706); border: none; border-radius: 12px; color: #0a0f1c; font-weight: 600; font-size: 1rem; cursor: pointer; transition: all 0.3s;">Verify Email</button>
+
+    <!-- Resend Section -->
+    <div style="text-align: center; margin-top: 20px;">
+        <span id="resend-timer" style="color: #94a3b8;">Resend code in 60s</span>
+        <a href="#" id="resend-link" onclick="resendCode(); return false;" style="display: none; color: #fbbf24; font-weight: 600; cursor: pointer;">Resend Code</a>
+    </div>
+</div>
+
+<script>
+// OTP Input handling
+function handleOtpInput(input) {
+    const value = input.value;
+    
+    // Only allow numbers
+    if (!/^\d*$/.test(value)) {
+        input.value = '';
+        return;
+    }
+    
+    // Move to next input if value is entered
+    if (value.length === 1) {
+        input.style.borderColor = '#fbbf24';
+        const index = parseInt(input.dataset.index);
+        if (index < 5) {
+            const nextInput = document.querySelector('.otp-input[data-index="' + (index + 1) + '"]');
+            if (nextInput) nextInput.focus();
+        }
+    }
+    
+    // Clear error message
+    const errorDiv = document.getElementById('otp-error');
+    if (errorDiv) errorDiv.style.display = 'none';
+}
+
+function handleOtpKeydown(input, event) {
+    const index = parseInt(input.dataset.index);
+    
+    // Handle backspace
+    if (event.key === 'Backspace' && input.value === '' && index > 0) {
+        const prevInput = document.querySelector('.otp-input[data-index="' + (index - 1) + '"]');
+        if (prevInput) {
+            prevInput.focus();
+        }
+    }
+}
+
+function getOtpCode() {
+    const inputs = document.querySelectorAll('.otp-input');
+    let code = '';
+    inputs.forEach(input => {
+        code += input.value;
+    });
+    return code;
+}
+
+function submitVerification() {
+    const code = getOtpCode();
+    const errorDiv = document.getElementById('otp-error');
+    
+    if (code.length !== 6) {
+        if (errorDiv) {
+            errorDiv.textContent = 'Please enter all 6 digits';
+            errorDiv.style.display = 'block';
+        }
+        return;
+    }
+    
+    fetch('/verify-code', {
+        method: 'POST',
+        headers: {
+            'Content-Type': 'application/x-www-form-urlencoded',
+            'X-CSRF-Token': document.querySelector('meta[name="csrf-token"]')?.getAttribute('content') || ''
+        },
+        body: 'verification_code=' + code
+    })
+    .then(response => response.json())
+    .then(data => {
+        if (data.success) {
+            // Redirect to dashboard
+            window.location.href = data.redirect || '/';
+        } else {
+            if (errorDiv) {
+                errorDiv.textContent = data.error || 'Invalid verification code';
+                errorDiv.style.display = 'block';
+            }
+        }
+    })
+    .catch(error => {
+        console.error('Error:', error);
+        if (errorDiv) {
+            errorDiv.textContent = 'Something went wrong. Please try again.';
+            errorDiv.style.display = 'block';
+        }
+    });
+}
+
+let resendTimer = null;
+function startResendTimer() {
+    const timerSpan = document.getElementById('resend-timer');
+    const resendLink = document.getElementById('resend-link');
+    
+    if (!timerSpan || !resendLink) return;
+    
+    let seconds = 60;
+    resendLink.style.display = 'none';
+    timerSpan.style.display = 'inline';
+    
+    if (resendTimer) clearInterval(resendTimer);
+    
+    resendTimer = setInterval(() => {
+        seconds--;
+        if (seconds <= 0) {
+            clearInterval(resendTimer);
+            timerSpan.style.display = 'none';
+            resendLink.style.display = 'inline';
+        } else {
+            timerSpan.textContent = 'Resend code in ' + seconds + 's';
+        }
+    }, 1000);
+}
+
+function resendCode() {
+    const errorDiv = document.getElementById('otp-error');
+    
+    fetch('/resend-code', {
+        method: 'POST',
+        headers: {
+            'X-CSRF-Token': document.querySelector('meta[name="csrf-token"]')?.getAttribute('content') || ''
+        }
+    })
+    .then(response => response.json())
+    .then(data => {
+        if (data.success) {
+            startResendTimer();
+            // Clear OTP inputs
+            document.querySelectorAll('.otp-input').forEach(input => {
+                input.value = '';
+                input.style.borderColor = '#334155';
+            });
+            document.querySelector('.otp-input[data-index="0"]')?.focus();
+        } else {
+            if (errorDiv) {
+                errorDiv.textContent = data.error || 'Could not resend code';
+                errorDiv.style.display = 'block';
+            }
+        }
+    })
+    .catch(error => {
+        console.error('Error:', error);
+        if (errorDiv) {
+            errorDiv.textContent = 'Something went wrong. Please try again.';
+            errorDiv.style.display = 'block';
+        }
+    });
+}
+
+// Start timer when page loads
+document.addEventListener('DOMContentLoaded', function() {
+    startResendTimer();
+    document.querySelector('.otp-input[data-index="0"]')?.focus();
+});
+</script>

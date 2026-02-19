@@ -1,0 +1,41 @@
+<!-- Referrals Card -->
+<div class="card col-span-2" data-card-id="referrals">
+    <div class="card-header">
+        <h3 class="card-title">Referrals</h3>
+        <%= link_to 'Invite Friends', earner_referrals_path, style: 'color: var(--color-primary); text-decoration: none; font-size: var(--text-xs);' %>
+    </div>
+    <div style="display: flex; gap: var(--space-3); margin-bottom: var(--space-3);">
+        <div style="flex: 1; text-align: center; padding: var(--space-2); background: rgba(139, 92, 246, 0.1); border-radius: 8px;">
+            <div style="font-size: var(--text-xl); font-weight: 700; color: var(--color-purple);"><%= referral_stats[:total] %></div>
+            <div style="font-size: 0.7rem; color: var(--color-text-muted);">Total</div>
+        </div>
+        <div style="flex: 1; text-align: center; padding: var(--space-2); background: rgba(52, 211, 153, 0.1); border-radius: 8px;">
+            <div style="font-size: var(--text-xl); font-weight: 700; color: var(--color-accent);"><%= referral_stats[:active] %></div>
+            <div style="font-size: 0.7rem; color: var(--color-text-muted);">Active</div>
+        </div>
+        <div style="flex: 1; text-align: center; padding: var(--space-2); background: rgba(251, 191, 36, 0.1); border-radius: 8px;">
+            <div style="font-size: var(--text-xl); font-weight: 700; color: var(--color-primary);">Rs. <%= referral_stats[:earned] %></div>
+            <div style="font-size: 0.7rem; color: var(--color-text-muted);">Earned</div>
+        </div>
+    </div>
+    <% if recent_referrals.any? %>
+        <div class="tx-list">
+            <% recent_referrals.first(3).each do |ref| %>
+                <div class="tx-item" style="padding: var(--space-2) 0;">
+                    <div style="display: flex; align-items: center; gap: var(--space-2);">
+                        <div style="width: 28px; height: 28px; border-radius: 50%; background: rgba(139, 92, 246, 0.1); display: flex; align-items: center; justify-content: center;">
+                            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="var(--color-purple)" stroke-width="2">
+                                <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/>
+                            </svg>
+                        </div>
+                        <div>
+                            <div class="tx-desc" style="font-size: var(--text-sm);"><%= ref[:name] %></div>
+                            <div class="tx-date"><%= ref[:date] %></div>
+                        </div>
+                    </div>
+                    <span class="status-badge status-<%= ref[:status] %>"><%= ref[:status].capitalize %></span>
+                </div>
+            <% end %>
+        </div>
+    <% end %>
+</div>

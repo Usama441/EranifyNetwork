@@ -1,0 +1,49 @@
+<!-- Withdrawal History Card -->
+<div class="card col-span-4" data-card-id="withdrawal-history">
+    <div class="card-header">
+        <h3 class="card-title">Withdrawal History</h3>
+        <%= link_to 'View All', earner_wallet_path, data: { turbo_frame: 'dashboard_content' }, style: 'color: var(--color-primary); text-decoration: none; font-size: var(--text-xs);' %>
+    </div>
+
+    <% if withdrawal_history.any? %>
+        <!-- Table Header -->
+        <div class="wd-history-header">
+            <span>Payment Method</span>
+            <span>Date</span>
+            <span>Amount</span>
+            <span>Status</span>
+        </div>
+        <div class="tx-list">
+            <% withdrawal_history.each do |wd| %>
+                <div class="wd-history-row">
+                    <div style="display: flex; align-items: center; gap: var(--space-2);">
+                        <div class="tx-icon withdrawal">
+                            <%= image_tag "payments_logo/#{wd[:icon]}", alt: wd[:method], style: 'width: 24px; height: 24px; object-fit: contain; border-radius: 4px;' %>
+                        </div>
+                        <span class="tx-desc"><%= wd[:method] %></span>
+                    </div>
+                    <div class="tx-date"><%= wd[:date] %></div>
+                    <div class="tx-amount debit">- Rs. <%= number_with_delimiter(wd[:amount]) %></div>
+                    <div>
+                        <% if wd[:status] == 'approved' %>
+                            <span class="status-badge status-approved">Approved</span>
+                        <% elsif wd[:status] == 'pending' %>
+                            <span class="status-badge status-pending">Pending</span>
+                        <% else %>
+                            <span class="status-badge status-rejected">Rejected</span>
+                        <% end %>
+                    </div>
+                </div>
+            <% end %>
+        </div>
+    <% else %>
+        <div style="text-align: center; padding: var(--space-6); color: var(--color-text-muted);">
+            <svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" style="margin: 0 auto var(--space-3); display: block; opacity: 0.5;">
+                <rect x="2" y="4" width="20" height="16" rx="2"/>
+                <path d="M12 9v6M9 12h6"/>
+            </svg>
+            <p style="font-size: var(--text-sm); margin: 0;">No withdrawals yet</p>
+            <p style="font-size: 0.7rem; margin-top: var(--space-1); opacity: 0.7;">Complete tasks to start earning</p>
+        </div>
+    <% end %>
+</div>

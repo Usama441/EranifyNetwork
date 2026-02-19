@@ -1,0 +1,73 @@
+<% content_for :page_title, 'Available Tasks' %>
+
+<!-- Page Header with Category Title -->
+<div style="margin-bottom: var(--space-4);">
+    <h2 style="font-size: 1.25rem; font-weight: 600; color: var(--color-text-main); margin: 0;">
+        <% case @category %>
+        <% when 'social' %>
+            Social Tasks
+        <% when 'video' %>
+            Video Tasks
+        <% when 'app' %>
+            App Tasks
+        <% else %>
+            All Available Tasks
+        <% end %>
+    </h2>
+    <p style="font-size: 0.8rem; color: var(--color-text-muted); margin-top: 4px;">
+        <%= @tasks.count %> tasks available
+    </p>
+</div>
+
+<!-- Task Grid -->
+<div class="task-grid">
+    <% @tasks.each do |task| %>
+        <div class="task-card" onclick="window.location='<%= earner_task_path(task[:id]) %>'">
+            <div class="task-header">
+                <div class="task-icon" style="background: <%= task[:color] %>20; color: <%= task[:color] %>;">
+                    <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <% case task[:type] %>
+                        <% when 'social' %>
+                            <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/>
+                        <% when 'video' %>
+                            <polygon points="23 7 16 12 23 17 23 7"/><rect x="1" y="5" width="15" height="14" rx="2" ry="2"/>
+                        <% when 'app' %>
+                            <rect x="5" y="2" width="14" height="20" rx="2" ry="2"/><line x1="12" y1="18" x2="12.01" y2="18"/>
+                        <% else %>
+                            <circle cx="12" cy="12" r="10"/><line x1="2" y1="12" x2="22" y2="12"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/>
+                        <% end %>
+                    </svg>
+                </div>
+                <div>
+                    <div style="font-size: var(--text-xs); color: var(--color-text-muted);"><%= task[:platform] %></div>
+                    <div style="font-weight: 600;"><%= task[:title] %></div>
+                </div>
+            </div>
+            <div class="task-stats">
+                <div class="task-reward">
+                    <span class="reward-value"><%= task[:points] %></span>
+                    <span style="font-size: var(--text-xs);">Points</span>
+                </div>
+                <div class="task-time">
+                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/>
+                    </svg>
+                    <span><%= task[:time] %></span>
+                </div>
+            </div>
+            <div class="task-action">
+                <span class="btn btn-primary" style="width: 100%; text-align: center; display: block;">Start Task</span>
+            </div>
+        </div>
+    <% end %>
+</div>
+
+<% if @tasks.empty? %>
+    <div class="empty-state" style="text-align: center; padding: var(--space-8);">
+        <svg width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="var(--color-text-muted)" stroke-width="1.5" style="margin: 0 auto var(--space-4);">
+            <path d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2"/>
+        </svg>
+        <h3 style="color: var(--color-text-main); margin-bottom: var(--space-2);">No Tasks Available</h3>
+        <p style="color: var(--color-text-muted);">No tasks found in this category. Try another category from the sidebar.</p>
+    </div>
+<% end %>

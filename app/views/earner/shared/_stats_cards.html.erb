@@ -1,0 +1,57 @@
+<!-- Stats Cards Partial -->
+<!-- Usage: render 'earner/shared/stats_cards', stats: { points: 12450, balance: 1245, tasks_today: 14, pending: 3 } -->
+
+<div class="bento-grid">
+    <!-- Total Points -->
+    <div class="card stat-card" style="border-left: 3px solid var(--color-primary);">
+        <div class="stat-icon" style="background: rgba(251,191,36,0.1);">
+            <svg viewBox="0 0 24 24" fill="none" stroke="#fbbf24" stroke-width="2">
+                <circle cx="12" cy="12" r="10"/>
+                <path d="M12 6v12m-3-3l3 3 3-3"/>
+            </svg>
+        </div>
+        <div class="stat-info">
+            <div class="stat-value"><%= number_with_delimiter(stats[:points] || 0) %></div>
+            <div class="stat-label">Total Points</div>
+        </div>
+    </div>
+
+    <!-- Wallet Balance -->
+    <div class="card stat-card" style="border-left: 3px solid var(--color-accent);">
+        <div class="stat-icon" style="background: rgba(52, 211, 153, 0.1);">
+            <svg viewBox="0 0 24 24" fill="none" stroke="#34d399" stroke-width="2">
+                <path d="M12 8c-1.657 0-3 .895-3 2s1.343 2 3 2 3 .895 3 2-1.343 2-3 2m0-8c1.11 0 2.08.402 2.599 1M12 8V7m0 1v8m0 0v1m0-1c-1.11 0-2.08-.402-2.599-1M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/>
+            </svg>
+        </div>
+        <div class="stat-info">
+            <div class="stat-value" style="color: var(--color-accent);">Rs. <%= number_with_delimiter(stats[:balance] || 0) %></div>
+            <div class="stat-label">Wallet Balance</div>
+        </div>
+    </div>
+
+    <!-- Tasks Today -->
+    <div class="card stat-card" style="border-left: 3px solid var(--color-info);">
+        <div class="stat-icon" style="background: rgba(59, 130, 246, 0.1);">
+            <svg viewBox="0 0 24 24" fill="none" stroke="#3b82f6" stroke-width="2">
+                <path d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-6 9l2 2 4-4"/>
+            </svg>
+        </div>
+        <div class="stat-info">
+            <div class="stat-value"><%= stats[:tasks_today] || 0 %></div>
+            <div class="stat-label">Tasks Today</div>
+        </div>
+    </div>
+
+    <!-- Pending Review -->
+    <div class="card stat-card" style="border-left: 3px solid var(--color-purple);">
+        <div class="stat-icon" style="background: rgba(139, 92, 246, 0.1);">
+            <svg viewBox="0 0 24 24" fill="none" stroke="#8b5cf6" stroke-width="2">
+                <path d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"/>
+            </svg>
+        </div>
+        <div class="stat-info">
+            <div class="stat-value"><%= stats[:pending] || 0 %></div>
+            <div class="stat-label">Pending Review</div>
+        </div>
+    </div>
+</div>

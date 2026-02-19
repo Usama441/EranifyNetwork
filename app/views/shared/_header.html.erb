@@ -1,0 +1,32 @@
+<!-- Header with inline styles for auth pages -->
+<nav style="position: fixed; top: 0; left: 0; right: 0; z-index: 50; background: rgba(10, 15, 28, 0.95); backdrop-filter: blur(16px); border-bottom: 1px solid rgba(51, 65, 85, 0.5);">
+    <div style="max-width: 1440px; margin: 0 auto; padding: 0 24px;">
+        <div style="display: flex; align-items: center; justify-content: space-between; height: 70px;">
+            <!-- Logo -->
+            <a href="/" style="display: flex; align-items: center; gap: 10px; text-decoration: none;">
+                <div style="width: 40px; height: 40px; background: linear-gradient(135deg, #fbbf24, #d97706); border-radius: 10px; display: flex; align-items: center; justify-content: center;">
+                    <svg style="width: 20px; height: 20px; stroke: #0a0f1c; stroke-width: 2.5; fill: none;" viewBox="0 0 24 24">
+                        <path d="M12 2L2 7l10 5 10-5-10-5z" stroke-linecap="round" stroke-linejoin="round"/>
+                        <path d="M2 17l10 5 10-5" stroke-linecap="round" stroke-linejoin="round"/>
+                        <path d="M2 12l10 5 10-5" stroke-linecap="round" stroke-linejoin="round"/>
+                    </svg>
+                </div>
+                <span style="font-family: 'Space Grotesk', sans-serif; font-size: 1.1rem; font-weight: 700; color: white;">EarnifyNetwork</span>
+            </a>
+
+            <!-- Desktop Navigation - Always visible on larger screens -->
+            <div style="display: flex; align-items: center; gap: 32px;">
+                <a href="#how-it-works" style="color: #94a3b8; text-decoration: none; font-weight: 500; font-size: 0.9rem;">How It Works</a>
+                <a href="#task-types" style="color: #94a3b8; text-decoration: none; font-weight: 500; font-size: 0.9rem;">Tasks</a>
+                <a href="#stats" style="color: #94a3b8; text-decoration: none; font-weight: 500; font-size: 0.9rem;">Stats</a>
+                <a href="#payments" style="color: #94a3b8; text-decoration: none; font-weight: 500; font-size: 0.9rem;">Payments</a>
+            </div>
+
+            <!-- CTA Buttons -->
+            <div style="display: flex; align-items: center; gap: 12px;">
+                <a href="/users/sign_in" data-turbo="false" style="padding: 10px 20px; border-radius: 8px; border: 1px solid rgba(255,255,255,0.2); color: white; text-decoration: none; font-size: 0.85rem; font-weight: 600; transition: all 0.3s;">Login</a>
+                <a href="/users/sign_up" data-turbo="false" style="padding: 10px 20px; border-radius: 8px; background: linear-gradient(135deg, #fbbf24, #d97706); color: #0a0f1c; text-decoration: none; font-size: 0.85rem; font-weight: 600; transition: all 0.3s;">Get Started</a>
+            </div>
+        </div>
+    </div>
+</nav>

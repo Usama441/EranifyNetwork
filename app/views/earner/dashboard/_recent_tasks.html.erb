@@ -1,0 +1,17 @@
+<!-- Recent Tasks Partial -->
+<div class="tx-list">
+    <% tasks.each do |task| %>
+        <div class="tx-item">
+            <div>
+                <div class="tx-desc"><%= task[:title] %></div>
+                <div class="tx-date"><%= task[:date] %></div>
+            </div>
+            <div>
+                <span class="status-badge status-<%= task[:status].downcase %>"><%= task[:status] %></span>
+                <div class="tx-amount <%= task[:points] > 0 ? 'credit' : 'debit' %>">
+                    <%= task[:points] > 0 ? '+' : '' %><%= task[:points] %> Pts
+                </div>
+            </div>
+        </div>
+    <% end %>
+</div>

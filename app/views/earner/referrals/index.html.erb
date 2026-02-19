@@ -1,0 +1,125 @@
+<% content_for :page_title, 'Referrals' %>
+
+<!-- Referral Stats -->
+<div class="bento-grid">
+    <div class="card stat-card" style="border-left: 3px solid var(--color-purple);">
+        <div class="stat-icon" style="background: rgba(139, 92, 246, 0.1);">
+            <svg viewBox="0 0 24 24" fill="none" stroke="#8b5cf6" stroke-width="2">
+                <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/>
+            </svg>
+        </div>
+        <div class="stat-info">
+            <div class="stat-value"><%= @stats[:total_referrals] %></div>
+            <div class="stat-label">Total Referrals</div>
+        </div>
+    </div>
+    <div class="card stat-card" style="border-left: 3px solid var(--color-accent);">
+        <div class="stat-icon" style="background: rgba(52, 211, 153, 0.1);">
+            <svg viewBox="0 0 24 24" fill="none" stroke="#34d399" stroke-width="2">
+                <path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/>
+            </svg>
+        </div>
+        <div class="stat-info">
+            <div class="stat-value"><%= @stats[:active_referrals] %></div>
+            <div class="stat-label">Active</div>
+        </div>
+    </div>
+    <div class="card stat-card" style="border-left: 3px solid var(--color-primary);">
+        <div class="stat-icon" style="background: rgba(251, 191, 36, 0.1);">
+            <svg viewBox="0 0 24 24" fill="none" stroke="#fbbf24" stroke-width="2">
+                <circle cx="12" cy="12" r="10"/><path d="M12 6v12m-3-3l3 3 3-3"/>
+            </svg>
+        </div>
+        <div class="stat-info">
+            <div class="stat-value" style="color: var(--color-accent);">Rs. <%= @stats[:total_earned] %></div>
+            <div class="stat-label">Total Earned</div>
+        </div>
+    </div>
+    <div class="card stat-card" style="border-left: 3px solid var(--color-info);">
+        <div class="stat-icon" style="background: rgba(59, 130, 246, 0.1);">
+            <svg viewBox="0 0 24 24" fill="none" stroke="#3b82f6" stroke-width="2">
+                <circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/>
+            </svg>
+        </div>
+        <div class="stat-info">
+            <div class="stat-value">Rs. <%= @stats[:pending_bonus] %></div>
+            <div class="stat-label">Pending Bonus</div>
+        </div>
+    </div>
+</div>
+
+<!-- Referral Link Card -->
+<div class="card" style="margin-top: var(--space-4);">
+    <div class="card-header">
+        <h3 class="card-title">Your Referral Link</h3>
+    </div>
+    <div style="background: var(--color-surface-alt); border-radius: var(--radius-lg); padding: var(--space-3); display: flex; align-items: center; gap: var(--space-2);">
+        <input type="text" value="<%= @referral_link %>" readonly id="referral-link" style="flex: 1; background: transparent; border: none; color: var(--color-text-main); font-size: var(--text-sm);">
+        <button onclick="navigator.clipboard.writeText('<%= @referral_link %>'); this.innerText='Copied!'; setTimeout(() => this.innerText='Copy', 2000)" class="btn btn-primary" style="padding: var(--space-2) var(--space-3); font-size: var(--text-sm);">Copy</button>
+    </div>
+    <div style="margin-top: var(--space-3); display: flex; gap: var(--space-2);">
+        <span style="font-size: var(--text-xs); color: var(--color-text-muted);">Referral Code:</span>
+        <code style="background: var(--color-primary); color: var(--color-text-dark); padding: 2px 8px; border-radius: var(--radius-md); font-size: var(--text-xs);"><%= @referral_code %></code>
+    </div>
+</div>
+
+<!-- How Referrals Work -->
+<div class="card" style="margin-top: var(--space-4);">
+    <div class="card-header">
+        <h3 class="card-title">How Referrals Work</h3>
+    </div>
+    <div style="display: grid; grid-template-columns: repeat(3, 1fr); gap: var(--space-3); text-align: center;">
+        <div style="padding: var(--space-3);">
+            <div style="width: 40px; height: 40px; background: var(--color-primary); border-radius: 50%; display: flex; align-items: center; justify-content: center; margin: 0 auto var(--space-2); color: var(--color-text-dark); font-weight: 600;">1</div>
+            <div style="font-size: var(--text-sm); font-weight: 500;">Share Link</div>
+            <div style="font-size: var(--text-xs); color: var(--color-text-muted);">Share your unique referral link with friends</div>
+        </div>
+        <div style="padding: var(--space-3);">
+            <div style="width: 40px; height: 40px; background: var(--color-primary); border-radius: 50%; display: flex; align-items: center; justify-content: center; margin: 0 auto var(--space-2); color: var(--color-text-dark); font-weight: 600;">2</div>
+            <div style="font-size: var(--text-sm); font-weight: 500;">Friend Joins</div>
+            <div style="font-size: var(--text-xs); color: var(--color-text-muted);">They register and verify their account</div>
+        </div>
+        <div style="padding: var(--space-3);">
+            <div style="width: 40px; height: 40px; background: var(--color-accent); border-radius: 50%; display: flex; align-items: center; justify-content: center; margin: 0 auto var(--space-2); color: var(--color-text-dark); font-weight: 600;">3</div>
+            <div style="font-size: var(--text-sm); font-weight: 500;">Earn Rs. 100</div>
+            <div style="font-size: var(--text-xs); color: var(--color-text-muted);">Get bonus after they complete first task</div>
+        </div>
+    </div>
+</div>
+
+<!-- Referrals List -->
+<div class="card" style="margin-top: var(--space-4);">
+    <div class="card-header">
+        <h3 class="card-title">Your Referrals</h3>
+    </div>
+    <% if @referrals.any? %>
+        <div class="tx-list">
+            <% @referrals.each do |ref| %>
+                <div class="tx-item">
+                    <div class="tx-icon <%= ref[:status] %>">
+                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/>
+                        </svg>
+                    </div>
+                    <div class="tx-details">
+                        <div class="tx-desc"><%= ref[:name] %></div>
+                        <div class="tx-date">Joined <%= ref[:joined] %></div>
+                    </div>
+                    <div style="text-align: right;">
+                        <span class="status-badge status-<%= ref[:status] %>"><%= ref[:status].capitalize %></span>
+                        <div class="tx-amount <%= ref[:earned] > 0 ? 'credit' : '' %>" style="margin-top: var(--space-1);">
+                            <%= ref[:earned] > 0 ? '+' : '' %>Rs. <%= ref[:earned] %>
+                        </div>
+                    </div>
+                </div>
+            <% end %>
+        </div>
+    <% else %>
+        <div style="text-align: center; padding: var(--space-6); color: var(--color-text-muted);">
+            <svg width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" style="margin: 0 auto var(--space-3);">
+                <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/>
+            </svg>
+            <p>No referrals yet. Share your link to start earning!</p>
+        </div>
+    <% end %>
+</div>

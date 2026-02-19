@@ -1,0 +1,27 @@
+<% @landing_page = true %>
+
+<% content_for :head do %>
+  <script src="<%= javascript_path('landing_page') %>"></script>
+<% end %>
+
+<!-- Mobile Menu -->
+<div class="mobile-menu" id="mobileMenu">
+    <a href="#how-it-works" onclick="toggleMenu()">How It Works</a>
+    <a href="#tasks" onclick="toggleMenu()">Tasks</a>
+    <a href="#stats" onclick="toggleMenu()">Stats</a>
+    <a href="#payments" onclick="toggleMenu()">Payments</a>
+    <div style="margin-top: auto; display: flex; flex-direction: column; gap: 10px;">
+        <a href="#" class="btn btn-outline">Login</a>
+        <a href="#" class="btn btn-primary">Get Started</a>
+    </div>
+</div>
+
+<!-- Render all partials -->
+<%= render 'shared/header'%>
+<%= render 'hero' %>
+<%= render 'how_it_works' %>
+<%= render 'task_types' %>
+<%= render 'stats' %>
+<%= render 'payments' %>
+<%= render 'testimonials' %>
+<%= render 'shared/footer'%>

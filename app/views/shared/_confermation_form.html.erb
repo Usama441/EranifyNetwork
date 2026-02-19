@@ -1,0 +1,28 @@
+<!-- CONFIRMATION FORM -->
+<div class="confirmation-form-container">
+    <div class="confirmation-header">
+        <h2 class="confirmation-title">Resend Confirmation</h2>
+        <p class="confirmation-subtitle">Enter your email to receive confirmation instructions</p>
+    </div>
+
+    <%= form_for(resource, as: resource_name, url: confirmation_path(resource_name), html: { method: :post, class: "confirmation-form" }) do |f| %>
+        <%= render "devise/shared/error_messages", resource: resource %>
+
+        <div class="form-group">
+            <div class="input-group">
+                <%= f.email_field :email, class: "form-input", placeholder: "Email Address", autocomplete: "email", value: (resource.pending_reconfirmation? ? resource.unconfirmed_email : resource.email) %>
+                <svg class="input-icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <path d="M3 8l7.89 5.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z"/>
+                </svg>
+            </div>
+        </div>
+
+        <div class="form-actions">
+            <%= f.submit "Resend Confirmation", class: "btn btn-primary" %>
+        </div>
+    <% end %>
+
+    <div class="confirmation-footer">
+        <%= render "devise/shared/links" %>
+    </div>
+</div>

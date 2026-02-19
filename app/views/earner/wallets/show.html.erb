@@ -1,0 +1,76 @@
+<% content_for :page_title, 'Wallet' %>
+
+<!-- Wallet Balance Card -->
+<div class="wallet-card">
+    <div class="wallet-header">
+        <span>Available Balance</span>
+        <div class="wallet-menu">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <circle cx="12" cy="12" r="1"/><circle cx="19" cy="12" r="1"/><circle cx="5" cy="12" r="1"/>
+            </svg>
+        </div>
+    </div>
+    <div class="wallet-balance">
+        <span class="currency">Rs.</span>
+        <span class="amount"><%= number_with_delimiter(@balance) %></span>
+    </div>
+    <div class="wallet-stats">
+        <div class="wallet-stat">
+            <span class="stat-label">Pending</span>
+            <span class="stat-value pending">Rs. <%= number_with_delimiter(@pending) %></span>
+        </div>
+        <div class="wallet-stat">
+            <span class="stat-label">Total Earned</span>
+            <span class="stat-value">Rs. <%= number_with_delimiter(@total_earned) %></span>
+        </div>
+    </div>
+    <div class="wallet-actions">
+        <%= link_to new_earner_withdrawal_path, data: { turbo_frame: 'dashboard_content' }, class: 'btn btn-primary btn-block' do %>
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <path d="M12 8c-1.657 0-3 .895-3 2s1.343 2 3 2 3 .895 3 2-1.343 2-3 2m0-8c1.11 0 2.08.402 2.599 1M12 8V7m0 1v8m0 0v1m0-1c-1.11 0-2.08-.402-2.599-1M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/>
+            </svg>
+            Withdraw Funds
+        <% end %>
+    </div>
+</div>
+
+<!-- Transaction History -->
+<div class="card" style="margin-top: var(--space-4);">
+    <div class="card-header">
+        <h3 class="card-title">Transaction History</h3>
+        <%= link_to 'View All', '#', style: 'color: var(--color-primary); text-decoration: none; font-size: var(--text-xs);' %>
+    </div>
+    <div class="tx-list">
+        <% @transactions.each do |tx| %>
+            <div class="tx-item">
+                <div class="tx-icon <%= tx[:type] %>">
+                    <% if tx[:type] == 'earning' %>
+                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <line x1="12" y1="19" x2="12" y2="5"/><polyline points="5 12 12 5 19 12"/>
+                        </svg>
+                    <% elsif tx[:type] == 'withdrawal' %>
+                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <line x1="12" y1="5" x2="12" y2="19"/><polyline points="19 12 12 19 5 12"/>
+                        </svg>
+                    <% else %>
+                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/>
+                        </svg>
+                    <% end %>
+                </div>
+                <div class="tx-details">
+                    <div class="tx-desc"><%= tx[:description] %></div>
+                    <div class="tx-date"><%= tx[:date] %></div>
+                </div>
+                <div class="tx-right">
+                    <div class="tx-amount <%= tx[:amount] > 0 ? 'credit' : 'debit' %>">
+                        <%= tx[:amount] > 0 ? '+' : '' %>Rs. <%= number_with_delimiter(tx[:amount].abs) %>
+                    </div>
+                    <% if tx[:status] == 'pending' %>
+                        <span class="status-badge status-pending">Pending</span>
+                    <% end %>
+                </div>
+            </div>
+        <% end %>
+    </div>
+</div>

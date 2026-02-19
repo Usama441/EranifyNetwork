@@ -1,0 +1,72 @@
+<% content_for :page_title, 'Withdraw Funds' %>
+
+<div class="form-container">
+    <div class="form-header">
+        <h2>Withdraw Funds</h2>
+        <p style="color: var(--color-text-muted); font-size: var(--text-sm); margin-top: var(--space-1);">
+            Available Balance: <strong style="color: var(--color-accent);">Rs. <%= number_with_delimiter(@balance) %></strong>
+        </p>
+    </div>
+
+    <% if @balance < @min_withdrawal %>
+        <div class="alert alert-warning" style="background: rgba(251, 191, 36, 0.1); border: 1px solid var(--color-primary); border-radius: var(--radius-lg); padding: var(--space-3); margin-bottom: var(--space-4);">
+            <div style="display: flex; align-items: center; gap: var(--space-2);">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="var(--color-primary)" stroke-width="2">
+                    <path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/>
+                    <line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/>
+                </svg>
+                <div>
+                    <strong style="color: var(--color-primary);">Minimum withdrawal: Rs. <%= number_with_delimiter(@min_withdrawal) %></strong>
+                    <p style="font-size: var(--text-xs); color: var(--color-text-muted); margin-top: var(--space-1);">
+                        You need Rs. <%= number_with_delimiter(@min_withdrawal - @balance) %> more to withdraw.
+                    </p>
+                </div>
+            </div>
+        </div>
+    <% end %>
+
+    <%= form_with url: earner_withdrawals_path, method: :post, local: true, html: { class: 'form' } do |f| %>
+        <div class="form-group">
+            <label class="form-label">Select Payment Method</label>
+            <div class="payment-method-grid">
+                <% @payment_methods.each do |method| %>
+                    <label class="payment-method-option">
+                        <input type="radio" name="payment_method" value="<%= method[:id] %>" required>
+                        <div class="payment-method-card">
+                            <%= image_tag "payments_logo/#{method[:icon]}", alt: method[:name], class: 'payment-method-icon' %>
+                            <span><%= method[:name] %></span>
+                        </div>
+                    </label>
+                <% end %>
+            </div>
+        </div>
+
+        <div class="form-group">
+            <%= f.label :amount, 'Amount (Rs.)', class: 'form-label' %>
+            <%= f.number_field :amount, min: @min_withdrawal, max: @balance, step: 1, class: 'form-input', placeholder: "Min: Rs. #{number_with_delimiter(@min_withdrawal)}", required: true, disabled: @balance < @min_withdrawal %>
+        </div>
+
+        <div class="form-group">
+            <%= f.label :account_details, 'Account Details', class: 'form-label' %>
+            <%= f.text_field :account_details, class: 'form-input', placeholder: 'Account number / Wallet address', required: true, disabled: @balance < @min_withdrawal %>
+        </div>
+
+        <div class="form-group">
+            <%= f.label :account_holder_name, 'Account Holder Name', class: 'form-label' %>
+            <%= f.text_field :account_holder_name, class: 'form-input', placeholder: 'Full name', required: true, disabled: @balance < @min_withdrawal %>
+        </div>
+
+        <div class="form-actions">
+            <%= f.submit 'Request Withdrawal', class: 'btn btn-primary btn-block', disabled: @balance < @min_withdrawal %>
+        </div>
+    <% end %>
+
+    <div style="margin-top: var(--space-4); padding-top: var(--space-4); border-top: 1px solid var(--color-border);">
+        <h4 style="font-size: var(--text-sm); color: var(--color-text-main); margin-bottom: var(--space-2);">Withdrawal Info</h4>
+        <ul style="font-size: var(--text-xs); color: var(--color-text-muted); list-style: disc; padding-left: var(--space-4);">
+            <li>Minimum withdrawal: Rs. 2,000</li>
+            <li>Processing time: 24-48 hours</li>
+            <li>No withdrawal fees</li>
+        </ul>
+    </div>
+</div>

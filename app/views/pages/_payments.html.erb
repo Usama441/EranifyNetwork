@@ -1,0 +1,48 @@
+<!-- Trust & Payments Section -->
+<section id="payments" class="section" style="background: var(--bg-card);">
+    <div class="container">
+        <div class="section-header">
+            <div class="section-badge badge-gold reveal-item">Secure Transactions</div>
+            <h2 class="section-title reveal-item">Supported Payout Methods</h2>
+            <p class="section-desc reveal-item">Withdraw your earnings instantly to your preferred wallet</p>
+        </div>
+
+        <div class="payment-grid reveal-item">
+            <!-- JazzCash -->
+            <div class="payment-card">
+                <%= image_tag "payments_logo/jazzcash.png", alt: "JazzCash", class: "payment-logo", style: "width: 50px; height: auto; object-fit: contain;" %>
+                <div>
+                    <div style="font-weight: 700; font-size: 0.9rem;">JazzCash</div>
+                    <div style="font-size: 0.7rem; color: var(--color-text-muted);">Instant Transfer</div>
+                </div>
+            </div>
+            
+            <!-- Easypaisa -->
+            <div class="payment-card">
+                <%= image_tag "payments_logo/easypaisa.png", alt: "Easypaisa", class: "payment-logo", style: "width: 50px; height: auto; object-fit: contain;" %>
+                <div>
+                    <div style="font-weight: 700; font-size: 0.9rem;">Easypaisa</div>
+                    <div style="font-size: 0.7rem; color: var(--color-text-muted);">Instant Transfer</div>
+                </div>
+            </div>
+
+            <!-- Bank Transfer -->
+            <div class="payment-card">
+                <%= image_tag "payments_logo/bank.jpg", alt: "Bank Transfer", class: "payment-logo", style: "width: 50px; height: auto; object-fit: contain; border-radius: 4px;" %>
+                <div>
+                    <div style="font-weight: 700; font-size: 0.9rem;">Bank Transfer</div>
+                    <div style="font-size: 0.7rem; color: var(--color-text-muted);">1-2 Days</div>
+                </div>
+            </div>
+
+            <!-- Crypto/USDT -->
+            <div class="payment-card">
+                <%= image_tag "payments_logo/usdt.png", alt: "Easypaisa", class: "payment-logo", style: "width: 50px; height: auto; object-fit: contain;" %>
+                <div>
+                    <div style="font-weight: 700; font-size: 0.9rem;">USDT / Crypto</div>
+                    <div style="font-size: 0.7rem; color: var(--color-text-muted);">Instant</div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
