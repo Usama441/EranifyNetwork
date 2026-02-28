@@ -1,0 +1,38 @@
+<%= render layout: 'wizard_layout' do %>
+<h2 style="font-size: 1.25rem; font-weight: 600; color: var(--color-text-main); margin: 0 0 var(--space-6) 0;">Review Budget</h2>
+
+<% remaining = @current_balance - @total_budget %>
+<div style="background: var(--color-bg-alt); border-radius: var(--radius-xl); padding: var(--space-5); margin-bottom: var(--space-5);">
+    <div style="display: flex; justify-content: space-between; margin-bottom: var(--space-3);">
+        <span style="color: var(--color-text-muted);">Total Users</span>
+        <span style="font-weight: 600;"><%= number_with_delimiter(@total_users || 0) %></span>
+    </div>
+    <div style="display: flex; justify-content: space-between; margin-bottom: var(--space-3);">
+        <span style="color: var(--color-text-muted);">Cost Per User</span>
+        <span style="font-weight: 600;"><%= number_with_delimiter(@cost_rate) %> pts</span>
+    </div>
+    <div style="display: flex; justify-content: space-between; padding-top: var(--space-3); border-top: 1px solid var(--color-border);">
+        <span style="color: var(--color-text-main); font-weight: 600;">Total Budget</span>
+        <span style="color: var(--color-primary); font-size: 1.5rem; font-weight: 700;"><%= number_with_delimiter(@total_budget) %> pts</span>
+    </div>
+</div>
+
+<% if remaining >= 0 %>
+    <div style="background: rgba(52, 211, 153, 0.1); border: 1px solid rgba(52, 211, 153, 0.3); border-radius: var(--radius-lg); padding: var(--space-4); margin-bottom: var(--space-5);">
+        <span style="color: #34d399; font-weight: 600;">✓ Sufficient Balance</span>
+        <p style="color: var(--color-text-muted); font-size: 0.85rem; margin: 4px 0 0 0;">Remaining after creation: <%= number_with_delimiter(remaining) %> pts</p>
+    </div>
+<% else %>
+    <div style="background: rgba(239, 68, 68, 0.1); border: 1px solid rgba(239, 68, 68, 0.3); border-radius: var(--radius-lg); padding: var(--space-4); margin-bottom: var(--space-5);">
+        <span style="color: #ef4444; font-weight: 600;">✗ Insufficient Balance</span>
+        <p style="color: var(--color-text-muted); font-size: 0.85rem; margin: 4px 0 0 0;">You need <%= number_with_delimiter(remaining.abs) %> more points. <a href="<%= advertiser_deposit_path %>" style="color: var(--color-primary);">Buy Points</a></p>
+    </div>
+<% end %>
+
+<%= form_with url: wizard_path, method: :patch, data: { turbo_frame: 'dashboard_content' } do |f| %>
+    <div style="display: flex; justify-content: space-between;">
+        <%= link_to previous_wizard_path, class: "btn btn-outline" do %><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M19 12H5M12 19l-7-7 7-7"/></svg> Back<% end %>
+        <button type="submit" class="btn btn-primary" <%= 'disabled' if remaining < 0 %>>Continue <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12h14M12 5l7 7-7 7"/></svg></button>
+    </div>
+<% end %>
+<% end %>

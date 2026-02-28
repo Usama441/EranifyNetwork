@@ -2,20 +2,20 @@
 <div class="card col-span-2" data-card-id="task-queue">
     <div class="card-header">
         <h3 class="card-title">Task Queue</h3>
-        <span style="font-size: var(--text-xs); color: var(--color-accent);">Updated 2m ago</span>
+        <span style="font-size: var(--text-xs); color: var(--color-accent);">Updated <%= @dashboard.task_queue[:updated_at] %></span>
     </div>
     <div style="display: flex; justify-content: space-between; align-items: flex-end; margin-bottom: var(--space-2);">
         <div>
-            <div class="queue-status">24</div>
+            <div class="queue-status"><%= @dashboard.task_queue[:total_tasks] %></div>
             <div style="font-size: var(--text-xs); color: var(--color-text-muted);">Tasks Available</div>
         </div>
         <div style="text-align: right;">
-            <span style="font-size: var(--text-sm); font-weight: 600;">~ Rs. 1,200</span>
+            <span style="font-size: var(--text-sm); font-weight: 600;">~ Rs. <%= number_with_delimiter(@dashboard.task_queue[:potential_earnings].to_i) %></span>
             <div style="font-size: 0.7rem; color: var(--color-text-muted);">Potential Earnings</div>
         </div>
     </div>
     <div class="progress-bar-bg">
-        <div class="progress-bar-fill fill-accent" style="width: 60%;"></div>
+        <div class="progress-bar-fill fill-accent" style="width: <%= @dashboard.task_queue[:high_reward_percentage] %>%;"></div>
     </div>
-    <div style="font-size: 0.7rem; color: var(--color-text-muted); margin-top: var(--space-1);">60% High Reward Tasks</div>
+    <div style="font-size: 0.7rem; color: var(--color-text-muted); margin-top: var(--space-1);"><%= @dashboard.task_queue[:high_reward_percentage] %>% High Reward Tasks</div>
 </div>

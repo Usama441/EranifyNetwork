@@ -1,0 +1,43 @@
+<%# Preferences Section %>
+<div id="section-preferences" class="settings-section animate-fade-in">
+  <%= form_with model: @preference, url: update_preferences_earner_settings_path, method: :patch, local: true, data: { turbo: false } do |f| %>
+    <div class="glass-panel rounded-2xl overflow-hidden">
+      <div class="p-6 border-b border-border">
+        <h2 class="text-lg font-semibold text-main">App Preferences</h2>
+        <p class="text-sm text-muted">Customize your experience.</p>
+      </div>
+      
+      <div class="p-6 space-y-6">
+        <div>
+          <label class="block text-sm font-medium text-secondary mb-2">Language</label>
+          <%= f.select :language, UserPreference::LANGUAGES.map { |code, name| [name, code] }, {}, class: "input-field w-full px-4 py-3 rounded-xl text-main appearance-none cursor-pointer" %>
+        </div>
+        
+        <div>
+          <label class="block text-sm font-medium text-secondary mb-2">Currency</label>
+          <%= f.select :currency, UserPreference::CURRENCIES.map { |code, name| ["#{code} - #{name}", code] }, {}, class: "input-field w-full px-4 py-3 rounded-xl text-main appearance-none cursor-pointer" %>
+        </div>
+
+        <div class="flex items-center justify-between pt-4 border-t border-border">
+          <div>
+            <h4 class="text-sm font-medium text-main">Dark Mode</h4>
+            <p class="text-xs text-muted">Toggle light/dark theme.</p>
+          </div>
+          <input type="hidden" name="user_preference[theme]" value="light">
+          <label class="relative inline-flex items-center cursor-pointer">
+            <input type="checkbox" class="toggle-checkbox sr-only" <%= @preference&.theme == 'dark' ? 'checked' : '' %> name="user_preference[theme]" value="dark">
+            <div class="toggle-label w-11 h-6 bg-surface-alt rounded-full flex items-center px-0.5 transition-colors border border-border">
+              <div class="toggle-dot w-5 h-5 bg-muted rounded-full transition-transform duration-200 ease-in-out"></div>
+            </div>
+          </label>
+        </div>
+      </div>
+
+      <div class="p-6 border-t border-border flex justify-end">
+        <%= f.submit "Save Preferences", class: "bg-primary text-black px-6 py-2.5 rounded-xl text-sm font-medium hover:bg-accent transition-colors cursor-pointer" %>
+      </div>
+    </div>
+  <% end %>
+</div>
+</task_progress>
+</write_to_file>

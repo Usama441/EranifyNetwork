@@ -1,18 +1,143 @@
 <!-- Top Earners Card -->
 <div class="card col-span-2" data-card-id="top-earners">
     <div class="card-header">
-        <h3 class="card-title">Top Earners Today</h3>
+        <h3 class="card-title">Top Earners</h3>
     </div>
     <div class="leaderboard-mini">
-        <div class="leader-row">
-            <div class="leader-rank" style="background: var(--color-primary); color: var(--color-text-dark);">1</div>
-            <div class="leader-name">Ahmed K.</div>
-            <div class="leader-score">45,250 Pts</div>
-        </div>
-        <div class="leader-row">
-            <div class="leader-rank">2</div>
-            <div class="leader-name">Sara F.</div>
-            <div class="leader-score">38,100 Pts</div>
-        </div>
+        <% if @dashboard.top_earners.present? && @dashboard.top_earners.any? %>
+            <% @dashboard.top_earners.each_with_index do |earner, index| %>
+                <div class="leader-row" style="
+                    <% if index == 0 %>
+                        background: linear-gradient(135deg, rgba(255, 215, 0, 0.15), rgba(255, 193, 7, 0.1));
+                        border: 1px solid rgba(255, 215, 0, 0.3);
+                        border-radius: 10px;
+                        padding: 12px 10px;
+                        margin: 4px 0;
+                    <% elsif index == 1 %>
+                        background: linear-gradient(135deg, rgba(192, 192, 192, 0.12), rgba(169, 169, 169, 0.08));
+                        border: 1px solid rgba(192, 192, 192, 0.25);
+                        border-radius: 10px;
+                        padding: 10px 10px;
+                        margin: 4px 0;
+                    <% elsif index == 2 %>
+                        background: linear-gradient(135deg, rgba(205, 127, 50, 0.12), rgba(184, 115, 51, 0.08));
+                        border: 1px solid rgba(205, 127, 50, 0.25);
+                        border-radius: 10px;
+                        padding: 10px 10px;
+                        margin: 4px 0;
+                    <% end %>
+                ">
+                    <div class="leader-rank" style="
+                        <% if index == 0 %>
+                            background: linear-gradient(135deg, #FFD700, #FFC107);
+                            box-shadow: 0 2px 8px rgba(255, 215, 0, 0.4);
+                        <% elsif index == 1 %>
+                            background: linear-gradient(135deg, #C0C0C0, #A9A9A9);
+                            box-shadow: 0 2px 8px rgba(192, 192, 192, 0.3);
+                        <% elsif index == 2 %>
+                            background: linear-gradient(135deg, #CD7F32, #B87333);
+                            box-shadow: 0 2px 8px rgba(205, 127, 50, 0.3);
+                        <% end %>
+                        width: 32px;
+                        height: 32px;
+                        border-radius: 50%;
+                        display: flex;
+                        align-items: center;
+                        justify-content: center;
+                    ">
+                        <% if index == 0 %>
+                            <!-- Gold Crown -->
+                            <svg width="20" height="20" viewBox="0 0 24 24" fill="none">
+                                <path d="M2.5 19h19l-2.5-11-5 5-2-7-2 7-5-5-2.5 11z" fill="#B8860B" stroke="#8B6914" stroke-width="1"/>
+                                <circle cx="2.5" cy="9" r="1.5" fill="#FFD700"/>
+                                <circle cx="12" cy="6" r="1.5" fill="#FFD700"/>
+                                <circle cx="21.5" cy="9" r="1.5" fill="#FFD700"/>
+                            </svg>
+                        <% elsif index == 1 %>
+                            <!-- Silver Crown -->
+                            <svg width="18" height="18" viewBox="0 0 24 24" fill="none">
+                                <path d="M2.5 19h19l-2.5-11-5 5-2-7-2 7-5-5-2.5 11z" fill="#6B6B6B" stroke="#4A4A4A" stroke-width="1"/>
+                                <circle cx="2.5" cy="9" r="1.5" fill="#C0C0C0"/>
+                                <circle cx="12" cy="6" r="1.5" fill="#C0C0C0"/>
+                                <circle cx="21.5" cy="9" r="1.5" fill="#C0C0C0"/>
+                            </svg>
+                        <% elsif index == 2 %>
+                            <!-- Bronze Crown -->
+                            <svg width="18" height="18" viewBox="0 0 24 24" fill="none">
+                                <path d="M2.5 19h19l-2.5-11-5 5-2-7-2 7-5-5-2.5 11z" fill="#8B4513" stroke="#5D2E0C" stroke-width="1"/>
+                                <circle cx="2.5" cy="9" r="1.5" fill="#CD7F32"/>
+                                <circle cx="12" cy="6" r="1.5" fill="#CD7F32"/>
+                                <circle cx="21.5" cy="9" r="1.5" fill="#CD7F32"/>
+                            </svg>
+                        <% else %>
+                            <span style="font-weight: 600; color: #9ca3af;"><%= index + 1 %></span>
+                        <% end %>
+                    </div>
+                    <div class="leader-name">
+                        <span style="display: inline-flex; align-items: center; gap: 10px;">
+                            <span style="
+                                width: 28px; 
+                                height: 28px; 
+                                border-radius: 50%; 
+                                <% if index == 0 %>
+                                    background: linear-gradient(135deg, #FFD700, #FF8C00);
+                                    box-shadow: 0 2px 6px rgba(255, 215, 0, 0.4);
+                                <% elsif index == 1 %>
+                                    background: linear-gradient(135deg, #C0C0C0, #808080);
+                                    box-shadow: 0 2px 6px rgba(192, 192, 192, 0.3);
+                                <% elsif index == 2 %>
+                                    background: linear-gradient(135deg, #CD7F32, #8B4513);
+                                    box-shadow: 0 2px 6px rgba(205, 127, 50, 0.3);
+                                <% else %>
+                                    background: linear-gradient(135deg, var(--color-primary), var(--color-accent));
+                                <% end %>
+                                display: inline-flex; 
+                                align-items: center; 
+                                justify-content: center; 
+                                font-size: 0.7rem; 
+                                font-weight: 600; 
+                                color: white;
+                            "><%= earner[:avatar] %></span>
+                            <span style="
+                                <% if index == 0 %>
+                                    font-weight: 700;
+                                    font-size: 0.95rem;
+                                    color: #FFD700;
+                                    text-shadow: 0 0 10px rgba(255, 215, 0, 0.3);
+                                <% elsif index == 1 %>
+                                    font-weight: 600;
+                                    font-size: 0.9rem;
+                                    color: #E0E0E0;
+                                <% elsif index == 2 %>
+                                    font-weight: 600;
+                                    font-size: 0.9rem;
+                                    color: #DEB887;
+                                <% else %>
+                                    font-weight: 500;
+                                    color: var(--color-text);
+                                <% end %>
+                            "><%= earner[:name] %></span>
+                        </span>
+                    </div>
+                    <div class="leader-score" style="
+                        <% if index == 0 %>
+                            color: #FFD700;
+                            font-weight: 700;
+                            font-size: 0.95rem;
+                        <% elsif index == 1 %>
+                            color: #C0C0C0;
+                            font-weight: 600;
+                        <% elsif index == 2 %>
+                            color: #CD7F32;
+                            font-weight: 600;
+                        <% end %>
+                    ">Rs. <%= number_with_delimiter(earner[:earned].to_i) %></div>
+                </div>
+            <% end %>
+        <% else %>
+            <div style="text-align: center; padding: 20px; color: #6b7280;">
+                <p style="margin: 0;">No earners yet</p>
+            </div>
+        <% end %>
     </div>
 </div>

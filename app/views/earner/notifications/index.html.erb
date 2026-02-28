@@ -1,0 +1,114 @@
+<% content_for :page_title, 'Notifications' %>
+
+<!-- Page Header -->
+<div class="page-header" style="display: flex; justify-content: space-between; align-items: center; margin-bottom: var(--space-6);">
+    <div>
+        <h1 style="font-size: 1.5rem; font-weight: 700; color: var(--color-text-main); margin: 0;">Notifications</h1>
+        <p style="color: var(--color-text-muted); font-size: 0.875rem; margin-top: 4px;">Stay updated with your earnings and activities</p>
+    </div>
+    <div style="display: flex; gap: 12px;">
+        <% if @unread_count > 0 %>
+            <%= button_to mark_all_read_earner_notifications_path, method: :post, class: "btn btn-secondary" do %>
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/>
+                    <polyline points="22 4 12 14.01 9 11.01"/>
+                </svg>
+                Mark all read
+            <% end %>
+        <% end %>
+        <%= button_to clear_all_earner_notifications_path, method: :delete, class: "btn btn-secondary", data: { confirm: 'Are you sure you want to delete all read notifications?' } do %>
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <path d="M3 6h18M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/>
+            </svg>
+            Clear read
+        <% end %>
+    </div>
+</div>
+
+<!-- Stats Cards -->
+<div class="dashboard-stats-grid" style="margin-bottom: var(--space-6);">
+    <div class="dashboard-stat-card" style="border-left: 3px solid #3b82f6;">
+        <div class="dashboard-stat-content">
+            <span class="dashboard-stat-value"><%= @notifications.count %></span>
+            <span class="dashboard-stat-label">Total Notifications</span>
+        </div>
+    </div>
+    <div class="dashboard-stat-card" style="border-left: 3px solid #ef4444;">
+        <div class="dashboard-stat-content">
+            <span class="dashboard-stat-value" style="color: #ef4444;"><%= @unread_count %></span>
+            <span class="dashboard-stat-label">Unread</span>
+        </div>
+    </div>
+    <div class="dashboard-stat-card" style="border-left: 3px solid #34d399;">
+        <div class="dashboard-stat-content">
+            <span class="dashboard-stat-value" style="color: #34d399;"><%= @notifications.where(read: true).count %></span>
+            <span class="dashboard-stat-label">Read</span>
+        </div>
+    </div>
+</div>
+
+<!-- Notifications List -->
+<div class="card" style="overflow: hidden;">
+    <% if @notifications.any? %>
+        <div class="notifications-list">
+            <% @notifications.each do |notification| %>
+                <%= render partial: 'shared/notification_item', locals: { 
+                    notification: notification, 
+                    unread_class: notification.read? ? '' : 'bg-primary/5' 
+                } %>
+            <% end %>
+        </div>
+        
+        <!-- Pagination -->
+        <% if @notifications.respond_to?(:total_pages) && @notifications.total_pages > 1 %>
+            <div class="p-4 border-t border-border flex justify-center">
+                <%= paginate @notifications %>
+            </div>
+        <% end %>
+    <% else %>
+        <div class="p-12 text-center">
+            <svg class="w-16 h-16 mx-auto text-muted opacity-40" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/>
+                <path d="M13.73 21a2 2 0 0 1-3.46 0"/>
+            </svg>
+            <h3 class="text-lg font-medium text-main mt-4">No notifications yet</h3>
+            <p class="text-sm text-muted mt-2">When you receive notifications, they'll appear here.</p>
+        </div>
+    <% end %>
+</div>
+
+<style>
+    .btn {
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        padding: 10px 16px;
+        border-radius: 8px;
+        font-size: 0.875rem;
+        font-weight: 500;
+        cursor: pointer;
+        transition: all 0.15s;
+        border: none;
+    }
+    .btn-primary {
+        background: var(--gradient-primary);
+        color: white;
+    }
+    .btn-primary:hover {
+        opacity: 0.9;
+    }
+    .btn-secondary {
+        background: rgba(255, 255, 255, 0.05);
+        color: var(--color-text-main);
+        border: 1px solid var(--color-border);
+    }
+    .btn-secondary:hover {
+        background: rgba(255, 255, 255, 0.1);
+    }
+    .line-clamp-2 {
+        display: -webkit-box;
+        -webkit-line-clamp: 2;
+        -webkit-box-orient: vertical;
+        overflow: hidden;
+    }
+</style>

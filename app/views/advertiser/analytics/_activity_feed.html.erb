@@ -1,0 +1,16 @@
+<!-- Activity Feed - Live Update Target -->
+<div id="activity_feed" class="space-y-3 max-h-64 overflow-y-auto">
+  <% activities.each do |a| %>
+    <% initials = a[:user].split(' ').map { |n| n[0] }.join('') %>
+    <div class="flex items-center justify-between text-sm p-2 rounded hover:bg-[#0f1014] transition-colors">
+      <div class="flex items-center gap-3">
+        <div class="w-8 h-8 rounded-full bg-[#262a36] flex items-center justify-center text-[#a8b2c1] text-xs font-bold"><%= initials %></div>
+        <div>
+          <p class="text-white"><span class="font-medium"><%= a[:user] %></span> <span class="text-[#6b7280]"><%= a[:action] %></span> <span class="text-[#fbbf24]"><%= a[:task] %></span></p>
+          <p class="text-[#6b7280] text-xs"><%= a[:location] %></p>
+        </div>
+      </div>
+      <span class="text-[#6b7280] text-xs whitespace-nowrap"><%= a[:time] %></span>
+    </div>
+  <% end %>
+</div>

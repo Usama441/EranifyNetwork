@@ -1,0 +1,790 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>KYC Verification - Step by Step</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet">
+    
+    <style>
+        /* 1. Define CSS Variables for the Color Scheme */
+        :root {
+            --color-bg: #0a0b0e;
+            --color-bg-alt: #0f1014;
+            --color-surface: #12141a;
+            --color-surface-alt: #1a1c24;
+            --color-border: #262a36;
+            --color-border-light: #363c4e;
+
+            --color-text-main: #ffffff;
+            --color-text-secondary: #a8b2c1;
+            --color-text-muted: #6b7280;
+
+            --color-primary: #fbbf24;
+            --color-accent: #34d399;
+            --color-info: #3b82f6;
+            --color-danger: #ef4444;
+            --color-purple: #8b5cf6;
+        }
+
+        body {
+            background-color: var(--color-bg);
+            font-family: 'Inter', sans-serif;
+        }
+
+        /* 2. Utility Classes replacing Tailwind Config */
+        .bg-bg { background-color: var(--color-bg); }
+        .bg-bg-alt { background-color: var(--color-bg-alt); }
+        .bg-surface { background-color: var(--color-surface); }
+        .bg-surface-alt { background-color: var(--color-surface-alt); }
+        
+        .border-border { border-color: var(--color-border); }
+        .border-border-light { border-color: var(--color-border-light); }
+        
+        .text-main { color: var(--color-text-main); }
+        .text-secondary { color: var(--color-text-secondary); }
+        .text-muted { color: var(--color-text-muted); }
+        
+        .text-primary { color: var(--color-primary); }
+        .text-accent { color: var(--color-accent); }
+        .text-info { color: var(--color-info); }
+        .text-danger { color: var(--color-danger); }
+        .text-purple { color: var(--color-purple); }
+
+        /* Backgrounds with Opacity */
+        .bg-primary-10 { background-color: rgba(251, 191, 36, 0.1); }
+        .bg-primary-20 { background-color: rgba(251, 191, 36, 0.2); }
+        .bg-accent-10 { background-color: rgba(52, 211, 153, 0.1); }
+        .bg-accent-20 { background-color: rgba(52, 211, 153, 0.2); }
+        .bg-info-10 { background-color: rgba(59, 130, 246, 0.1); }
+        .bg-info-20 { background-color: rgba(59, 130, 246, 0.2); }
+        .bg-danger-10 { background-color: rgba(239, 68, 68, 0.1); }
+        .bg-danger-20 { background-color: rgba(239, 68, 68, 0.2); }
+        .bg-purple-10 { background-color: rgba(139, 92, 246, 0.1); }
+        .bg-purple-20 { background-color: rgba(139, 92, 246, 0.2); }
+
+        /* Borders with Opacity */
+        .border-primary-20 { border-color: rgba(251, 191, 36, 0.2); }
+        .border-primary-50 { border-color: rgba(251, 191, 36, 0.5); }
+        .border-accent-20 { border-color: rgba(52, 211, 153, 0.2); }
+        .border-accent-50 { border-color: rgba(52, 211, 153, 0.5); }
+        .border-info-50 { border-color: rgba(59, 130, 246, 0.5); }
+        .border-danger-20 { border-color: rgba(239, 68, 68, 0.2); }
+        .border-purple-20 { border-color: rgba(139, 92, 246, 0.2); }
+
+        /* Custom Component Styles */
+        .gradient-text {
+            background: linear-gradient(to right, var(--color-primary), var(--color-accent));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+        
+        .glass-panel {
+            background: var(--color-surface);
+            border: 1px solid var(--color-border);
+        }
+        
+        .glass-card {
+            background: var(--color-surface-alt);
+            border: 1px solid var(--color-border);
+        }
+        
+        .noise-overlay {
+            position: fixed;
+            inset: 0;
+            background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noiseFilter'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noiseFilter)'/%3E%3C/svg%3E");
+            opacity: 0.03;
+            pointer-events: none;
+            z-index: 50;
+        }
+        
+        .input-field {
+            background: var(--color-bg-alt);
+            border: 1px solid var(--color-border);
+            transition: all 0.3s ease;
+        }
+        
+        .input-field:focus {
+            border-color: rgba(251, 191, 36, 0.5);
+            box-shadow: 0 0 20px rgba(251, 191, 36, 0.1);
+            outline: none;
+        }
+        
+        .input-field::placeholder {
+            color: var(--color-text-muted);
+        }
+        
+        .status-pulse {
+            animation: pulse 2s cubic-bezier(0.4, 0, 0.6, 1) infinite;
+        }
+        
+        @keyframes pulse {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.5; }
+        }
+        
+        .upload-zone {
+            border: 2px dashed var(--color-border);
+            transition: all 0.3s ease;
+            background: rgba(15, 16, 20, 0.5);
+        }
+        
+        .upload-zone:hover {
+            border-color: rgba(251, 191, 36, 0.5);
+            background: rgba(251, 191, 36, 0.05);
+        }
+        
+        .step-hidden { display: none; }
+        .step-visible { display: block; }
+        
+        .stepper-item.active .stepper-circle {
+            background: var(--color-primary);
+            color: #000;
+            border-color: transparent;
+            box-shadow: 0 0 20px rgba(251, 191, 36, 0.3);
+        }
+        
+        .stepper-item.completed .stepper-circle {
+            background: rgba(52, 211, 153, 0.15);
+            border-color: rgba(52, 211, 153, 0.5);
+        }
+        
+        .stepper-item.completed .stepper-circle i {
+            color: var(--color-accent);
+        }
+        
+        .stepper-line {
+            height: 2px;
+            background: var(--color-border);
+            transition: background 0.3s ease;
+        }
+        
+        .stepper-line.active {
+            background: linear-gradient(to right, var(--color-accent), var(--color-primary));
+        }
+        
+        .btn-primary {
+            background: var(--color-primary);
+            color: #000000;
+            transition: all 0.2s ease;
+        }
+        
+        .btn-primary:hover {
+            box-shadow: 0 0 30px rgba(251, 191, 36, 0.3);
+            transform: translateY(-2px);
+        }
+        
+        .btn-secondary {
+            background: var(--color-surface-alt);
+            border: 1px solid var(--color-border);
+            transition: all 0.2s ease;
+        }
+        
+        .btn-secondary:hover {
+            background: var(--color-surface);
+            border-color: var(--color-border-light);
+        }
+    </style>
+</head>
+<body class="min-h-screen text-white antialiased">
+    <!-- Noise Overlay -->
+    <div class="noise-overlay"></div>
+    
+    <!-- Background Glows -->
+    <div class="fixed inset-0 overflow-hidden pointer-events-none">
+        <div class="absolute top-0 left-1/4 w-[600px] h-[600px] bg-primary-10 rounded-full blur-[100px]"></div>
+        <div class="absolute bottom-1/4 right-1/4 w-[400px] h-[400px] bg-accent-10 rounded-full blur-[80px]"></div>
+    </div>
+    
+    <!-- Header with Status -->
+    <header class="fixed top-6 left-1/2 -translate-x-1/2 z-40 w-full max-w-6xl px-6">
+        <nav class="glass-panel rounded-full px-6 py-4 flex items-center justify-between">
+            <!-- Logo -->
+            <div class="flex items-center gap-3">
+                <div class="w-8 h-8 rounded-lg bg-gradient-to-br from-[var(--color-primary)] to-[var(--color-accent)] flex items-center justify-center">
+                    <i data-lucide="shield-check" class="w-4 h-4 text-black"></i>
+                </div>
+                <span class="font-medium text-main">KYC Verify</span>
+            </div>
+            
+            <!-- Request Status -->
+            <div class="flex items-center gap-4">
+                <div class="flex items-center gap-3 px-4 py-2 rounded-full bg-primary-10 border border-primary-20">
+                    <div class="w-2 h-2 rounded-full bg-[var(--color-primary)] status-pulse"></div>
+                    <span class="text-xs font-medium text-primary uppercase tracking-wide">Draft - Step <span id="currentStepHeader">1</span> of 4</span>
+                </div>
+                <a href="#" class="text-sm text-secondary hover:text-main transition-colors hidden md:block">Help</a>
+            </div>
+        </nav>
+    </header>
+    
+    <!-- Main Content -->
+    <main class="relative z-10 pt-32 pb-20 px-6">
+        <div class="max-w-6xl mx-auto">
+            
+            <!-- Page Header -->
+            <div class="text-center mb-12">
+                <h1 class="text-3xl lg:text-4xl font-medium tracking-tight mb-3">
+                    Complete Your <span class="gradient-text">KYC Verification</span>
+                </h1>
+                <p class="text-secondary max-w-xl mx-auto">
+                    Complete all 4 steps to verify your identity. Your information is securely encrypted.
+                </p>
+            </div>
+            
+            <!-- Stepper -->
+            <div class="glass-panel rounded-2xl p-6 mb-8">
+                <div class="flex items-center justify-between">
+                    <!-- Step 1 -->
+                    <div class="stepper-item active flex items-center gap-3" data-step="1">
+                        <div class="stepper-circle w-10 h-10 rounded-full border border-border flex items-center justify-center bg-surface transition-all duration-300">
+                            <span class="text-sm font-medium">1</span>
+                        </div>
+                        <div class="hidden sm:block">
+                            <p class="text-sm font-medium text-main">Identity</p>
+                            <p class="text-xs text-muted">Personal Details</p>
+                        </div>
+                    </div>
+                    
+                    <!-- Line -->
+                    <div class="stepper-line flex-1 mx-4" data-line="1"></div>
+                    
+                    <!-- Step 2 -->
+                    <div class="stepper-item flex items-center gap-3" data-step="2">
+                        <div class="stepper-circle w-10 h-10 rounded-full border border-border flex items-center justify-center bg-surface transition-all duration-300">
+                            <span class="text-sm font-medium">2</span>
+                        </div>
+                        <div class="hidden sm:block">
+                            <p class="text-sm font-medium text-secondary">Address</p>
+                            <p class="text-xs text-muted">Location Info</p>
+                        </div>
+                    </div>
+                    
+                    <!-- Line -->
+                    <div class="stepper-line flex-1 mx-4" data-line="2"></div>
+                    
+                    <!-- Step 3 -->
+                    <div class="stepper-item flex items-center gap-3" data-step="3">
+                        <div class="stepper-circle w-10 h-10 rounded-full border border-border flex items-center justify-center bg-surface transition-all duration-300">
+                            <span class="text-sm font-medium">3</span>
+                        </div>
+                        <div class="hidden sm:block">
+                            <p class="text-sm font-medium text-secondary">Payment</p>
+                            <p class="text-xs text-muted">Withdrawal Details</p>
+                        </div>
+                    </div>
+                    
+                    <!-- Line -->
+                    <div class="stepper-line flex-1 mx-4" data-line="3"></div>
+                    
+                    <!-- Step 4 -->
+                    <div class="stepper-item flex items-center gap-3" data-step="4">
+                        <div class="stepper-circle w-10 h-10 rounded-full border border-border flex items-center justify-center bg-surface transition-all duration-300">
+                            <span class="text-sm font-medium">4</span>
+                        </div>
+                        <div class="hidden sm:block">
+                            <p class="text-sm font-medium text-secondary">Documents</p>
+                            <p class="text-xs text-muted">Upload CNIC</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Main Grid -->
+            <div class="grid lg:grid-cols-3 gap-8">
+                
+                <!-- Form Section -->
+                <div class="lg:col-span-2">
+                    <div class="glass-panel rounded-2xl overflow-hidden">
+                        
+                        <!-- Step 1: Identity Details -->
+                        <div id="step1" class="step-visible">
+                            <div class="p-6 border-b border-border">
+                                <div class="flex items-center gap-3">
+                                    <div class="w-10 h-10 rounded-xl bg-primary-10 border border-primary-20 flex items-center justify-center">
+                                        <i data-lucide="user" class="w-5 h-5 text-primary"></i>
+                                    </div>
+                                    <div>
+                                        <h2 class="text-lg font-medium text-main">Identity Details</h2>
+                                        <p class="text-sm text-muted">Enter your personal information</p>
+                                    </div>
+                                </div>
+                            </div>
+                            
+                            <div class="p-6 space-y-5">
+                                <div class="grid md:grid-cols-2 gap-5">
+                                    <!-- Full Name -->
+                                    <div>
+                                        <label class="block text-sm font-medium text-secondary mb-2">Full Name <span class="text-danger">*</span></label>
+                                        <input type="text" name="full_name" placeholder="Enter your full name" class="input-field w-full px-4 py-3 rounded-xl text-main">
+                                    </div>
+                                    
+                                    <!-- Father's Name -->
+                                    <div>
+                                        <label class="block text-sm font-medium text-secondary mb-2">Father's Name <span class="text-danger">*</span></label>
+                                        <input type="text" name="father_name" placeholder="Enter father's name" class="input-field w-full px-4 py-3 rounded-xl text-main">
+                                    </div>
+                                </div>
+                                
+                                <div class="grid md:grid-cols-2 gap-5">
+                                    <!-- CNIC Number -->
+                                    <div>
+                                        <label class="block text-sm font-medium text-secondary mb-2">CNIC Number <span class="text-danger">*</span></label>
+                                        <input type="text" name="cnic_number" placeholder="XXXXX-XXXXXXX-X" class="input-field w-full px-4 py-3 rounded-xl text-main">
+                                    </div>
+                                    
+                                    <!-- Date of Birth -->
+                                    <div>
+                                        <label class="block text-sm font-medium text-secondary mb-2">Date of Birth <span class="text-danger">*</span></label>
+                                        <input type="date" name="date_of_birth" class="input-field w-full px-4 py-3 rounded-xl text-main">
+                                    </div>
+                                </div>
+                                
+                                <!-- Mobile Number -->
+                                <div>
+                                    <label class="block text-sm font-medium text-secondary mb-2">Mobile Number <span class="text-danger">*</span></label>
+                                    <div class="relative">
+                                        <span class="absolute left-4 top-1/2 -translate-y-1/2 text-muted text-sm">+92</span>
+                                        <input type="tel" name="mobile_number" placeholder="3XX-XXXXXXX" class="input-field w-full pl-14 pr-4 py-3 rounded-xl text-main">
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <!-- Step 2: Address Details -->
+                        <div id="step2" class="step-hidden">
+                            <div class="p-6 border-b border-border">
+                                <div class="flex items-center gap-3">
+                                    <div class="w-10 h-10 rounded-xl bg-accent-10 border border-accent-20 flex items-center justify-center">
+                                        <i data-lucide="map-pin" class="w-5 h-5 text-accent"></i>
+                                    </div>
+                                    <div>
+                                        <h2 class="text-lg font-medium text-main">Address Details</h2>
+                                        <p class="text-sm text-muted">Enter your residential address</p>
+                                    </div>
+                                </div>
+                            </div>
+                            
+                            <div class="p-6 space-y-5">
+                                <!-- Complete Address -->
+                                <div>
+                                    <label class="block text-sm font-medium text-secondary mb-2">Complete Address <span class="text-danger">*</span></label>
+                                    <textarea name="address" rows="2" placeholder="House/Flat No, Street, Area" class="input-field w-full px-4 py-3 rounded-xl text-main resize-none"></textarea>
+                                </div>
+                                
+                                <div class="grid md:grid-cols-2 gap-5">
+                                    <!-- City -->
+                                    <div>
+                                        <label class="block text-sm font-medium text-secondary mb-2">City <span class="text-danger">*</span></label>
+                                        <input type="text" name="city" placeholder="Enter city name" class="input-field w-full px-4 py-3 rounded-xl text-main">
+                                    </div>
+                                    
+                                    <!-- Province -->
+                                    <div>
+                                        <label class="block text-sm font-medium text-secondary mb-2">Province <span class="text-danger">*</span></label>
+                                        <div class="relative">
+                                            <select name="province" class="input-field w-full px-4 py-3 rounded-xl text-main appearance-none cursor-pointer">
+                                                <option value="">Select province</option>
+                                                <option value="punjab">Punjab</option>
+                                                <option value="sindh">Sindh</option>
+                                                <option value="kpk">Khyber Pakhtunkhwa</option>
+                                                <option value="balochistan">Balochistan</option>
+                                                <option value="islamabad">Islamabad Capital Territory</option>
+                                            </select>
+                                            <i data-lucide="chevron-down" class="w-5 h-5 text-muted absolute right-4 top-1/2 -translate-y-1/2 pointer-events-none"></i>
+                                        </div>
+                                    </div>
+                                </div>
+                                
+                                <div class="grid md:grid-cols-2 gap-5">
+                                    <!-- Postal Code -->
+                                    <div>
+                                        <label class="block text-sm font-medium text-secondary mb-2">Postal Code <span class="text-muted">(Optional)</span></label>
+                                        <input type="text" name="postal_code" placeholder="Enter postal code" class="input-field w-full px-4 py-3 rounded-xl text-main">
+                                    </div>
+                                    
+                                    <!-- Country -->
+                                    <div>
+                                        <label class="block text-sm font-medium text-secondary mb-2">Country <span class="text-danger">*</span></label>
+                                        <div class="relative">
+                                            <select name="country" class="input-field w-full px-4 py-3 rounded-xl text-main appearance-none cursor-pointer">
+                                                <option value="pakistan">Pakistan</option>
+                                            </select>
+                                            <i data-lucide="chevron-down" class="w-5 h-5 text-muted absolute right-4 top-1/2 -translate-y-1/2 pointer-events-none"></i>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <!-- Step 3: Payment Details -->
+                        <div id="step3" class="step-hidden">
+                            <div class="p-6 border-b border-border">
+                                <div class="flex items-center gap-3">
+                                    <div class="w-10 h-10 rounded-xl bg-purple-10 border border-purple-20 flex items-center justify-center">
+                                        <i data-lucide="wallet" class="w-5 h-5 text-purple"></i>
+                                    </div>
+                                    <div>
+                                        <h2 class="text-lg font-medium text-main">Payment Details</h2>
+                                        <p class="text-sm text-muted">Configure your withdrawal method</p>
+                                    </div>
+                                </div>
+                            </div>
+                            
+                            <div class="p-6 space-y-5">
+                                <!-- Payment Method -->
+                                <div>
+                                    <label class="block text-sm font-medium text-secondary mb-2">Payment Method <span class="text-danger">*</span></label>
+                                    <div class="grid grid-cols-3 gap-3">
+                                        <label class="payment-method-option cursor-pointer">
+                                            <input type="radio" name="payment_method" value="jazzcash" class="sr-only peer">
+                                            <div class="p-4 rounded-xl border border-border bg-surface-alt text-center peer-checked:border-primary-50 peer-checked:bg-primary-10 transition-all">
+                                                <div class="w-8 h-8 rounded-lg bg-primary-20 flex items-center justify-center mx-auto mb-2">
+                                                    <i data-lucide="smartphone" class="w-4 h-4 text-primary"></i>
+                                                </div>
+                                                <span class="text-xs font-medium text-main">JazzCash</span>
+                                            </div>
+                                        </label>
+                                        <label class="payment-method-option cursor-pointer">
+                                            <input type="radio" name="payment_method" value="easypaisa" class="sr-only peer">
+                                            <div class="p-4 rounded-xl border border-border bg-surface-alt text-center peer-checked:border-accent-50 peer-checked:bg-accent-10 transition-all">
+                                                <div class="w-8 h-8 rounded-lg bg-accent-20 flex items-center justify-center mx-auto mb-2">
+                                                    <i data-lucide="smartphone" class="w-4 h-4 text-accent"></i>
+                                                </div>
+                                                <span class="text-xs font-medium text-main">Easypaisa</span>
+                                            </div>
+                                        </label>
+                                        <label class="payment-method-option cursor-pointer">
+                                            <input type="radio" name="payment_method" value="bank" class="sr-only peer">
+                                            <div class="p-4 rounded-xl border border-border bg-surface-alt text-center peer-checked:border-info-50 peer-checked:bg-info-10 transition-all">
+                                                <div class="w-8 h-8 rounded-lg bg-info-20 flex items-center justify-center mx-auto mb-2">
+                                                    <i data-lucide="building-2" class="w-4 h-4 text-info"></i>
+                                                </div>
+                                                <span class="text-xs font-medium text-main">Bank</span>
+                                            </div>
+                                        </label>
+                                    </div>
+                                </div>
+                                
+                                <div class="grid md:grid-cols-2 gap-5">
+                                    <!-- Account Title -->
+                                    <div>
+                                        <label class="block text-sm font-medium text-secondary mb-2">Account Title <span class="text-danger">*</span></label>
+                                        <input type="text" name="account_title" placeholder="Account holder name" class="input-field w-full px-4 py-3 rounded-xl text-main">
+                                    </div>
+                                    
+                                    <!-- Account Number -->
+                                    <div>
+                                        <label class="block text-sm font-medium text-secondary mb-2">Account Number <span class="text-danger">*</span></label>
+                                        <input type="text" name="account_number" placeholder="Enter account number" class="input-field w-full px-4 py-3 rounded-xl text-main">
+                                    </div>
+                                </div>
+                                
+                                <!-- IBAN (for bank) -->
+                                <div>
+                                    <label class="block text-sm font-medium text-secondary mb-2">IBAN <span class="text-muted">(Required for Bank Transfer)</span></label>
+                                    <input type="text" name="iban" placeholder="PKXXABCD0000000000000000" class="input-field w-full px-4 py-3 rounded-xl text-main">
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <!-- Step 4: Document Uploads -->
+                        <div id="step4" class="step-hidden">
+                            <div class="p-6 border-b border-border">
+                                <div class="flex items-center gap-3">
+                                    <div class="w-10 h-10 rounded-xl bg-danger-10 border border-danger-20 flex items-center justify-center">
+                                        <i data-lucide="upload" class="w-5 h-5 text-danger"></i>
+                                    </div>
+                                    <div>
+                                        <h2 class="text-lg font-medium text-main">Document Uploads</h2>
+                                        <p class="text-sm text-muted">Upload your CNIC images</p>
+                                    </div>
+                                </div>
+                            </div>
+                            
+                            <div class="p-6 space-y-5">
+                                <div class="grid md:grid-cols-2 gap-5">
+                                    <!-- CNIC Front -->
+                                    <div>
+                                        <label class="block text-sm font-medium text-secondary mb-2">CNIC Front <span class="text-danger">*</span></label>
+                                        <div class="upload-zone rounded-xl p-6 text-center cursor-pointer group">
+                                            <div class="w-12 h-12 rounded-full bg-surface flex items-center justify-center mx-auto mb-3 group-hover:bg-primary-10 transition-colors">
+                                                <i data-lucide="upload-cloud" class="w-6 h-6 text-muted group-hover:text-primary transition-colors"></i>
+                                            </div>
+                                            <p class="text-sm text-secondary mb-1">CNIC Front Side</p>
+                                            <p class="text-xs text-muted">PNG, JPG up to 5MB</p>
+                                            <input type="file" name="cnic_front" accept="image/*" class="hidden">
+                                        </div>
+                                    </div>
+                                    
+                                    <!-- CNIC Back -->
+                                    <div>
+                                        <label class="block text-sm font-medium text-secondary mb-2">CNIC Back <span class="text-danger">*</span></label>
+                                        <div class="upload-zone rounded-xl p-6 text-center cursor-pointer group">
+                                            <div class="w-12 h-12 rounded-full bg-surface flex items-center justify-center mx-auto mb-3 group-hover:bg-primary-10 transition-colors">
+                                                <i data-lucide="upload-cloud" class="w-6 h-6 text-muted group-hover:text-primary transition-colors"></i>
+                                            </div>
+                                            <p class="text-sm text-secondary mb-1">CNIC Back Side</p>
+                                            <p class="text-xs text-muted">PNG, JPG up to 5MB</p>
+                                            <input type="file" name="cnic_back" accept="image/*" class="hidden">
+                                        </div>
+                                    </div>
+                                </div>
+                                
+                                <!-- Selfie with CNIC -->
+                                <div>
+                                    <label class="block text-sm font-medium text-secondary mb-2">Selfie with CNIC <span class="text-danger">*</span></label>
+                                    <div class="upload-zone rounded-xl p-6 text-center cursor-pointer group flex items-center gap-4">
+                                        <div class="w-14 h-14 rounded-full bg-surface flex items-center justify-center flex-shrink-0 group-hover:bg-primary-10 transition-colors">
+                                            <i data-lucide="camera" class="w-7 h-7 text-muted group-hover:text-primary transition-colors"></i>
+                                        </div>
+                                        <div class="text-left">
+                                            <p class="text-sm text-secondary mb-1">Take a selfie holding your CNIC</p>
+                                            <p class="text-xs text-muted">Ensure your face and CNIC are clearly visible</p>
+                                        </div>
+                                        <input type="file" name="selfie_with_cnic" accept="image/*" class="hidden">
+                                    </div>
+                                </div>
+                                
+                                <!-- Agreement -->
+                                <div class="flex items-start gap-3 p-4 rounded-xl bg-surface-alt border border-border">
+                                    <input type="checkbox" id="terms" class="mt-1 w-4 h-4 rounded border-border bg-transparent text-[var(--color-primary)] focus:ring-primary-20">
+                                    <label for="terms" class="text-sm text-secondary leading-relaxed">
+                                        I confirm that all information provided is accurate and matches my CNIC. I agree to the <a href="#" class="text-primary hover:underline">Terms of Service</a>.
+                                    </label>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <!-- Navigation Buttons -->
+                        <div class="p-6 border-t border-border flex items-center justify-between">
+                            <button type="button" id="prevBtn" onclick="changeStep(-1)" class="btn-secondary px-6 py-3 rounded-xl text-sm font-medium text-secondary flex items-center gap-2 opacity-50 cursor-not-allowed" disabled>
+                                <i data-lucide="arrow-left" class="w-4 h-4"></i>
+                                <span>Previous</span>
+                            </button>
+                            
+                            <div class="flex items-center gap-3">
+                                <button type="button" class="btn-secondary px-6 py-3 rounded-xl text-sm font-medium text-secondary">
+                                    Save Draft
+                                </button>
+                                <button type="button" id="nextBtn" onclick="changeStep(1)" class="btn-primary px-6 py-3 rounded-xl text-sm font-medium flex items-center gap-2">
+                                    <span>Continue</span>
+                                    <i data-lucide="arrow-right" class="w-4 h-4"></i>
+                                </button>
+                                <button type="submit" id="submitBtn" class="btn-primary px-6 py-3 rounded-xl text-sm font-medium hidden items-center gap-2 bg-[var(--color-accent)]">
+                                    <span>Submit KYC</span>
+                                    <i data-lucide="check" class="w-4 h-4"></i>
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Tips Sidebar -->
+                <div class="space-y-6">
+                    <!-- Tips for Step 1 -->
+                    <div id="tips1" class="glass-panel rounded-2xl p-6">
+                        <div class="flex items-center gap-3 mb-5">
+                            <div class="w-8 h-8 rounded-lg bg-primary-10 border border-primary-20 flex items-center justify-center">
+                                <i data-lucide="info" class="w-4 h-4 text-primary"></i>
+                            </div>
+                            <h3 class="text-sm font-medium text-main">Identity Tips</h3>
+                        </div>
+                        <ul class="space-y-3">
+                            <li class="flex items-start gap-2 text-xs text-secondary">
+                                <i data-lucide="check-circle" class="w-4 h-4 text-accent flex-shrink-0 mt-0.5"></i>
+                                Use your exact name as shown on CNIC
+                            </li>
+                            <li class="flex items-start gap-2 text-xs text-secondary">
+                                <i data-lucide="check-circle" class="w-4 h-4 text-accent flex-shrink-0 mt-0.5"></i>
+                                CNIC format: XXXXX-XXXXXXX-X
+                            </li>
+                            <li class="flex items-start gap-2 text-xs text-secondary">
+                                <i data-lucide="check-circle" class="w-4 h-4 text-accent flex-shrink-0 mt-0.5"></i>
+                                Mobile number must be verified
+                            </li>
+                        </ul>
+                    </div>
+                    
+                    <!-- Tips for Step 2 -->
+                    <div id="tips2" class="glass-panel rounded-2xl p-6 hidden">
+                        <div class="flex items-center gap-3 mb-5">
+                            <div class="w-8 h-8 rounded-lg bg-accent-10 border border-accent-20 flex items-center justify-center">
+                                <i data-lucide="map-pin" class="w-4 h-4 text-accent"></i>
+                            </div>
+                            <h3 class="text-sm font-medium text-main">Address Tips</h3>
+                        </div>
+                        <ul class="space-y-3">
+                            <li class="flex items-start gap-2 text-xs text-secondary">
+                                <i data-lucide="check-circle" class="w-4 h-4 text-accent flex-shrink-0 mt-0.5"></i>
+                                Address should match your CNIC address
+                            </li>
+                            <li class="flex items-start gap-2 text-xs text-secondary">
+                                <i data-lucide="check-circle" class="w-4 h-4 text-accent flex-shrink-0 mt-0.5"></i>
+                                Provide complete address with landmarks
+                            </li>
+                            <li class="flex items-start gap-2 text-xs text-secondary">
+                                <i data-lucide="check-circle" class="w-4 h-4 text-accent flex-shrink-0 mt-0.5"></i>
+                                Used for delivery and verification
+                            </li>
+                        </ul>
+                    </div>
+                    
+                    <!-- Tips for Step 3 -->
+                    <div id="tips3" class="glass-panel rounded-2xl p-6 hidden">
+                        <div class="flex items-center gap-3 mb-5">
+                            <div class="w-8 h-8 rounded-lg bg-purple-10 border border-purple-20 flex items-center justify-center">
+                                <i data-lucide="wallet" class="w-4 h-4 text-purple"></i>
+                            </div>
+                            <h3 class="text-sm font-medium text-main">Payment Tips</h3>
+                        </div>
+                        <ul class="space-y-3">
+                            <li class="flex items-start gap-2 text-xs text-secondary">
+                                <i data-lucide="check-circle" class="w-4 h-4 text-accent flex-shrink-0 mt-0.5"></i>
+                                Account name must match your CNIC
+                            </li>
+                            <li class="flex items-start gap-2 text-xs text-secondary">
+                                <i data-lucide="check-circle" class="w-4 h-4 text-accent flex-shrink-0 mt-0.5"></i>
+                                JazzCash/Easypaisa for quick transfers
+                            </li>
+                            <li class="flex items-start gap-2 text-xs text-secondary">
+                                <i data-lucide="check-circle" class="w-4 h-4 text-accent flex-shrink-0 mt-0.5"></i>
+                                Bank transfers require valid IBAN
+                            </li>
+                        </ul>
+                    </div>
+                    
+                    <!-- Tips for Step 4 -->
+                    <div id="tips4" class="glass-panel rounded-2xl p-6 hidden">
+                        <div class="flex items-center gap-3 mb-5">
+                            <div class="w-8 h-8 rounded-lg bg-danger-10 border border-danger-20 flex items-center justify-center">
+                                <i data-lucide="upload" class="w-4 h-4 text-danger"></i>
+                            </div>
+                            <h3 class="text-sm font-medium text-main">Upload Tips</h3>
+                        </div>
+                        <ul class="space-y-3">
+                            <li class="flex items-start gap-2 text-xs text-secondary">
+                                <i data-lucide="check-circle" class="w-4 h-4 text-accent flex-shrink-0 mt-0.5"></i>
+                                All text must be clearly readable
+                            </li>
+                            <li class="flex items-start gap-2 text-xs text-secondary">
+                                <i data-lucide="check-circle" class="w-4 h-4 text-accent flex-shrink-0 mt-0.5"></i>
+                                No glare or shadows on images
+                            </li>
+                            <li class="flex items-start gap-2 text-xs text-secondary">
+                                <i data-lucide="check-circle" class="w-4 h-4 text-accent flex-shrink-0 mt-0.5"></i>
+                                Selfie should show face + CNIC clearly
+                            </li>
+                        </ul>
+                    </div>
+                    
+                    <!-- Support Card -->
+                    <div class="glass-card rounded-2xl p-6">
+                        <div class="text-center">
+                            <div class="w-10 h-10 rounded-full bg-info-10 flex items-center justify-center mx-auto mb-3">
+                                <i data-lucide="headphones" class="w-5 h-5 text-info"></i>
+                            </div>
+                            <h4 class="text-sm font-medium text-main mb-2">Need Help?</h4>
+                            <p class="text-xs text-muted mb-4">Our support team is available 24/7</p>
+                            <a href="#" class="inline-flex items-center gap-2 px-4 py-2 rounded-lg bg-surface-alt border border-border text-xs text-secondary hover:bg-surface transition-colors">
+                                <i data-lucide="message-circle" class="w-3 h-3"></i>
+                                <span>Contact Support</span>
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </main>
+    
+    <script>
+        // Initialize Lucide Icons
+        lucide.createIcons();
+        
+        // Step Management
+        let currentStep = 1;
+        const totalSteps = 4;
+        
+        function changeStep(direction) {
+            const newStep = currentStep + direction;
+            
+            if (newStep < 1 || newStep > totalSteps) return;
+            
+            // Hide current step
+            document.getElementById(`step${currentStep}`).classList.remove('step-visible');
+            document.getElementById(`step${currentStep}`).classList.add('step-hidden');
+            document.getElementById(`tips${currentStep}`).classList.add('hidden');
+            
+            // Update stepper UI
+            const stepperItems = document.querySelectorAll('.stepper-item');
+            const stepperLines = document.querySelectorAll('.stepper-line');
+            
+            // Mark completed or remove completed
+            if (direction === 1) {
+                stepperItems[currentStep - 1].classList.remove('active');
+                stepperItems[currentStep - 1].classList.add('completed');
+                if (stepperLines[currentStep - 1]) {
+                    stepperLines[currentStep - 1].classList.add('active');
+                }
+            } else {
+                stepperItems[currentStep - 1].classList.remove('active');
+                if (stepperLines[currentStep - 2]) {
+                    stepperLines[currentStep - 2].classList.remove('active');
+                }
+                stepperItems[currentStep - 2].classList.remove('completed');
+            }
+            
+            // Update current step
+            currentStep = newStep;
+            
+            // Show new step
+            document.getElementById(`step${currentStep}`).classList.remove('step-hidden');
+            document.getElementById(`step${currentStep}`).classList.add('step-visible');
+            document.getElementById(`tips${currentStep}`).classList.remove('hidden');
+            
+            // Activate new stepper item
+            stepperItems[currentStep - 1].classList.add('active');
+            
+            // Update header
+            document.getElementById('currentStepHeader').textContent = currentStep;
+            
+            // Update buttons
+            const prevBtn = document.getElementById('prevBtn');
+            const nextBtn = document.getElementById('nextBtn');
+            const submitBtn = document.getElementById('submitBtn');
+            
+            if (currentStep === 1) {
+                prevBtn.disabled = true;
+                prevBtn.classList.add('opacity-50', 'cursor-not-allowed');
+            } else {
+                prevBtn.disabled = false;
+                prevBtn.classList.remove('opacity-50', 'cursor-not-allowed');
+            }
+            
+            if (currentStep === totalSteps) {
+                nextBtn.classList.add('hidden');
+                submitBtn.classList.remove('hidden');
+                submitBtn.classList.add('flex');
+            } else {
+                nextBtn.classList.remove('hidden');
+                submitBtn.classList.add('hidden');
+                submitBtn.classList.remove('flex');
+            }
+            
+            // Re-initialize icons
+            lucide.createIcons();
+        }
+        
+        // Upload zone click handling
+        document.querySelectorAll('.upload-zone').forEach(zone => {
+            zone.addEventListener('click', function() {
+                const input = this.querySelector('input[type="file"]');
+                if (input) input.click();
+            });
+        });
+    </script>
+</body>
+</html>

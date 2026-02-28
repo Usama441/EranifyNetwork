@@ -1,0 +1,30 @@
+<!-- Conversion Rate Card -->
+<div class="card" data-card-id="conversion_rate">
+    <div class="card-header">
+        <h3 class="card-title">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="display: inline; vertical-align: middle; margin-right: 8px;">
+                <path d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z"/>
+            </svg>
+            Conversion Rate
+        </h3>
+    </div>
+    
+    <div style="margin: 16px 0;">
+        <div style="display: flex; justify-content: space-between; align-items: baseline; margin-bottom: 4px;">
+            <span style="font-size: 0.75rem; color: var(--color-text-muted);">Avg. Rate</span>
+            <span style="font-size: 1.5rem; font-weight: 700; color: #34d399;"><%= conversion[:rate] || 12.5 %>%</span>
+        </div>
+        <div style="display: flex; justify-content: space-between; align-items: baseline;">
+            <span style="font-size: 0.75rem; color: var(--color-text-muted);">This Week</span>
+            <span style="font-size: 0.9rem; font-weight: 600; color: <%= conversion[:trend] >= 0 ? '#34d399' : '#ef4444' %>;">
+                <%= conversion[:trend] >= 0 ? '+' : '' %><%= conversion[:trend] || 2.3 %>%
+            </span>
+        </div>
+    </div>
+    
+    <div style="margin-top: 12px;">
+        <div class="progress-bar-bg">
+            <div class="progress-bar-fill" style="width: <%= conversion[:rate] || 12.5 %>%; background: linear-gradient(90deg, #34d399, #10b981);"></div>
+        </div>
+    </div>
+</div>

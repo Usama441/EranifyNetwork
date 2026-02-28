@@ -8,3 +8,4 @@ pin_all_from "app/javascript/controllers", under: "controllers"
 pin "auth", to: "auth.js"
 pin "landing_page", to: "landing_page.js"
 pin "utility_menu", to: "utility_menu.js"
+pin "@rails/actioncable", to: "@rails--actioncable.js" # @8.1.200

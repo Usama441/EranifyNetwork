@@ -1,0 +1,59 @@
+<!-- Stats Cards Partial for Advertiser Dashboard -->
+<!-- Usage: render 'advertiser/shared/stats_cards', stats: { campaigns: 12, views: 45000, completions: 1234, spend: 5000 } -->
+<!-- Real-time updates via Turbo Streams - target: dashboard_stats -->
+
+<div id="dashboard_stats" class="dashboard-stats-grid">
+    <!-- Active Campaigns -->
+    <div id="stat_campaigns" class="dashboard-stat-card" style="border-left: 3px solid #3b82f6;">
+        <div class="dashboard-stat-icon" style="background: rgba(59, 130, 246, 0.15); color: #3b82f6;">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <path d="M11 3.055A9.001 9.001 0 1020.945 13H11V3.055z"/>
+                <path d="M20.488 9H15V3.512A9.025 9.025 0 0120.488 9z"/>
+            </svg>
+        </div>
+        <div class="dashboard-stat-content">
+            <span class="dashboard-stat-value"><%= number_with_delimiter(stats[:campaigns] || 0) %></span>
+            <span class="dashboard-stat-label">Active Campaigns</span>
+        </div>
+    </div>
+
+    <!-- Total Views -->
+    <div id="stat_views" class="dashboard-stat-card" style="border-left: 3px solid #8b5cf6;">
+        <div class="dashboard-stat-icon" style="background: rgba(139, 92, 246, 0.15); color: #8b5cf6;">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <path d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/>
+                <path d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"/>
+            </svg>
+        </div>
+        <div class="dashboard-stat-content">
+            <span class="dashboard-stat-value"><%= number_with_delimiter(stats[:views] || 0) %></span>
+            <span class="dashboard-stat-label">Total Views</span>
+        </div>
+    </div>
+
+    <!-- Task Completions -->
+    <div id="stat_completions" class="dashboard-stat-card" style="border-left: 3px solid #34d399;">
+        <div class="dashboard-stat-icon" style="background: rgba(52, 211, 153, 0.15); color: #34d399;">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <path d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"/>
+            </svg>
+        </div>
+        <div class="dashboard-stat-content">
+            <span class="dashboard-stat-value"><%= number_with_delimiter(stats[:completions] || 0) %></span>
+            <span class="dashboard-stat-label">Completions</span>
+        </div>
+    </div>
+
+    <!-- Total Spend -->
+    <div id="stat_spend" class="dashboard-stat-card" style="border-left: 3px solid #fbbf24;">
+        <div class="dashboard-stat-icon" style="background: rgba(251, 191, 36, 0.15); color: #fbbf24;">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <path d="M12 8c-1.657 0-3 .895-3 2s1.343 2 3 2 3 .895 3 2-1.343 2-3 2m0-8c1.11 0 2.08.402 2.599 1M12 8V7m0 1v8m0 0v1m0-1c-1.11 0-2.08-.402-2.599-1M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/>
+            </svg>
+        </div>
+        <div class="dashboard-stat-content">
+            <span class="dashboard-stat-value" style="color: #fbbf24;">Rs. <%= number_with_delimiter(stats[:spend] || 0) %></span>
+            <span class="dashboard-stat-label">Total Spend</span>
+        </div>
+    </div>
+</div>

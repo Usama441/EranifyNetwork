@@ -1,0 +1,65 @@
+<%# Preferences Section %>
+<div id="section-preferences" class="settings-section animate-fade-in">
+  <div class="glass-panel rounded-2xl overflow-hidden">
+    <div class="p-6 border-b border-border">
+      <h2 class="text-lg font-semibold text-main">Preferences</h2>
+      <p class="text-sm text-muted">Customize your experience.</p>
+    </div>
+    
+    <div class="p-6 space-y-6">
+      <!-- Language -->
+      <div>
+        <label class="block text-sm font-medium text-secondary mb-2">Language</label>
+        <select class="input-field w-full px-4 py-3 rounded-xl text-main appearance-none cursor-pointer">
+          <option selected>English</option>
+          <option>اردو (Urdu)</option>
+        </select>
+      </div>
+
+      <!-- Timezone -->
+      <div>
+        <label class="block text-sm font-medium text-secondary mb-2">Timezone</label>
+        <select class="input-field w-full px-4 py-3 rounded-xl text-main appearance-none cursor-pointer">
+          <option selected>Pakistan (PKT) UTC+5</option>
+        </select>
+      </div>
+
+      <!-- Currency -->
+      <div>
+        <label class="block text-sm font-medium text-secondary mb-2">Currency</label>
+        <select class="input-field w-full px-4 py-3 rounded-xl text-main appearance-none cursor-pointer">
+          <option selected>PKR - Pakistani Rupee (Rs.)</option>
+          <option>USD - US Dollar ($)</option>
+        </select>
+      </div>
+
+      <!-- Date Format -->
+      <div>
+        <label class="block text-sm font-medium text-secondary mb-2">Date Format</label>
+        <select class="input-field w-full px-4 py-3 rounded-xl text-main appearance-none cursor-pointer">
+          <option selected>DD/MM/YYYY</option>
+          <option>MM/DD/YYYY</option>
+          <option>YYYY-MM-DD</option>
+        </select>
+      </div>
+
+      <!-- Dark Mode -->
+      <div class="flex items-center justify-between gap-4 pt-4 border-t border-border">
+        <div>
+          <h4 class="text-sm font-medium text-main">Dark Mode</h4>
+          <p class="text-xs text-muted">Use dark theme for the dashboard.</p>
+        </div>
+        <%= render 'shared/toggle_switch', checked: true, name: 'preferences[dark_mode]' %>
+      </div>
+
+      <!-- Compact View -->
+      <div class="flex items-center justify-between gap-4">
+        <div>
+          <h4 class="text-sm font-medium text-main">Compact View</h4>
+          <p class="text-xs text-muted">Show more content with smaller cards.</p>
+        </div>
+        <%= render 'shared/toggle_switch', checked: false, name: 'preferences[compact_view]' %>
+      </div>
+    </div>
+  </div>
+</div>

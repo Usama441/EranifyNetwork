@@ -1,0 +1,67 @@
+<%# Notifications Section %>
+<div id="section-notifications" class="settings-section animate-fade-in">
+  <%= form_with model: @preference, url: update_preferences_earner_settings_path, method: :patch, local: true, data: { turbo: false } do |f| %>
+    <div class="glass-panel rounded-2xl overflow-hidden">
+      <div class="p-6 border-b border-border">
+        <h2 class="text-lg font-semibold text-main">Notification Preferences</h2>
+        <p class="text-sm text-muted">Control how you receive updates.</p>
+      </div>
+      
+      <div class="p-6 space-y-4">
+        <div class="flex items-center justify-between p-4 rounded-xl bg-surface-alt border border-border">
+          <div>
+            <h4 class="text-sm font-medium text-main">Email Notifications</h4>
+            <p class="text-xs text-muted">Receive updates via email.</p>
+          </div>
+          <%= render 'shared/toggle_switch', checked: @preference&.email_notifications?, name: 'user_preference[email_notifications]' %>
+        </div>
+        
+        <div class="flex items-center justify-between p-4 rounded-xl bg-surface-alt border border-border">
+          <div>
+            <h4 class="text-sm font-medium text-main">Push Notifications</h4>
+            <p class="text-xs text-muted">Browser and mobile push alerts.</p>
+          </div>
+          <%= render 'shared/toggle_switch', checked: @preference&.push_notifications?, name: 'user_preference[push_notifications]' %>
+        </div>
+
+        <div class="flex items-center justify-between p-4 rounded-xl bg-surface-alt border border-border">
+          <div>
+            <h4 class="text-sm font-medium text-main">Marketing Emails</h4>
+            <p class="text-xs text-muted">News, updates, and promotional content.</p>
+          </div>
+          <%= render 'shared/toggle_switch', checked: @preference&.marketing_emails?, name: 'user_preference[marketing_emails]' %>
+        </div>
+
+        <div class="flex items-center justify-between p-4 rounded-xl bg-surface-alt border border-border">
+          <div>
+            <h4 class="text-sm font-medium text-main">Task Reminders</h4>
+            <p class="text-xs text-muted">Get reminded about pending tasks.</p>
+          </div>
+          <%= render 'shared/toggle_switch', checked: @preference&.task_reminders?, name: 'user_preference[task_reminders]' %>
+        </div>
+
+        <div class="flex items-center justify-between p-4 rounded-xl bg-surface-alt border border-border">
+          <div>
+            <h4 class="text-sm font-medium text-main">Withdrawal Notifications</h4>
+            <p class="text-xs text-muted">Updates about your withdrawals.</p>
+          </div>
+          <%= render 'shared/toggle_switch', checked: @preference&.withdrawal_notifications?, name: 'user_preference[withdrawal_notifications]' %>
+        </div>
+
+        <div class="flex items-center justify-between p-4 rounded-xl bg-surface-alt border border-border">
+          <div>
+            <h4 class="text-sm font-medium text-main">Referral Notifications</h4>
+            <p class="text-xs text-muted">Get notified when someone uses your referral.</p>
+          </div>
+          <%= render 'shared/toggle_switch', checked: @preference&.referral_notifications?, name: 'user_preference[referral_notifications]' %>
+        </div>
+      </div>
+
+      <div class="p-6 border-t border-border flex justify-end">
+        <%= f.submit "Save Preferences", class: "bg-primary text-black px-6 py-2.5 rounded-xl text-sm font-medium hover:bg-accent transition-colors cursor-pointer" %>
+      </div>
+    </div>
+  <% end %>
+</div>
+</task_progress>
+</write_to_file>

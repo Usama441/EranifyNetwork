@@ -1,0 +1,42 @@
+<%# Privacy Section %>
+<div id="section-privacy" class="settings-section animate-fade-in">
+  <%= form_with model: @preference, url: update_preferences_earner_settings_path, method: :patch, local: true, data: { turbo: false } do |f| %>
+    <div class="glass-panel rounded-2xl overflow-hidden">
+      <div class="p-6 border-b border-border">
+        <h2 class="text-lg font-semibold text-main">Privacy & Data</h2>
+        <p class="text-sm text-muted">Control your data and visibility.</p>
+      </div>
+      
+      <div class="p-6 space-y-4">
+        <div class="flex items-center justify-between p-4 rounded-xl bg-surface-alt border border-border">
+          <div>
+            <h4 class="text-sm font-medium text-main">Profile Visibility</h4>
+            <p class="text-xs text-muted">Make your profile visible to other users.</p>
+          </div>
+          <%= render 'shared/toggle_switch', checked: @preference&.profile_visible?, name: 'user_preference[profile_visible]' %>
+        </div>
+
+        <div class="flex items-center justify-between p-4 rounded-xl bg-surface-alt border border-border">
+          <div>
+            <h4 class="text-sm font-medium text-main">Activity Status</h4>
+            <p class="text-xs text-muted">Show when you are online.</p>
+          </div>
+          <%= render 'shared/toggle_switch', checked: @preference&.show_activity_status?, name: 'user_preference[show_activity_status]' %>
+        </div>
+
+        <div class="pt-4 border-t border-border">
+          <%= link_to "#", class: "text-xs text-secondary hover:text-primary flex items-center gap-2" do %>
+            <i data-lucide="download-cloud" class="w-4 h-4"></i>
+            Download my data
+          <% end %>
+        </div>
+      </div>
+
+      <div class="p-6 border-t border-border flex justify-end">
+        <%= f.submit "Save Privacy Settings", class: "bg-primary text-black px-6 py-2.5 rounded-xl text-sm font-medium hover:bg-accent transition-colors cursor-pointer" %>
+      </div>
+    </div>
+  <% end %>
+</div>
+</task_progress>
+</write_to_file>

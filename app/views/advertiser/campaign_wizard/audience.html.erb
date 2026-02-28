@@ -1,0 +1,37 @@
+<%= render layout: 'wizard_layout' do %>
+<h2 style="font-size: 1.25rem; font-weight: 600; color: var(--color-text-main); margin: 0 0 var(--space-6) 0;">Audience & Quantity</h2>
+
+<%= form_with url: wizard_path, method: :patch, data: { turbo_frame: 'dashboard_content' } do |f| %>
+    <div style="display: grid; grid-template-columns: 1fr 1fr; gap: var(--space-4);">
+        <div class="form-group">
+            <label class="form-label">Total Users *</label>
+            <%= f.number_field :total_users, class: "form-input", placeholder: "1000", value: @total_users, min: 1, required: true, id: "total_users_input" %>
+            <p style="font-size: 0.75rem; color: var(--color-text-muted); margin-top: 4px;">How many users should complete this task?</p>
+        </div>
+        <div class="form-group">
+            <label class="form-label">Daily Completion Limit</label>
+            <%= f.number_field :daily_limit, class: "form-input", placeholder: "Auto-calculated", value: @daily_limit, min: 1, id: "daily_limit_input" %>
+            <p style="font-size: 0.75rem; color: var(--color-text-muted); margin-top: 4px;">Max users per day (auto-calculated from dates)</p>
+        </div>
+    </div>
+    
+    <!-- Info Card - Auto-calculated based on timing -->
+    <div id="audience_info_card" style="background: rgba(59, 130, 246, 0.1); border: 1px solid rgba(59, 130, 246, 0.3); border-radius: var(--radius-lg); padding: var(--space-4); margin-top: var(--space-4);">
+        <div style="display: flex; align-items: center; gap: var(--space-3);">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#3b82f6" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4M12 8h.01"/></svg>
+            <span style="font-size: 0.875rem; color: #3b82f6; font-weight: 500;">Audience Suggestion</span>
+        </div>
+        <p style="font-size: 0.875rem; color: var(--color-text-muted); margin: var(--space-2) 0 0;" id="audience_suggestion_text">
+            <% if @start_date.present? && @end_date.present? %>
+                Based on your <%= @end_date.to_date - @start_date.to_date + 1 %> day campaign, we suggest <strong><%= Task.calculate_daily_limit(@total_users || 100, @start_date, @end_date) %> users per day</strong>.
+            <% else %>
+                Select campaign dates in the Timing step to get audience suggestions.
+            <% end %>
+        </p>
+    </div>
+    <div style="margin-top: var(--space-6); display: flex; justify-content: space-between;">
+        <%= link_to previous_wizard_path, class: "btn btn-outline" do %><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M19 12H5M12 19l-7-7 7-7"/></svg> Back<% end %>
+        <button type="submit" class="btn btn-primary">Continue <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12h14M12 5l7 7-7 7"/></svg></button>
+    </div>
+<% end %>
+<% end %>

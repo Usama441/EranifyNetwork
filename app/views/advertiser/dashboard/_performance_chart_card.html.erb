@@ -1,0 +1,122 @@
+<!-- Performance Chart Card -->
+<div id="performance_chart_card" 
+     class="card col-span-2" 
+     data-controller="performance-chart"
+     data-card-id="performance_chart" 
+     style="position: relative; overflow: hidden;">
+    
+    <div class="card-header">
+        <h3 class="card-title">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="display: inline; vertical-align: middle; margin-right: 8px;">
+                <path d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z"/>
+            </svg>
+            Performance Analytics
+        </h3>
+        <div style="display: flex; gap: 8px;">
+            <button class="chart-tab active" 
+                    data-performance-chart-target="tab"
+                    data-period="week"
+                    data-action="click->performance-chart#switchPeriod">Week</button>
+            <button class="chart-tab" 
+                    data-performance-chart-target="tab"
+                    data-period="month"
+                    data-action="click->performance-chart#switchPeriod">Month</button>
+            <button class="chart-tab" 
+                    data-performance-chart-target="tab"
+                    data-period="year"
+                    data-action="click->performance-chart#switchPeriod">Year</button>
+        </div>
+    </div>
+    
+    <!-- Chart Area -->
+    <div class="chart-container" style="height: 180px; display: flex; align-items: flex-end; gap: 6px; padding: 16px 0; border-bottom: 1px solid var(--color-border);">
+        <!-- Week bars (default) -->
+        <div class="chart-bar-wrapper" style="flex: 1; display: flex; flex-direction: column; align-items: center; gap: 4px; height: 100%;">
+            <div data-performance-chart-target="bar" style="width: 100%; max-width: 40px; background: linear-gradient(to top, #3b82f6, #8b5cf6); border-radius: 4px 4px 0 0; height: 65%; transition: height 0.3s ease; flex-shrink: 0;"></div>
+            <span data-performance-chart-target="label" style="font-size: 0.65rem; color: var(--color-text-muted, #888);">Mon</span>
+        </div>
+        <div class="chart-bar-wrapper" style="flex: 1; display: flex; flex-direction: column; align-items: center; gap: 4px; height: 100%;">
+            <div data-performance-chart-target="bar" style="width: 100%; max-width: 40px; background: linear-gradient(to top, #3b82f6, #8b5cf6); border-radius: 4px 4px 0 0; height: 45%; transition: height 0.3s ease; flex-shrink: 0;"></div>
+            <span data-performance-chart-target="label" style="font-size: 0.65rem; color: var(--color-text-muted, #888);">Tue</span>
+        </div>
+        <div class="chart-bar-wrapper" style="flex: 1; display: flex; flex-direction: column; align-items: center; gap: 4px; height: 100%;">
+            <div data-performance-chart-target="bar" style="width: 100%; max-width: 40px; background: linear-gradient(to top, #3b82f6, #8b5cf6); border-radius: 4px 4px 0 0; height: 78%; transition: height 0.3s ease; flex-shrink: 0;"></div>
+            <span data-performance-chart-target="label" style="font-size: 0.65rem; color: var(--color-text-muted, #888);">Wed</span>
+        </div>
+        <div class="chart-bar-wrapper" style="flex: 1; display: flex; flex-direction: column; align-items: center; gap: 4px; height: 100%;">
+            <div data-performance-chart-target="bar" style="width: 100%; max-width: 40px; background: linear-gradient(to top, #3b82f6, #8b5cf6); border-radius: 4px 4px 0 0; height: 52%; transition: height 0.3s ease; flex-shrink: 0;"></div>
+            <span data-performance-chart-target="label" style="font-size: 0.65rem; color: var(--color-text-muted, #888);">Thu</span>
+        </div>
+        <div class="chart-bar-wrapper" style="flex: 1; display: flex; flex-direction: column; align-items: center; gap: 4px; height: 100%;">
+            <div data-performance-chart-target="bar" style="width: 100%; max-width: 40px; background: linear-gradient(to top, #3b82f6, #8b5cf6); border-radius: 4px 4px 0 0; height: 90%; transition: height 0.3s ease; flex-shrink: 0;"></div>
+            <span data-performance-chart-target="label" style="font-size: 0.65rem; color: var(--color-text-muted, #888);">Fri</span>
+        </div>
+        <div class="chart-bar-wrapper" style="flex: 1; display: flex; flex-direction: column; align-items: center; gap: 4px; height: 100%;">
+            <div data-performance-chart-target="bar" style="width: 100%; max-width: 40px; background: linear-gradient(to top, #3b82f6, #8b5cf6); border-radius: 4px 4px 0 0; height: 68%; transition: height 0.3s ease; flex-shrink: 0;"></div>
+            <span data-performance-chart-target="label" style="font-size: 0.65rem; color: var(--color-text-muted, #888);">Sat</span>
+        </div>
+        <div class="chart-bar-wrapper" style="flex: 1; display: flex; flex-direction: column; align-items: center; gap: 4px; height: 100%;">
+            <div data-performance-chart-target="bar" style="width: 100%; max-width: 40px; background: linear-gradient(to top, #3b82f6, #8b5cf6); border-radius: 4px 4px 0 0; height: 85%; transition: height 0.3s ease; flex-shrink: 0;"></div>
+            <span data-performance-chart-target="label" style="font-size: 0.65rem; color: var(--color-text-muted, #888);">Sun</span>
+        </div>
+        <!-- Extra bars for month/year (hidden initially) -->
+        <div class="chart-bar-wrapper extra-bar" style="flex: 1; display: none; flex-direction: column; align-items: center; gap: 4px; height: 100%;">
+            <div data-performance-chart-target="bar" style="width: 100%; max-width: 40px; background: linear-gradient(to top, #3b82f6, #8b5cf6); border-radius: 4px 4px 0 0; height: 0%; transition: height 0.3s ease; flex-shrink: 0;"></div>
+            <span data-performance-chart-target="label" style="font-size: 0.65rem; color: var(--color-text-muted, #888);"></span>
+        </div>
+        <div class="chart-bar-wrapper extra-bar" style="flex: 1; display: none; flex-direction: column; align-items: center; gap: 4px; height: 100%;">
+            <div data-performance-chart-target="bar" style="width: 100%; max-width: 40px; background: linear-gradient(to top, #3b82f6, #8b5cf6); border-radius: 4px 4px 0 0; height: 0%; transition: height 0.3s ease; flex-shrink: 0;"></div>
+            <span data-performance-chart-target="label" style="font-size: 0.65rem; color: var(--color-text-muted, #888);"></span>
+        </div>
+        <div class="chart-bar-wrapper extra-bar" style="flex: 1; display: none; flex-direction: column; align-items: center; gap: 4px; height: 100%;">
+            <div data-performance-chart-target="bar" style="width: 100%; max-width: 40px; background: linear-gradient(to top, #3b82f6, #8b5cf6); border-radius: 4px 4px 0 0; height: 0%; transition: height 0.3s ease; flex-shrink: 0;"></div>
+            <span data-performance-chart-target="label" style="font-size: 0.65rem; color: var(--color-text-muted, #888);"></span>
+        </div>
+        <div class="chart-bar-wrapper extra-bar" style="flex: 1; display: none; flex-direction: column; align-items: center; gap: 4px; height: 100%;">
+            <div data-performance-chart-target="bar" style="width: 100%; max-width: 40px; background: linear-gradient(to top, #3b82f6, #8b5cf6); border-radius: 4px 4px 0 0; height: 0%; transition: height 0.3s ease; flex-shrink: 0;"></div>
+            <span data-performance-chart-target="label" style="font-size: 0.65rem; color: var(--color-text-muted, #888);"></span>
+        </div>
+        <div class="chart-bar-wrapper extra-bar" style="flex: 1; display: none; flex-direction: column; align-items: center; gap: 4px; height: 100%;">
+            <div data-performance-chart-target="bar" style="width: 100%; max-width: 40px; background: linear-gradient(to top, #3b82f6, #8b5cf6); border-radius: 4px 4px 0 0; height: 0%; transition: height 0.3s ease; flex-shrink: 0;"></div>
+            <span data-performance-chart-target="label" style="font-size: 0.65rem; color: var(--color-text-muted, #888);"></span>
+        </div>
+    </div>
+    
+    <!-- Stats Row -->
+    <div style="display: flex; gap: 24px; padding-top: 12px;">
+        <div style="display: flex; align-items: center; gap: 8px;">
+            <div style="width: 10px; height: 10px; background: #3b82f6; border-radius: 50%;"></div>
+            <span style="font-size: 0.75rem; color: var(--color-text-muted, #888);">Views: <strong data-performance-chart-target="statViews"><%= number_with_delimiter(performance[:views] || 12500) %></strong></span>
+        </div>
+        <div style="display: flex; align-items: center; gap: 8px;">
+            <div style="width: 10px; height: 10px; background: #8b5cf6; border-radius: 50%;"></div>
+            <span style="font-size: 0.75rem; color: var(--color-text-muted, #888);">Clicks: <strong data-performance-chart-target="statClicks"><%= number_with_delimiter(performance[:clicks] || 2340) %></strong></span>
+        </div>
+        <div style="display: flex; align-items: center; gap: 8px;">
+            <div style="width: 10px; height: 10px; background: #34d399; border-radius: 50%;"></div>
+            <span style="font-size: 0.75rem; color: var(--color-text-muted, #888);">CTR: <strong data-performance-chart-target="statCtr"><%= performance[:ctr] || 18.7 %></strong>%</span>
+        </div>
+    </div>
+</div>
+
+<style>
+    .chart-tab {
+        background: transparent;
+        border: 1px solid var(--color-border, #e5e7eb);
+        color: var(--color-text-muted, #888);
+        padding: 4px 12px;
+        border-radius: 6px;
+        font-size: 0.7rem;
+        cursor: pointer;
+        transition: all 0.15s;
+    }
+    .chart-tab:hover {
+        border-color: #3b82f6;
+        color: #3b82f6;
+    }
+    .chart-tab.active {
+        background: #3b82f6;
+        border-color: #3b82f6;
+        color: white;
+    }
+</style>

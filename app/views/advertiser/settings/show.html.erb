@@ -1,0 +1,58 @@
+<% content_for :page_title, 'Settings' %>
+
+<!-- Background Glows -->
+<div class="fixed inset-0 overflow-hidden pointer-events-none">
+  <div class="absolute top-0 left-1/4 w-[500px] h-[500px] bg-primary/5 rounded-full blur-[120px]"></div>
+  <div class="absolute bottom-0 right-1/4 w-[400px] h-[400px] bg-accent/5 rounded-full blur-[100px]"></div>
+</div>
+
+<!-- Main Layout - Full Width & Height -->
+<main class="relative z-10 py-6 px-4 sm:px-6 lg:px-8 min-h-screen">
+  <div class="w-full max-w-full">
+    <div class="grid lg:grid-cols-12 gap-8">
+      
+      <!-- Sidebar Navigation -->
+      <div class="lg:col-span-3">
+        <%= render 'sidebar' %>
+      </div>
+
+      <!-- Main Content Area - Full Width -->
+      <div class="lg:col-span-9">
+        <%= render 'profile_section' %>
+        <%= render 'security_section' %>
+        <%= render 'notifications_section' %>
+        <%= render 'billing_section' %>
+        <%= render 'targeting_section' %>
+        <%= render 'preferences_section' %>
+        <%= render 'danger_section' %>
+      </div>
+    </div>
+  </div>
+</main>
+
+<script>
+  // Initialize Lucide Icons
+  lucide.createIcons();
+
+  // Section Switching Logic
+  function switchSection(sectionId) {
+    // Hide all sections
+    document.querySelectorAll('.settings-section').forEach(section => {
+      section.classList.remove('active');
+    });
+
+    // Show target section
+    const targetSection = document.getElementById('section-' + sectionId);
+    if (targetSection) {
+      targetSection.classList.add('active');
+    }
+
+    // Update navigation styles
+    document.querySelectorAll('.nav-item').forEach(item => {
+      item.classList.remove('active');
+      if (item.getAttribute('data-section') === sectionId) {
+        item.classList.add('active');
+      }
+    });
+  }
+</script>

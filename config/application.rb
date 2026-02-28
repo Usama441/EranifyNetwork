@@ -21,7 +21,13 @@ module EarnyfyNetwork
     # These settings can be overridden in specific environments using the files
     # in config/environments, which are processed later.
     #
-    # config.time_zone = "Central Time (US & Canada)"
+    config.time_zone = "Asia/Karachi"
     # config.eager_load_paths << Rails.root.join("extras")
+
+    # Use Rack::Attack for rate limiting and security
+    config.middleware.use Rack::Attack
+    
+    # Add services directory to autoload paths
+    config.autoload_paths << Rails.root.join('app/services')
   end
 end

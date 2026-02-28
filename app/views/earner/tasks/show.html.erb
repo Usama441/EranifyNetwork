@@ -1,0 +1,681 @@
+<% content_for :page_title, @task.title %>
+
+<style>
+    /* Task Detail Page Styles */
+    .task-detail-container {
+        max-width: 900px;
+        margin: 0 auto;
+        padding: var(--space-6) var(--space-4);
+    }
+    
+    /* Back Navigation */
+    .back-nav {
+        display: flex;
+        align-items: center;
+        gap: var(--space-2);
+        color: var(--color-text-secondary);
+        font-size: 0.875rem;
+        text-decoration: none;
+        margin-bottom: var(--space-6);
+        transition: color 0.2s ease;
+    }
+    
+    .back-nav:hover {
+        color: var(--color-primary);
+    }
+    
+    .back-nav svg {
+        width: 16px;
+        height: 16px;
+    }
+    
+    /* Task Hero Section */
+    .task-hero {
+        position: relative;
+        background: var(--color-surface);
+        border-radius: 24px;
+        border: 1px solid var(--color-border);
+        overflow: hidden;
+        margin-bottom: var(--space-6);
+    }
+    
+    .task-hero-banner {
+        position: relative;
+        height: 200px;
+        overflow: hidden;
+    }
+    
+    .task-hero-banner img {
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+    }
+    
+    .task-hero-gradient {
+        position: absolute;
+        inset: 0;
+        background: linear-gradient(to top, var(--color-surface) 0%, transparent 50%);
+    }
+    
+    .task-hero-content {
+        position: relative;
+        padding: 0 var(--space-6) var(--space-6);
+        margin-top: -60px;
+    }
+    
+    .task-hero-header {
+        display: flex;
+        align-items: flex-end;
+        gap: var(--space-4);
+        margin-bottom: var(--space-4);
+    }
+    
+    .task-platform-icon {
+        width: 70px;
+        height: 70px;
+        border-radius: 16px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        box-shadow: 0 10px 30px rgba(0, 0, 0, 0.3);
+        flex-shrink: 0;
+    }
+    
+    .task-platform-icon svg {
+        width: 36px;
+        height: 36px;
+        color: white;
+    }
+    
+    .task-hero-title {
+        flex: 1;
+    }
+    
+    .task-hero-title h1 {
+        font-size: 1.5rem;
+        font-weight: 700;
+        color: var(--color-text-main);
+        margin: 0 0 var(--space-1) 0;
+    }
+    
+    .task-hero-meta {
+        display: flex;
+        align-items: center;
+        gap: var(--space-3);
+        flex-wrap: wrap;
+    }
+    
+    .task-reward-badge {
+        background: linear-gradient(135deg, rgba(251, 191, 36, 0.2), rgba(251, 191, 36, 0.05));
+        border: 1px solid rgba(251, 191, 36, 0.3);
+        color: var(--color-primary);
+        padding: var(--space-1) var(--space-3);
+        border-radius: var(--radius-full);
+        font-size: 0.875rem;
+        font-weight: 700;
+        display: flex;
+        align-items: center;
+        gap: var(--space-1);
+    }
+    
+    .task-type-tag {
+        background: rgba(139, 92, 246, 0.1);
+        border: 1px solid rgba(139, 92, 246, 0.2);
+        color: #8b5cf6;
+        padding: var(--space-1) var(--space-3);
+        border-radius: var(--radius-full);
+        font-size: 0.75rem;
+        font-weight: 600;
+        text-transform: uppercase;
+        letter-spacing: 0.05em;
+    }
+    
+    .task-time-tag {
+        display: flex;
+        align-items: center;
+        gap: var(--space-1);
+        color: var(--color-text-muted);
+        font-size: 0.875rem;
+    }
+    
+    .task-time-tag svg {
+        width: 16px;
+        height: 16px;
+    }
+    
+    /* Task Stats Grid */
+    .task-stats-grid {
+        display: grid;
+        grid-template-columns: repeat(3, 1fr);
+        gap: var(--space-4);
+        margin-bottom: var(--space-6);
+    }
+    
+    @media (max-width: 640px) {
+        .task-stats-grid {
+            grid-template-columns: repeat(2, 1fr);
+        }
+    }
+    
+    .task-stat-card {
+        background: var(--color-surface);
+        border: 1px solid var(--color-border);
+        border-radius: 16px;
+        padding: var(--space-4);
+        text-align: center;
+    }
+    
+    .task-stat-value {
+        font-size: 1.25rem;
+        font-weight: 700;
+        color: var(--color-primary);
+        margin-bottom: var(--space-1);
+    }
+    
+    .task-stat-label {
+        font-size: 0.75rem;
+        color: var(--color-text-muted);
+        text-transform: uppercase;
+        letter-spacing: 0.05em;
+    }
+    
+    /* Task Description */
+    .task-description-card {
+        background: var(--color-surface);
+        border: 1px solid var(--color-border);
+        border-radius: 16px;
+        padding: var(--space-6);
+        margin-bottom: var(--space-6);
+    }
+    
+    .task-section-title {
+        font-size: 1rem;
+        font-weight: 600;
+        color: var(--color-text-main);
+        margin-bottom: var(--space-3);
+        display: flex;
+        align-items: center;
+        gap: var(--space-2);
+    }
+    
+    .task-section-title svg {
+        width: 18px;
+        height: 18px;
+        color: var(--color-primary);
+    }
+    
+    .task-description-text {
+        color: var(--color-text-secondary);
+        line-height: 1.7;
+        font-size: 0.9375rem;
+    }
+    
+    /* Task Instructions */
+    .task-instructions-card {
+        background: var(--color-surface);
+        border: 1px solid var(--color-border);
+        border-radius: 16px;
+        padding: var(--space-6);
+        margin-bottom: var(--space-6);
+    }
+    
+    .task-instructions-list {
+        list-style: none;
+        padding: 0;
+        margin: 0;
+    }
+    
+    .task-instruction-item {
+        display: flex;
+        align-items: flex-start;
+        gap: var(--space-3);
+        padding: var(--space-3) 0;
+        border-bottom: 1px solid var(--color-border);
+    }
+    
+    .task-instruction-item:last-child {
+        border-bottom: none;
+    }
+    
+    .instruction-number {
+        width: 28px;
+        height: 28px;
+        border-radius: var(--radius-full);
+        background: rgba(251, 191, 36, 0.1);
+        color: var(--color-primary);
+        font-size: 0.875rem;
+        font-weight: 600;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        flex-shrink: 0;
+    }
+    
+    .instruction-text {
+        color: var(--color-text-secondary);
+        font-size: 0.9375rem;
+        line-height: 1.6;
+        padding-top: var(--space-1);
+    }
+    
+    /* Task URL Button */
+    .task-url-section {
+        background: var(--color-surface);
+        border: 1px solid var(--color-border);
+        border-radius: 16px;
+        padding: var(--space-6);
+        margin-bottom: var(--space-6);
+    }
+    
+    .task-url-btn {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: var(--space-2);
+        width: 100%;
+        padding: var(--space-4);
+        background: linear-gradient(135deg, <%= @task.platform_color %>, <%= @task.platform_color %>dd);
+        color: white;
+        border: none;
+        border-radius: 12px;
+        font-size: 1rem;
+        font-weight: 600;
+        cursor: pointer;
+        text-decoration: none;
+        transition: all 0.2s ease;
+    }
+    
+    .task-url-btn:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 10px 30px rgba(0, 0, 0, 0.3);
+    }
+    
+    .task-url-btn svg {
+        width: 20px;
+        height: 20px;
+    }
+    
+    /* Completion Form */
+    .task-completion-form {
+        background: var(--color-surface);
+        border: 1px solid var(--color-border);
+        border-radius: 16px;
+        padding: var(--space-6);
+    }
+    
+    .form-group {
+        margin-bottom: var(--space-4);
+    }
+    
+    .form-label {
+        display: block;
+        font-size: 0.875rem;
+        font-weight: 500;
+        color: var(--color-text-main);
+        margin-bottom: var(--space-2);
+    }
+    
+    .form-input {
+        width: 100%;
+        padding: var(--space-3) var(--space-4);
+        background: rgba(255, 255, 255, 0.05);
+        border: 1px solid var(--color-border);
+        border-radius: 10px;
+        color: var(--color-text-main);
+        font-size: 0.9375rem;
+        transition: border-color 0.2s ease;
+    }
+    
+    .form-input:focus {
+        outline: none;
+        border-color: var(--color-primary);
+    }
+    
+    .form-input::placeholder {
+        color: var(--color-text-muted);
+    }
+    
+    .form-textarea {
+        min-height: 100px;
+        resize: vertical;
+    }
+    
+    .form-hint {
+        font-size: 0.75rem;
+        color: var(--color-text-muted);
+        margin-top: var(--space-1);
+    }
+    
+    .submit-btn {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: var(--space-2);
+        width: 100%;
+        padding: var(--space-4);
+        background: var(--color-primary);
+        color: #000;
+        border: none;
+        border-radius: 12px;
+        font-size: 1rem;
+        font-weight: 600;
+        cursor: pointer;
+        transition: all 0.2s ease;
+    }
+    
+    .submit-btn:hover {
+        box-shadow: 0 0 30px rgba(251, 191, 36, 0.4);
+    }
+    
+    .submit-btn:disabled {
+        opacity: 0.6;
+        cursor: not-allowed;
+    }
+    
+    .submit-btn svg {
+        width: 18px;
+        height: 18px;
+    }
+    
+    /* Auto Verification Notice */
+    .auto-verification-notice {
+        display: flex;
+        align-items: center;
+        gap: var(--space-3);
+        padding: var(--space-4);
+        background: rgba(16, 185, 129, 0.1);
+        border: 1px solid rgba(16, 185, 129, 0.2);
+        border-radius: 12px;
+        margin-bottom: var(--space-4);
+    }
+    
+    .auto-verification-notice svg {
+        width: 24px;
+        height: 24px;
+        color: #10b981;
+        flex-shrink: 0;
+    }
+    
+    .auto-verification-text {
+        color: #10b981;
+        font-size: 0.875rem;
+    }
+    
+    /* Proof Required Notice */
+    .proof-required-notice {
+        display: flex;
+        align-items: center;
+        gap: var(--space-3);
+        padding: var(--space-4);
+        background: rgba(251, 191, 36, 0.1);
+        border: 1px solid rgba(251, 191, 36, 0.2);
+        border-radius: 12px;
+        margin-bottom: var(--space-4);
+    }
+    
+    .proof-required-notice svg {
+        width: 24px;
+        height: 24px;
+        color: var(--color-primary);
+        flex-shrink: 0;
+    }
+    
+    .proof-required-text {
+        color: var(--color-primary);
+        font-size: 0.875rem;
+    }
+    
+    /* Task Actions List */
+    .task-actions-list {
+        display: flex;
+        flex-wrap: wrap;
+        gap: var(--space-2);
+        margin-top: var(--space-3);
+    }
+    
+    .task-action-tag {
+        background: rgba(139, 92, 246, 0.1);
+        border: 1px solid rgba(139, 92, 246, 0.2);
+        color: #8b5cf6;
+        padding: var(--space-1) var(--space-3);
+        border-radius: var(--radius-full);
+        font-size: 0.75rem;
+        font-weight: 600;
+    }
+</style>
+
+<div class="task-detail-container">
+    <!-- Back Navigation -->
+    <%= link_to earner_tasks_path, class: 'back-nav' do %>
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M19 12H5M12 19l-7-7 7-7"/>
+        </svg>
+        Back to Tasks
+    <% end %>
+    
+    <!-- Task Hero Section -->
+    <div class="task-hero">
+        <div class="task-hero-banner">
+            <% if @task.cover_image_url.present? %>
+                <img src="<%= @task.cover_image_url %>" alt="<%= @task.title %>">
+            <% elsif @task.platform.to_s.downcase.include?('youtube') && @task.url.present? %>
+                <% video_id = PlatformPreviewService.extract_youtube_id(@task.url) %>
+                <% if video_id %>
+                    <img src="<%= PlatformPreviewService.youtube_thumbnail(video_id) %>" alt="<%= @task.title %>">
+                <% else %>
+                    <div style="width: 100%; height: 100%; background: <%= @task.platform_color %>; display: flex; align-items: center; justify-content: center;">
+                        <div style="text-align: center; color: white; opacity: 0.9;">
+                            <div style="font-size: 3rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.1em;"><%= @task.platform.to_s.humanize %></div>
+                        </div>
+                    </div>
+                <% end %>
+            <% else %>
+                <div style="width: 100%; height: 100%; background: <%= @task.platform_color %>; display: flex; align-items: center; justify-content: center;">
+                    <div style="text-align: center; color: white; opacity: 0.9;">
+                        <div style="font-size: 3rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.1em;"><%= @task.platform.to_s.humanize %></div>
+                        <div style="font-size: 1rem; opacity: 0.7; margin-top: 8px;"><%= @task.task_type.humanize %> Task</div>
+                    </div>
+                </div>
+            <% end %>
+            <div class="task-hero-gradient"></div>
+        </div>
+        
+        <div class="task-hero-content">
+            <div class="task-hero-header">
+                <div class="task-platform-icon <%= platform_icon_class(@task.task_type, @task.platform) %>" style="background: <%= @task.platform_color %>;">
+                    <%= platform_icon_svg(@task.task_type, @task.platform) %>
+                </div>
+                <div class="task-hero-title">
+                    <h1><%= @task.title %></h1>
+                    <div class="task-hero-meta">
+                        <div class="task-reward-badge">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="width: 16px; height: 16px;">
+                                <polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/>
+                            </svg>
+                            +<%= @task.reward_points %> Points
+                        </div>
+                        <div class="task-type-tag"><%= @task.task_type.humanize %></div>
+                        <div class="task-time-tag">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                <circle cx="12" cy="12" r="10"/>
+                                <polyline points="12 6 12 12 16 14"/>
+                            </svg>
+                            <%= @task.estimated_time_formatted %>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Task Stats Grid -->
+    <div class="task-stats-grid">
+        <div class="task-stat-card">
+            <div class="task-stat-value"><%= @task.reward_points %></div>
+            <div class="task-stat-label">Points</div>
+        </div>
+        <div class="task-stat-card">
+            <div class="task-stat-value"><%= @task.estimated_time_formatted %></div>
+            <div class="task-stat-label">Time</div>
+        </div>
+        <div class="task-stat-card">
+            <div class="task-stat-value"><%= @task.platform.to_s.humanize %></div>
+            <div class="task-stat-label">Platform</div>
+        </div>
+    </div>
+    
+    <!-- Task Description -->
+    <div class="task-description-card">
+        <h2 class="task-section-title">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/>
+                <polyline points="14 2 14 8 20 8"/>
+                <line x1="16" y1="13" x2="8" y2="13"/>
+                <line x1="16" y1="17" x2="8" y2="17"/>
+                <polyline points="10 9 9 9 8 9"/>
+            </svg>
+            Description
+        </h2>
+        <p class="task-description-text">
+            <%= @task.description.presence || "Complete this #{@task.task_type} task on #{@task.platform.to_s.humanize} to earn #{@task.reward_points} points." %>
+        </p>
+        
+        <% task_actions = @task.metadata&.dig('task_actions') || [@task.metadata&.dig('task_action')].compact %>
+        <% if task_actions.any? %>
+            <div class="task-actions-list">
+                <span style="color: var(--color-text-muted); font-size: 0.875rem; margin-right: var(--space-2);">Actions:</span>
+                <% task_actions.each do |action| %>
+                    <span class="task-action-tag"><%= action.to_s.humanize %></span>
+                <% end %>
+            </div>
+        <% end %>
+    </div>
+    
+    <!-- Task Instructions -->
+    <div class="task-instructions-card">
+        <h2 class="task-section-title">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <circle cx="12" cy="12" r="10"/>
+                <line x1="12" y1="16" x2="12" y2="12"/>
+                <line x1="12" y1="8" x2="12.01" y2="8"/>
+            </svg>
+            How to Complete
+        </h2>
+        <ul class="task-instructions-list">
+            <li class="task-instruction-item">
+                <span class="instruction-number">1</span>
+                <span class="instruction-text">Click the button below to open the <%= @task.platform.to_s.humanize %> link</span>
+            </li>
+            <li class="task-instruction-item">
+                <span class="instruction-number">2</span>
+                <span class="instruction-text">
+                    <% case @task.task_type %>
+                    <% when 'video' %>
+                        Watch the video completely. Make sure to watch till the end for verification.
+                    <% when 'social' %>
+                        Complete the required social action (Like, Follow, Subscribe, Comment, or Share)
+                    <% when 'app' %>
+                        Download and install the app, then open it once
+                    <% when 'survey' %>
+                        Complete the survey by answering all questions
+                    <% when 'website' %>
+                        Visit the website and browse the content
+                    <% else %>
+                        Complete the required action as specified
+                    <% end %>
+                </span>
+            </li>
+            <li class="task-instruction-item">
+                <span class="instruction-number">3</span>
+                <span class="instruction-text">
+                    <% if @task.proof_required? %>
+                        Take a screenshot or provide proof URL and submit below
+                    <% else %>
+                        Return here and click "Submit Task" to complete
+                    <% end %>
+                </span>
+            </li>
+        </ul>
+    </div>
+    
+    <!-- Task URL Section -->
+    <% if @task.url.present? %>
+        <div class="task-url-section">
+            <% if @task.auto_video? %>
+                <!-- Auto-Verification Video: Show Watch Video Button with Modal -->
+                <%= render 'video_verification_modal', task: @task %>
+            <% else %>
+                <!-- Regular Task: Show Open Link Button -->
+                <%= link_to @task.url, target: '_blank', rel: 'noopener noreferrer', class: 'task-url-btn' do %>
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/>
+                        <polyline points="15 3 21 3 21 9"/>
+                        <line x1="10" y1="14" x2="21" y2="3"/>
+                    </svg>
+                    Open <%= @task.platform.to_s.humanize %> Link
+                <% end %>
+            <% end %>
+        </div>
+    <% end %>
+    
+    <!-- Task Completion Form (Hidden for auto-video tasks - they get verified through modal) -->
+    <% unless @task.auto_video? %>
+        <div class="task-completion-form">
+            <h2 class="task-section-title">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/>
+                    <polyline points="22 4 12 14.01 9 11.01"/>
+                </svg>
+                Submit Task
+            </h2>
+            
+            <% if @task.auto_verification? %>
+                <div class="auto-verification-notice">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/>
+                        <polyline points="22 4 12 14.01 9 11.01"/>
+                    </svg>
+                    <span class="auto-verification-text">This task will be automatically verified once you complete the required action.</span>
+                </div>
+            <% end %>
+            
+            <% if @task.proof_required? %>
+                <div class="proof-required-notice">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/>
+                        <polyline points="14 2 14 8 20 8"/>
+                    </svg>
+                    <span class="proof-required-text">Proof required: Please provide a screenshot or proof URL after completing the task.</span>
+                </div>
+            <% end %>
+            
+            <%= form_with url: complete_earner_task_path(@task), method: :post, local: true do |f| %>
+                <% if @task.proof_required? %>
+                    <div class="form-group">
+                        <label class="form-label">Proof URL</label>
+                        <%= f.url_field :proof_url, class: 'form-input', placeholder: 'https://example.com/screenshot.png', required: true %>
+                        <p class="form-hint">Upload your screenshot to a service like Imgur and paste the URL here</p>
+                    </div>
+                <% end %>
+                
+                <button type="submit" class="submit-btn">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/>
+                        <polyline points="22 4 12 14.01 9 11.01"/>
+                    </svg>
+                    Submit Task
+                </button>
+            <% end %>
+        </div>
+    <% end %>
+</div>
+
+<% content_for :head do %>
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            if (typeof lucide !== 'undefined') {
+                lucide.createIcons();
+            }
+        });
+    </script>
+<% end %>

@@ -35,8 +35,38 @@ gem "solid_cable"
 gem "redis", "~> 5.0"
 gem "kredis"
 
+# Security - Rate Limiting
+gem "rack-attack"
+
+# OAuth - Google Login
+gem "omniauth"
+gem "omniauth-google-oauth2"
+
+# Image Processing for KYC
+gem "image_processing", "~> 1.2"
+gem "active_storage_validations"
+
+# Pagination
+gem "pagy"
+
+# Wizard forms
+gem "wicked"
+
+# Authorization
+gem "pundit"
+
+# Search & Filter
+gem "ransack"
+
+# Charts
+gem "chartkick"
+gem "groupdate"
+
 # Environment variables loading
 gem "dotenv-rails", "~> 3.0", require: false
+
+# YouTube API for video verification
+gem "yt", "~> 0.34.0"
 
 # Reduces boot times through caching; required in config/boot.rb
 gem "bootsnap", require: false
@@ -59,6 +89,13 @@ group :development, :test do
 
   # Omakase Ruby styling [https://github.com/rails/rubocop-rails-omakase/]
   gem "rubocop-rails-omakase", require: false
+  
+  # RSpec testing framework
+  gem "rspec-rails", "~> 6.1"
+  gem "factory_bot_rails"
+  gem "faker"
+  gem "shoulda-matchers", "~> 6.0"
+  gem "database_cleaner-active_record"
 end
 
 group :development do

@@ -29,3 +29,14 @@
 
 en:
   hello: "Hello world"
+  
+  pundit:
+    withdrawal_policy:
+      new?: "You cannot make a withdrawal. Please ensure you have completed KYC verification and have sufficient balance."
+      create?: "You cannot make a withdrawal. Please ensure you have completed KYC verification and have sufficient balance."
+      index?: "You need to complete KYC verification to view your withdrawals."
+    kyc_policy:
+      new?: "You already have a pending or approved KYC application."
+      create?: "You already have a pending or approved KYC application."
+    task_policy:
+      complete?: "This task is not available for completion."

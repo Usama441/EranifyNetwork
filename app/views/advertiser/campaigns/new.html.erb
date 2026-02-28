@@ -1,0 +1,306 @@
+<% content_for :page_title, 'Create Campaign' %>
+
+<!-- Page Header -->
+<div class="page-header-with-back">
+    <%= link_to advertiser_campaigns_path, data: { turbo_frame: 'dashboard_content' }, class: "back-btn" do %>
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M19 12H5M12 19l-7-7 7-7"/>
+        </svg>
+    <% end %>
+    <div>
+        <h1 style="font-size: 1.5rem; font-weight: 700; color: var(--color-text-main); margin: 0;">Create New Campaign</h1>
+        <p style="color: var(--color-text-muted); font-size: 0.875rem; margin-top: 4px;">Set up a new campaign task for users to complete.</p>
+    </div>
+</div>
+
+<!-- Form Grid -->
+<div style="display: grid; grid-template-columns: 1fr 320px; gap: var(--space-6);">
+    <!-- Main Form -->
+    <div class="card" style="padding: var(--space-6);">
+        <%= form_with url: advertiser_campaigns_path, method: :post, data: { turbo_frame: 'dashboard_content' } do |f| %>
+            <div class="form-group">
+                <label class="form-label">Task Title</label>
+                <%= f.text_field :name, class: "form-input", placeholder: "e.g., Follow our Instagram page", required: true %>
+            </div>
+
+            <!-- Task Types - Multiple Selection -->
+            <div class="form-group">
+                <label class="form-label">Task Types * <span style="color: var(--color-text-muted); font-weight: 400;">(Select all that apply)</span></label>
+                <div style="display: flex; flex-wrap: wrap; gap: var(--space-2); margin-top: var(--space-2);">
+                    <label class="task-type-checkbox">
+                        <input type="checkbox" name="task_types[]" value="follow">
+                        <span class="task-type-label">
+                            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                <path d="M16 21v-2a4 4 0 00-4-4H5a4 4 0 00-4 4v2"/>
+                                <circle cx="8.5" cy="7" r="4"/>
+                                <line x1="20" y1="8" x2="20" y2="14"/>
+                                <line x1="23" y1="11" x2="17" y2="11"/>
+                            </svg>
+                            Follow
+                        </span>
+                    </label>
+                    <label class="task-type-checkbox">
+                        <input type="checkbox" name="task_types[]" value="like">
+                        <span class="task-type-label">
+                            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                <path d="M14 9V5a3 3 0 00-3-3l-4 9v11h11.28a2 2 0 002-1.7l1.38-9a2 2 0 00-2-2.3zM7 22H4a2 2 0 01-2-2v-7a2 2 0 012-2h3"/>
+                            </svg>
+                            Like
+                        </span>
+                    </label>
+                    <label class="task-type-checkbox">
+                        <input type="checkbox" name="task_types[]" value="share">
+                        <span class="task-type-label">
+                            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                <circle cx="18" cy="5" r="3"/>
+                                <circle cx="6" cy="12" r="3"/>
+                                <circle cx="18" cy="19" r="3"/>
+                                <line x1="8.59" y1="13.51" x2="15.42" y2="17.49"/>
+                                <line x1="15.41" y1="6.51" x2="8.59" y2="10.49"/>
+                            </svg>
+                            Share
+                        </span>
+                    </label>
+                    <label class="task-type-checkbox">
+                        <input type="checkbox" name="task_types[]" value="comment">
+                        <span class="task-type-label">
+                            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                <path d="M21 11.5a8.38 8.38 0 01-.9 3.8 8.5 8.5 0 01-7.6 4.7 8.38 8.38 0 01-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 01-.9-3.8 8.5 8.5 0 014.7-7.6 8.38 8.38 0 013.8-.9h.5a8.48 8.48 0 018 8v.5z"/>
+                            </svg>
+                            Comment
+                        </span>
+                    </label>
+                    <label class="task-type-checkbox">
+                        <input type="checkbox" name="task_types[]" value="subscribe">
+                        <span class="task-type-label">
+                            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                <path d="M22.54 6.42a2.78 2.78 0 00-1.94-2C18.88 4 12 4 12 4s-6.88 0-8.6.46a2.78 2.78 0 00-1.94 2A29 29 0 001 11.75a29 29 0 00.46 5.33A2.78 2.78 0 003.4 19c1.72.46 8.6.46 8.6.46s6.88 0 8.6-.46a2.78 2.78 0 001.94-2 29 29 0 00.46-5.25 29 29 0 00-.46-5.33z"/>
+                                <polygon points="9.75 15.02 15.5 11.75 9.75 8.48 9.75 15.02"/>
+                            </svg>
+                            Subscribe
+                        </span>
+                    </label>
+                    <label class="task-type-checkbox">
+                        <input type="checkbox" name="task_types[]" value="review">
+                        <span class="task-type-label">
+                            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                <polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/>
+                            </svg>
+                            Review
+                        </span>
+                    </label>
+                    <label class="task-type-checkbox">
+                        <input type="checkbox" name="task_types[]" value="install">
+                        <span class="task-type-label">
+                            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                <path d="M21 15v4a2 2 0 01-2 2H5a2 2 0 01-2-2v-4"/>
+                                <polyline points="7 10 12 15 17 10"/>
+                                <line x1="12" y1="15" x2="12" y2="3"/>
+                            </svg>
+                            Install
+                        </span>
+                    </label>
+                    <label class="task-type-checkbox">
+                        <input type="checkbox" name="task_types[]" value="signup">
+                        <span class="task-type-label">
+                            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                <path d="M16 21v-2a4 4 0 00-4-4H5a4 4 0 00-4 4v2"/>
+                                <circle cx="8.5" cy="7" r="4"/>
+                                <line x1="20" y1="8" x2="20" y2="14"/>
+                                <line x1="23" y1="11" x2="17" y2="11"/>
+                            </svg>
+                            Sign Up
+                        </span>
+                    </label>
+                </div>
+            </div>
+
+            <!-- Platform Selection -->
+            <div class="form-group">
+                <label class="form-label">Platform *</label>
+                <select name="platform" class="form-input" id="task-platform" required>
+                    <option value="">Select platform...</option>
+                    <option value="instagram">Instagram</option>
+                    <option value="facebook">Facebook</option>
+                    <option value="twitter">Twitter / X</option>
+                    <option value="youtube">YouTube</option>
+                    <option value="tiktok">TikTok</option>
+                    <option value="linkedin">LinkedIn</option>
+                    <option value="website">Website / App</option>
+                </select>
+            </div>
+
+            <div class="form-group">
+                <label class="form-label">Task Link</label>
+                <%= f.url_field :link, class: "form-input", placeholder: "https://...", required: true %>
+            </div>
+
+            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: var(--space-4);">
+                <div class="form-group">
+                    <label class="form-label">Points Per User</label>
+                    <%= f.number_field :points_per_user, class: "form-input", placeholder: "10", min: 1, id: "points-per-user", oninput: "calculateTotal()", required: true %>
+                </div>
+                <div class="form-group">
+                    <label class="form-label">Total Users</label>
+                    <%= f.number_field :total_users, class: "form-input", placeholder: "100", min: 1, id: "total-users", oninput: "calculateTotal()", required: true %>
+                </div>
+            </div>
+
+            <div class="form-group">
+                <label class="form-label">Instructions</label>
+                <textarea name="instructions" class="form-input" rows="3" placeholder="Detailed instructions for users..." style="resize: none;"></textarea>
+            </div>
+
+            <!-- Require Proof Toggle -->
+            <div style="display: flex; align-items: center; justify-content: space-between; padding: var(--space-4); background: var(--color-bg-alt); border-radius: var(--radius-lg);">
+                <div>
+                    <p style="color: var(--color-text-main); font-weight: 500; margin: 0;">Require Proof</p>
+                    <p style="color: var(--color-text-muted); font-size: 0.875rem; margin: 4px 0 0 0;">Users must submit screenshot proof</p>
+                </div>
+                <div class="toggle-switch active" id="proof-toggle" onclick="toggleProof()"></div>
+                <input type="hidden" name="require_proof" id="require-proof" value="true">
+            </div>
+
+            <div style="margin-top: var(--space-6);">
+                <%= f.submit "Create Campaign", class: "btn btn-primary" %>
+                <%= link_to "Cancel", advertiser_campaigns_path, data: { turbo_frame: 'dashboard_content' }, class: "btn btn-outline", style: "margin-left: var(--space-3);" %>
+            </div>
+        <% end %>
+    </div>
+
+    <!-- Summary Sidebar -->
+    <div class="card summary-card" style="padding: var(--space-6); height: fit-content;">
+        <h3 style="font-size: 1rem; font-weight: 600; color: var(--color-text-main); margin: 0 0 var(--space-4) 0;">Task Summary</h3>
+        
+        <div style="display: flex; flex-direction: column; gap: var(--space-3); margin-bottom: var(--space-5);">
+            <div style="display: flex; justify-content: space-between; align-items: center;">
+                <span style="color: var(--color-text-muted);">Points Per User</span>
+                <span style="color: var(--color-text-main); font-weight: 500;" id="summary-points">-</span>
+            </div>
+            <div style="display: flex; justify-content: space-between; align-items: center;">
+                <span style="color: var(--color-text-muted);">Total Users</span>
+                <span style="color: var(--color-text-main); font-weight: 500;" id="summary-users">-</span>
+            </div>
+            <div style="height: 1px; background: var(--color-border);"></div>
+            <div style="display: flex; justify-content: space-between; align-items: center;">
+                <span style="color: var(--color-text-muted);">Total Cost</span>
+                <span style="color: #3b82f6; font-size: 1.25rem; font-weight: 700;" id="summary-cost">0 pts</span>
+            </div>
+        </div>
+
+        <div style="padding: var(--space-4); background: var(--color-surface-alt); border-radius: var(--radius-lg); margin-bottom: var(--space-5);">
+            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: var(--space-2);">
+                <span style="color: var(--color-text-muted); font-size: 0.875rem;">Your Balance</span>
+                <span style="color: var(--color-text-main); font-weight: 500;"><%= number_with_delimiter(current_user.wallet&.balance || 24500) %> pts</span>
+            </div>
+            <div style="display: flex; justify-content: space-between; align-items: center;">
+                <span style="color: var(--color-text-muted); font-size: 0.875rem;">After Creation</span>
+                <span style="color: #34d399; font-weight: 500;" id="remaining-balance"><%= number_with_delimiter(current_user.wallet&.balance || 24500) %> pts</span>
+            </div>
+        </div>
+
+        <button type="button" class="btn btn-primary btn-block" style="padding: var(--space-3);" onclick="document.querySelector('form').requestSubmit()">
+            Create Campaign
+        </button>
+    </div>
+</div>
+
+<script>
+    // Calculate total cost
+    function calculateTotal() {
+        const pointsPerUser = parseInt(document.getElementById('points-per-user').value) || 0;
+        const totalUsers = parseInt(document.getElementById('total-users').value) || 0;
+        const totalCost = pointsPerUser * totalUsers;
+        const currentBalance = <%= current_user.wallet&.balance || 24500 %>;
+        const remaining = currentBalance - totalCost;
+
+        document.getElementById('summary-points').textContent = pointsPerUser > 0 ? `${pointsPerUser} pts` : '-';
+        document.getElementById('summary-users').textContent = totalUsers > 0 ? totalUsers.toLocaleString() : '-';
+        document.getElementById('summary-cost').textContent = totalCost > 0 ? `${totalCost.toLocaleString()} pts` : '0 pts';
+        document.getElementById('remaining-balance').textContent = `${remaining.toLocaleString()} pts`;
+        
+        const remainingEl = document.getElementById('remaining-balance');
+        if (remaining >= 0) {
+            remainingEl.style.color = '#34d399';
+        } else {
+            remainingEl.style.color = '#ef4444';
+        }
+    }
+
+    // Toggle proof requirement
+    function toggleProof() {
+        const toggle = document.getElementById('proof-toggle');
+        const hiddenField = document.getElementById('require-proof');
+        toggle.classList.toggle('active');
+        hiddenField.value = toggle.classList.contains('active') ? 'true' : 'false';
+    }
+</script>
+
+<style>
+    @media (max-width: 1024px) {
+        .summary-card {
+            position: static !important;
+        }
+    }
+    
+    @media (max-width: 768px) {
+        div[style*="grid-template-columns: 1fr 320px"] {
+            grid-template-columns: 1fr !important;
+        }
+    }
+    
+    /* Task Type Checkbox Styles */
+    .task-type-checkbox {
+        position: relative;
+        cursor: pointer;
+    }
+    
+    .task-type-checkbox input[type="checkbox"] {
+        position: absolute;
+        opacity: 0;
+        width: 0;
+        height: 0;
+    }
+    
+    .task-type-label {
+        display: flex;
+        align-items: center;
+        gap: 6px;
+        padding: 8px 14px;
+        background: rgba(255, 255, 255, 0.02);
+        border: 1px solid var(--color-border);
+        border-radius: 8px;
+        font-size: 0.85rem;
+        color: var(--color-text-secondary);
+        transition: all 0.15s ease;
+    }
+    
+    .task-type-label svg {
+        flex-shrink: 0;
+    }
+    
+    .task-type-checkbox:hover .task-type-label {
+        border-color: var(--color-primary);
+        background: rgba(59, 130, 246, 0.05);
+    }
+    
+    .task-type-checkbox input[type="checkbox"]:checked + .task-type-label {
+        background: rgba(59, 130, 246, 0.15);
+        border-color: var(--color-primary);
+        color: var(--color-primary);
+    }
+    
+    .task-type-checkbox input[type="checkbox"]:checked + .task-type-label svg {
+        stroke: var(--color-primary);
+    }
+    
+    /* Selected count indicator */
+    .selected-count {
+        font-size: 0.75rem;
+        color: var(--color-primary);
+        background: rgba(59, 130, 246, 0.1);
+        padding: 2px 8px;
+        border-radius: 10px;
+        margin-left: 8px;
+    }
+</style>

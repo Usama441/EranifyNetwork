@@ -1,0 +1,32 @@
+<!-- Pending Approvals Card -->
+<div class="card" data-card-id="pending_approvals">
+    <div class="card-header">
+        <h3 class="card-title">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="display: inline; vertical-align: middle; margin-right: 8px;">
+                <path d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"/>
+            </svg>
+            Pending Approvals
+        </h3>
+        <% if pending[:count] > 0 %>
+            <span class="nav-badge badge-warning"><%= pending[:count] %></span>
+        <% end %>
+    </div>
+    
+    <div style="margin: 16px 0;">
+        <div style="display: flex; justify-content: space-between; align-items: baseline; margin-bottom: 4px;">
+            <span style="font-size: 0.75rem; color: var(--color-text-muted);">Tasks Awaiting</span>
+            <span style="font-size: 1.5rem; font-weight: 700; color: #fbbf24;"><%= pending[:count] || 5 %></span>
+        </div>
+        <div style="display: flex; justify-content: space-between; align-items: baseline;">
+            <span style="font-size: 0.75rem; color: var(--color-text-muted);">Submissions</span>
+            <span style="font-size: 0.9rem; font-weight: 600; color: var(--color-text-muted);"><%= pending[:submissions] || 23 %> total</span>
+        </div>
+    </div>
+    
+    <button class="btn btn-outline btn-block" style="border-color: #fbbf24; color: #fbbf24;">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-6 9l2 2 4-4"/>
+        </svg>
+        Review Now
+    </button>
+</div>

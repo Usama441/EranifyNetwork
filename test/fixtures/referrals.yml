@@ -1,0 +1,17 @@
+# Read about fixtures at https://api.rubyonrails.org/classes/ActiveRecord/FixtureSet.html
+
+one:
+  referrer: one
+  referee: one
+  status: MyString
+  bonus_awarded: 1
+  percentage_earned: 9.99
+  activated_at: 2026-02-20 22:26:16
+
+two:
+  referrer: two
+  referee: two
+  status: MyString
+  bonus_awarded: 1
+  percentage_earned: 9.99
+  activated_at: 2026-02-20 22:26:16

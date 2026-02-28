@@ -1,0 +1,77 @@
+<%# Verification/KYC Section %>
+<div id="section-verification" class="settings-section animate-fade-in">
+  <div class="glass-panel rounded-2xl overflow-hidden mb-6">
+    <div class="p-6 border-b border-border">
+      <h2 class="text-lg font-semibold text-main">Verification Status</h2>
+      <p class="text-sm text-muted">Verify your identity to unlock all features.</p>
+    </div>
+    
+    <div class="p-6">
+      <!-- Status Cards -->
+      <div class="grid sm:grid-cols-2 gap-4 mb-6">
+        <div class="p-4 rounded-xl bg-surface-alt border <%= @user.verified? ? 'border-accent/20' : 'border-border' %> flex items-center gap-4">
+          <div class="w-10 h-10 rounded-full <%= @user.verified? ? 'bg-accent/20' : 'bg-surface' %> flex items-center justify-center">
+            <i data-lucide="mail-<%= @user.verified? ? 'check' : 'plus' %>" class="w-5 h-5 <%= @user.verified? ? 'text-accent' : 'text-muted' %>"></i>
+          </div>
+          <div>
+            <h4 class="text-sm font-medium text-main">Email Verified</h4>
+            <p class="text-xs <%= @user.verified? ? 'text-accent' : 'text-muted' %>"><%= @user.verified? ? 'Completed' : 'Pending' %></p>
+          </div>
+        </div>
+        <div class="p-4 rounded-xl bg-surface-alt border <%= @user.phone.present? ? 'border-accent/20' : 'border-border' %> flex items-center gap-4">
+          <div class="w-10 h-10 rounded-full <%= @user.phone.present? ? 'bg-accent/20' : 'bg-surface' %> flex items-center justify-center">
+            <i data-lucide="phone-<%= @user.phone.present? ? 'check' : 'plus' %>" class="w-5 h-5 <%= @user.phone.present? ? 'text-accent' : 'text-muted' %>"></i>
+          </div>
+          <div>
+            <h4 class="text-sm font-medium text-main">Phone Verified</h4>
+            <p class="text-xs <%= @user.phone.present? ? 'text-accent' : 'text-muted' %>"><%= @user.phone.present? ? 'Completed' : 'Pending' %></p>
+          </div>
+        </div>
+      </div>
+
+      <!-- KYC Card -->
+      <div class="p-6 rounded-xl border <%= @user.kyc_approved? ? 'border-accent/20 bg-accent/5' : @user.kyc_pending? ? 'border-primary/20 bg-primary/5' : @user.kyc_rejected? ? 'border-danger/20 bg-danger/5' : 'border-border bg-surface-alt' %>">
+        <div class="flex items-start justify-between mb-4">
+          <div class="flex items-center gap-3">
+            <i data-lucide="scan-face" class="w-6 h-6 <%= @user.kyc_approved? ? 'text-accent' : @user.kyc_pending? ? 'text-primary' : @user.kyc_rejected? ? 'text-danger' : 'text-muted' %>"></i>
+            <div>
+              <h3 class="font-medium text-main">Identity Verification (KYC)</h3>
+              <% if @user.kyc_approved? %>
+                <span class="badge-verified px-2 py-0.5 rounded-full text-[10px] font-bold">VERIFIED</span>
+              <% elsif @user.kyc_pending? %>
+                <span class="badge-pending px-2 py-0.5 rounded-full text-[10px] font-bold">PENDING REVIEW</span>
+              <% elsif @user.kyc_rejected? %>
+                <span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-danger/20 text-danger border border-danger/20">REJECTED</span>
+              <% else %>
+                <span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-surface text-muted border border-border">NOT SUBMITTED</span>
+              <% end %>
+            </div>
+          </div>
+          <% if @user.has_kyc? %>
+            <%= link_to "View Submission", earner_kyc_path, class: "text-xs text-secondary hover:text-primary" %>
+          <% end %>
+        </div>
+        
+        <% if @user.kyc_approved? %>
+          <p class="text-xs text-muted mb-4">Your identity has been verified. You can now make withdrawals.</p>
+          <div class="h-2 bg-surface rounded-full overflow-hidden">
+            <div class="h-full bg-accent rounded-full" style="width: 100%"></div>
+          </div>
+        <% elsif @user.kyc_pending? %>
+          <p class="text-xs text-muted mb-4">Your documents are being reviewed. This usually takes 24-48 hours.</p>
+          <div class="h-2 bg-surface rounded-full overflow-hidden">
+            <div class="h-full bg-primary rounded-full" style="width: 50%"></div>
+          </div>
+        <% elsif @user.kyc_rejected? %>
+          <p class="text-xs text-muted mb-4">Your submission was rejected. Please re-submit with correct documents.</p>
+          <%= link_to "Re-submit KYC", edit_earner_kyc_path, class: "inline-block mt-2 text-xs font-medium text-white bg-danger px-4 py-2 rounded-lg hover:bg-danger/80 transition-colors" %>
+        <% else %>
+          <p class="text-xs text-muted mb-4">Verify your identity to unlock withdrawals and premium features.</p>
+          <%= link_to "Start KYC Verification", new_earner_kyc_path, class: "inline-block mt-2 text-xs font-medium text-black bg-primary px-4 py-2 rounded-lg hover:bg-accent transition-colors" %>
+        <% end %>
+      </div>
+    </div>
+  </div>
+</div>
+</task_progress>
+</write_to_file>

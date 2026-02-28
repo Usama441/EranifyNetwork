@@ -1,0 +1,15 @@
+<!-- Top Locations - Live Update Target -->
+<div id="top_locations" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
+  <% locations.each do |loc| %>
+    <div class="flex items-center justify-between p-4 bg-[#0f1014] rounded-xl">
+      <div class="flex items-center gap-3">
+        <div class="w-8 h-8 rounded flex items-center justify-center text-sm font-bold" style="background: <%= loc[:color] %>20; color: <%= loc[:color] %>;"><%= loc[:code] %></div>
+        <span class="text-white font-medium"><%= loc[:name] %></span>
+      </div>
+      <div class="text-right">
+        <span class="font-bold" style="color: <%= loc[:color] %>;"><%= loc[:percentage] %>%</span>
+        <p class="text-[#6b7280] text-xs"><%= loc[:users] %> users</p>
+      </div>
+    </div>
+  <% end %>
+</div>

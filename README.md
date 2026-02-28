@@ -1,4 +1,10 @@
 # EarnyfyNetwork
+                                                                                                              
+bin/jobs start --mode=async --recurring-schedule-file=config/recurring.yml
+bin/rails runner "BudgetPageBroadcastJob.perform_now(3)"
+bin/rails runner "ReportsPageBroadcastJob.perform_now(3)"
+bin/rails runner "AudiencePageBroadcastJob.perform_now(3)"
+
 
 A modern Rails application for earning money by completing simple tasks. This application provides a beautiful landing page with comprehensive functionality for both earners and advertisers.
 

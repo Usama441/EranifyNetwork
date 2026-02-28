@@ -1,33 +1,88 @@
 class Earner::TasksController < Earner::BaseController
+  before_action :set_task, only: [:show, :complete]
+  before_action :ensure_task_available, only: [:show, :complete]
+
   def index
-    all_tasks = [
-      { id: 1, title: 'Follow Official Page', platform: 'Instagram', type: 'social', points: 150, time: '1 min', color: '#e1306c' },
-      { id: 2, title: 'Watch Tutorial Video', platform: 'YouTube', type: 'video', points: 80, time: '3 min', color: '#ff0000' },
-      { id: 3, title: 'Install Rewards App', platform: 'Android', type: 'app', points: 500, time: '5 min', color: '#3ddc84' },
-      { id: 4, title: 'Visit Store Website', platform: 'Web', type: 'web', points: 50, time: '30 sec', color: '#4285f4' },
-      { id: 5, title: 'Like Recent Post', platform: 'TikTok', type: 'social', points: 30, time: '30 sec', color: '#69c9d0' },
-      { id: 6, title: 'Share Story', platform: 'Facebook', type: 'social', points: 120, time: '2 min', color: '#1877f2' }
-    ]
-    
     @category = params[:category]
-    
-    if @category.present? && @category != 'all'
-      @tasks = all_tasks.select { |task| task[:type] == @category }
-    else
-      @tasks = all_tasks
-    end
+    @tasks = load_available_tasks
   end
 
   def show
-    @task = {
-      id: params[:id].to_i,
-      title: 'Follow Official Page',
-      platform: 'Instagram',
-      type: 'social',
-      points: 150,
-      time: '1 min',
-      color: '#e1306c',
-      instructions: 'Click the link below to visit the Instagram profile. Follow the account and stay following for at least 24 hours.'
+    @task_completion = current_user.task_completions.build(task: @task)
+  end
+
+  def complete
+    completion = @task.complete_by!(current_user, completion_params)
+    
+    if completion.persisted?
+      redirect_to earner_my_tasks_path, notice: "Task submitted successfully! You'll receive #{completion.task.reward_points} points after review."
+    else
+      redirect_to earner_task_path(@task), alert: 'Unable to complete task. Please try again.'
+    end
+  end
+
+  private
+
+  def load_available_tasks
+    # Get tasks user hasn't completed
+    completed_task_ids = current_user.task_completions.pluck(:task_id)
+    
+    tasks = Task.active.available
+                .where.not(id: completed_task_ids)
+                .order(created_at: :desc)
+    
+    # Filter by category if provided
+    tasks = tasks.by_type(@category) if @category.present? && @category != 'all'
+    
+    tasks.map do |task|
+      # Auto-generate YouTube thumbnail if cover_image_url is blank
+      banner_url = task.cover_image_url.presence || generate_youtube_thumbnail(task)
+      
+      # Get all task actions from metadata
+      task_actions = task.metadata&.dig('task_actions') || [task.metadata&.dig('task_action')].compact
+      task_actions = [task.task_type] if task_actions.empty?
+      
+      {
+        id: task.id,
+        title: task.title,
+        platform: task.platform,
+        type: task.task_type,
+        actions: task_actions, # Array of all actions
+        action: task_actions.first, # Primary action for backward compatibility
+        points: task.reward_points,
+        total_points: task_actions.sum { |a| task.metadata&.dig('points_per_action', a) || task.reward_points },
+        time: task.estimated_time_formatted,
+        color: task.platform_color,
+        description: task.description,
+        proof_required: task.proof_required?,
+        banner_url: banner_url
+      }
+    end
+  end
+
+  def generate_youtube_thumbnail(task)
+    return nil unless task.platform.to_s.downcase.include?('youtube') && task.url.present?
+    
+    video_id = PlatformPreviewService.extract_youtube_id(task.url)
+    return nil unless video_id
+    
+    PlatformPreviewService.youtube_thumbnail(video_id)
+  end
+
+  def set_task
+    @task = Task.find(params[:id])
+  end
+
+  def ensure_task_available
+    unless @task.can_be_completed_by?(current_user)
+      redirect_to earner_tasks_path, alert: 'This task is no longer available for you.'
+    end
+  end
+
+  def completion_params
+    {
+      proof_url: params[:proof_url],
+      ip_address: request.remote_ip
     }
   end
 end

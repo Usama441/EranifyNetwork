@@ -1,0 +1,319 @@
+<% content_for :page_title, "Edit Campaign" %>
+<% platform_data = PlatformPreviewService.get_platform_data(@campaign.platform) %>
+<% 
+  # Get YouTube thumbnail from URL
+  youtube_thumbnail = nil
+  if @campaign.platform == 'youtube' && @campaign.url.present?
+    youtube_video_id = PlatformPreviewService.extract_youtube_id(@campaign.url)
+    youtube_thumbnail = PlatformPreviewService.youtube_thumbnail(youtube_video_id) if youtube_video_id
+  end
+  
+  # Determine which image to show
+  preview_image = @campaign.cover_image_url.presence || youtube_thumbnail
+%>
+
+<!-- Breadcrumb -->
+<div class="breadcrumb" style="margin-bottom: var(--space-4); font-size: 0.8rem;">
+    <%= link_to 'Campaigns', advertiser_campaigns_path, data: { turbo_frame: 'dashboard_content' }, style: 'color: var(--color-text-muted); text-decoration: none;' %>
+    <span style="margin: 0 8px; color: var(--color-text-muted);">/</span>
+    <span style="color: var(--color-text-main);">Edit</span>
+</div>
+
+<!-- Page Header -->
+<div style="margin-bottom: var(--space-6);">
+    <h1 style="font-size: 1.25rem; font-weight: 700; color: var(--color-text-main); margin: 0;">Edit Campaign</h1>
+</div>
+
+<!-- Main Content Grid -->
+<div style="display: grid; grid-template-columns: 1fr 320px; gap: var(--space-6);">
+    <!-- Left: Form -->
+    <div class="card" style="padding: var(--space-5);">
+        <%= form_with url: advertiser_campaign_path(@campaign), method: :patch, local: true do |f| %>
+            <!-- Campaign Name -->
+            <div style="margin-bottom: 16px;">
+                <label style="display: block; margin-bottom: 6px; font-size: 0.75rem; font-weight: 600; color: var(--color-text-muted); text-transform: uppercase;">
+                    Campaign Name
+                </label>
+                <%= f.text_field :title, value: @campaign.title, class: 'form-input', style: 'width: 100%; padding: 10px 12px; background: var(--color-surface-alt); border: 1px solid var(--color-border); border-radius: 6px; color: var(--color-text-main); font-size: 0.85rem;', placeholder: 'Enter campaign name' %>
+            </div>
+            
+            <!-- Description -->
+            <div style="margin-bottom: 16px;">
+                <label style="display: block; margin-bottom: 6px; font-size: 0.75rem; font-weight: 600; color: var(--color-text-muted); text-transform: uppercase;">
+                    Description
+                </label>
+                <textarea name="task[description]" rows="3" class="form-input" style="width: 100%; padding: 10px 12px; background: var(--color-surface-alt); border: 1px solid var(--color-border); border-radius: 6px; color: var(--color-text-main); font-size: 0.85rem; resize: vertical;" placeholder="Brief description of the campaign"><%= @campaign.description %></textarea>
+            </div>
+            
+            <!-- Instructions -->
+            <div style="margin-bottom: 16px;">
+                <label style="display: block; margin-bottom: 6px; font-size: 0.75rem; font-weight: 600; color: var(--color-text-muted); text-transform: uppercase;">
+                    Task Instructions
+                </label>
+                <textarea name="task[instructions]" rows="3" class="form-input" style="width: 100%; padding: 10px 12px; background: var(--color-surface-alt); border: 1px solid var(--color-border); border-radius: 6px; color: var(--color-text-main); font-size: 0.85rem; resize: vertical;" placeholder="Instructions for task completion"><%= @campaign.instructions %></textarea>
+            </div>
+            
+            <!-- Cover Image URL -->
+            <div style="margin-bottom: 16px;">
+                <label style="display: block; margin-bottom: 6px; font-size: 0.75rem; font-weight: 600; color: var(--color-text-muted); text-transform: uppercase;">
+                    Cover Image URL
+                </label>
+                <%= f.url_field :cover_image_url, value: @campaign.cover_image_url, class: 'form-input', style: 'width: 100%; padding: 10px 12px; background: var(--color-surface-alt); border: 1px solid var(--color-border); border-radius: 6px; color: var(--color-text-main); font-size: 0.85rem;', placeholder: 'https://example.com/image.jpg' %>
+                <% if @campaign.cover_image_url.present? %>
+                    <div style="margin-top: 8px;">
+                        <img src="<%= @campaign.cover_image_url %>" alt="Cover preview" style="max-width: 100%; max-height: 120px; border-radius: 6px; border: 1px solid var(--color-border);">
+                    </div>
+                <% end %>
+            </div>
+            
+            <!-- Budget & Max Users Row -->
+            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-bottom: 16px;">
+                <div>
+                    <label style="display: block; margin-bottom: 6px; font-size: 0.75rem; font-weight: 600; color: var(--color-text-muted); text-transform: uppercase;">
+                        Total Budget (Points)
+                    </label>
+                    <input type="number" name="task[total_budget]" class="form-input" style="width: 100%; padding: 10px 12px; background: var(--color-surface-alt); border: 1px solid var(--color-border); border-radius: 6px; color: var(--color-text-main); font-size: 0.85rem;" min="0" value="<%= @campaign.total_budget %>">
+                </div>
+                <div>
+                    <label style="display: block; margin-bottom: 6px; font-size: 0.75rem; font-weight: 600; color: var(--color-text-muted); text-transform: uppercase;">
+                        Max Users
+                    </label>
+                    <input type="number" name="task[max_users]" class="form-input" style="width: 100%; padding: 10px 12px; background: var(--color-surface-alt); border: 1px solid var(--color-border); border-radius: 6px; color: var(--color-text-main); font-size: 0.85rem;" min="1" placeholder="Unique users limit" value="<%= @campaign.max_users %>">
+                </div>
+            </div>
+            
+            <!-- Date Range -->
+            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-bottom: 16px;">
+                <div>
+                    <label style="display: block; margin-bottom: 6px; font-size: 0.75rem; font-weight: 600; color: var(--color-text-muted); text-transform: uppercase;">
+                        Start Date
+                    </label>
+                    <input type="date" name="task[start_date]" class="form-input" style="width: 100%; padding: 10px 12px; background: var(--color-surface-alt); border: 1px solid var(--color-border); border-radius: 6px; color: var(--color-text-main); font-size: 0.85rem;" value="<%= @campaign.start_date&.strftime('%Y-%m-%d') %>">
+                </div>
+                <div>
+                    <label style="display: block; margin-bottom: 6px; font-size: 0.75rem; font-weight: 600; color: var(--color-text-muted); text-transform: uppercase;">
+                        End Date
+                    </label>
+                    <input type="date" name="task[end_date]" class="form-input" style="width: 100%; padding: 10px 12px; background: var(--color-surface-alt); border: 1px solid var(--color-border); border-radius: 6px; color: var(--color-text-main); font-size: 0.85rem;" value="<%= @campaign.end_date&.strftime('%Y-%m-%d') %>">
+                </div>
+            </div>
+            
+            <!-- Daily Limit -->
+            <div style="margin-bottom: 16px;">
+                <label style="display: block; margin-bottom: 6px; font-size: 0.75rem; font-weight: 600; color: var(--color-text-muted); text-transform: uppercase;">
+                    Daily Limit (Optional)
+                </label>
+                <input type="number" name="task[daily_limit]" class="form-input" style="width: 100%; padding: 10px 12px; background: var(--color-surface-alt); border: 1px solid var(--color-border); border-radius: 6px; color: var(--color-text-main); font-size: 0.85rem;" min="0" placeholder="Maximum tasks per day" value="<%= @campaign.daily_limit %>">
+            </div>
+            
+            <!-- Proof Required Toggle -->
+            <div style="margin-bottom: 20px; padding: 16px; background: var(--color-surface-alt); border-radius: 8px; border: 1px solid var(--color-border);">
+                <div style="display: flex; align-items: center; justify-content: space-between;">
+                    <div style="flex: 1; padding-right: 16px;">
+                        <div style="font-size: 0.8rem; font-weight: 600; color: var(--color-text-main); margin-bottom: 4px;">Screenshot Proof Required</div>
+                        <div style="font-size: 0.7rem; color: var(--color-text-muted);">Users will need to submit a screenshot as proof of task completion</div>
+                    </div>
+                    <div class="toggle-wrapper" style="position: relative; width: 44px; height: 24px; flex-shrink: 0;">
+                        <%= f.hidden_field :proof_required, value: '0' %>
+                        <%= check_box_tag 'task[proof_required]', '1', @campaign.proof_required?, { id: 'proof_required_toggle', style: 'display: none;' } %>
+                        <label for="proof_required_toggle" style="display: block; width: 100%; height: 100%; cursor: pointer;">
+                            <span class="toggle-bg" style="display: block; width: 100%; height: 100%; background-color: <%= @campaign.proof_required? ? '#3b82f6' : '#4b5563' %>; border-radius: 24px; transition: background-color 0.2s ease; position: relative;">
+                                <span class="toggle-knob" style="display: block; position: absolute; top: 2px; left: 2px; width: 20px; height: 20px; background-color: white; border-radius: 50%; transition: transform 0.2s ease; box-shadow: 0 1px 3px rgba(0,0,0,0.3); <%= @campaign.proof_required? ? 'transform: translateX(20px);' : '' %>"></span>
+                            </span>
+                        </label>
+                    </div>
+                </div>
+                <%= f.hidden_field :proof_type, value: 'screenshot' %>
+            </div>
+            
+            <script>
+            document.addEventListener('DOMContentLoaded', function() {
+                const checkbox = document.getElementById('proof_required_toggle');
+                if (checkbox) {
+                    checkbox.addEventListener('change', function() {
+                        const label = this.nextElementSibling;
+                        const bg = label.querySelector('.toggle-bg');
+                        const knob = bg.querySelector('.toggle-knob');
+                        if (this.checked) {
+                            bg.style.backgroundColor = '#3b82f6';
+                            knob.style.transform = 'translateX(20px)';
+                        } else {
+                            bg.style.backgroundColor = '#4b5563';
+                            knob.style.transform = 'translateX(0)';
+                        }
+                    });
+                }
+            });
+            </script>
+            
+            <!-- Actions -->
+            <div style="display: flex; gap: 10px; padding-top: 16px; border-top: 1px solid var(--color-border);">
+                <%= f.submit 'Save Changes', class: 'btn btn-primary', style: 'padding: 10px 20px; font-size: 0.85rem;' %>
+                <%= link_to 'Cancel', advertiser_campaign_path(@campaign.id), data: { turbo_frame: 'dashboard_content' }, class: 'btn', style: 'padding: 10px 20px; font-size: 0.85rem; background: transparent; border: 1px solid var(--color-border); color: var(--color-text-main); border-radius: 6px; text-decoration: none;' %>
+            </div>
+        <% end %>
+    </div>
+    
+    <!-- Right: Preview & Read-Only Info -->
+    <div>
+        <!-- Platform Preview -->
+        <div class="card" style="overflow: hidden; margin-bottom: var(--space-4);">
+            <% if preview_image.present? %>
+                <!-- Show thumbnail/cover image -->
+                <div style="height: 140px; position: relative; overflow: hidden;">
+                    <img src="<%= preview_image %>" alt="Campaign preview" style="width: 100%; height: 100%; object-fit: cover;">
+                    <div style="position: absolute; inset: 0; background: linear-gradient(to top, rgba(0,0,0,0.7) 0%, transparent 50%);"></div>
+                    <div style="position: absolute; bottom: 12px; left: 12px; right: 12px; display: flex; align-items: center; gap: 8px;">
+                        <div style="width: 32px; height: 32px; background: <%= platform_data[:gradient] %>; border-radius: 8px; display: flex; align-items: center; justify-content: center; flex-shrink: 0;">
+                            <span style="color: white; width: 18px; height: 18px;">
+                                <%= platform_data[:icon_svg].html_safe %>
+                            </span>
+                        </div>
+                        <div>
+                            <div style="color: white; font-size: 0.8rem; font-weight: 600;"><%= platform_data[:name] %></div>
+                            <div style="color: rgba(255,255,255,0.7); font-size: 0.7rem;"><%= platform_data[:category] %></div>
+                        </div>
+                    </div>
+                </div>
+            <% else %>
+                <!-- Show platform gradient background -->
+                <div style="height: 100px; background: <%= platform_data[:gradient] %>; position: relative; display: flex; align-items: center; justify-content: center;">
+                    <div style="position: absolute; inset: 0; background: rgba(0,0,0,0.2);"></div>
+                    <div style="position: relative; z-index: 1; text-align: center;">
+                        <div style="width: 40px; height: 40px; background: rgba(255,255,255,0.2); border-radius: 10px; display: flex; align-items: center; justify-content: center; margin: 0 auto 6px; backdrop-filter: blur(4px);">
+                            <span style="color: white; width: 22px; height: 22px;">
+                                <%= platform_data[:icon_svg].html_safe %>
+                            </span>
+                        </div>
+                        <div style="color: white; font-size: 0.85rem; font-weight: 600;"><%= platform_data[:name] %></div>
+                    </div>
+                </div>
+            <% end %>
+            <div style="padding: var(--space-4);">
+                <div style="font-size: 0.7rem; color: var(--color-text-muted); text-transform: uppercase; margin-bottom: 4px;">Platform</div>
+                <div style="font-size: 0.85rem; font-weight: 600; color: var(--color-text-main);"><%= platform_data[:name] %> · <%= platform_data[:category] %></div>
+                <% if youtube_thumbnail.present? %>
+                    <div style="margin-top: 8px; font-size: 0.7rem; color: var(--color-text-muted);">
+                        <span style="color: #34d399;">✓</span> YouTube thumbnail auto-detected
+                    </div>
+                <% end %>
+            </div>
+        </div>
+        
+        <!-- Read-Only Settings -->
+        <div class="card" style="padding: var(--space-4); margin-bottom: var(--space-4);">
+            <div style="font-size: 0.75rem; font-weight: 600; color: var(--color-text-muted); text-transform: uppercase; margin-bottom: 12px;">Fixed Settings</div>
+            
+            <div style="display: grid; gap: 10px;">
+                <div style="display: flex; justify-content: space-between; padding: 8px 0; border-bottom: 1px solid var(--color-border);">
+                    <span style="font-size: 0.8rem; color: var(--color-text-muted);">Target URL</span>
+                    <span style="font-size: 0.75rem; color: #3b82f6; max-width: 150px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;"><%= @campaign.url&.truncate(30) || 'Not set' %></span>
+                </div>
+                <div style="display: flex; justify-content: space-between; padding: 8px 0; border-bottom: 1px solid var(--color-border);">
+                    <span style="font-size: 0.8rem; color: var(--color-text-muted);">Task Type</span>
+                    <span style="font-size: 0.75rem; padding: 2px 8px; background: rgba(59, 130, 246, 0.1); color: #3b82f6; border-radius: 4px; font-weight: 500;"><%= @campaign.task_type&.humanize || 'N/A' %></span>
+                </div>
+                <div style="display: flex; justify-content: space-between; padding: 8px 0; border-bottom: 1px solid var(--color-border);">
+                    <span style="font-size: 0.8rem; color: var(--color-text-muted);">Task Action</span>
+                    <span style="font-size: 0.75rem; padding: 2px 8px; background: rgba(139, 92, 246, 0.1); color: #8b5cf6; border-radius: 4px; font-weight: 500;"><%= @campaign.metadata&.dig('task_action')&.humanize || 'N/A' %></span>
+                </div>
+                <div style="display: flex; justify-content: space-between; padding: 8px 0; border-bottom: 1px solid var(--color-border);">
+                    <span style="font-size: 0.8rem; color: var(--color-text-muted);">Reward Points</span>
+                    <span style="font-size: 0.8rem; font-weight: 600; color: var(--color-text-main);"><%= @campaign.reward_points || 0 %></span>
+                </div>
+                <div style="display: flex; justify-content: space-between; padding: 8px 0;">
+                    <span style="font-size: 0.8rem; color: var(--color-text-muted);">Manual Approval</span>
+                    <span style="font-size: 0.7rem; padding: 3px 8px; border-radius: 4px; <%= @campaign.respond_to?(:manual_approval?) && @campaign.manual_approval? ? 'background: rgba(52, 211, 153, 0.1); color: #34d399;' : 'background: rgba(251, 191, 36, 0.1); color: #fbbf24;' %>"><%= @campaign.respond_to?(:manual_approval?) && @campaign.manual_approval? ? 'Yes' : 'No' %></span>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Campaign Stats -->
+        <div class="card" style="padding: var(--space-4); margin-bottom: var(--space-4);">
+            <div style="font-size: 0.75rem; font-weight: 600; color: var(--color-text-muted); text-transform: uppercase; margin-bottom: 12px;">Campaign Stats</div>
+            
+            <div style="display: grid; gap: 10px;">
+                <div style="display: flex; justify-content: space-between; padding: 8px 0; border-bottom: 1px solid var(--color-border);">
+                    <span style="font-size: 0.8rem; color: var(--color-text-muted);">Views</span>
+                    <span style="font-size: 0.8rem; font-weight: 600; color: var(--color-text-main);"><%= number_with_delimiter(@stats[:views]) %></span>
+                </div>
+                <div style="display: flex; justify-content: space-between; padding: 8px 0; border-bottom: 1px solid var(--color-border);">
+                    <span style="font-size: 0.8rem; color: var(--color-text-muted);">Completions</span>
+                    <span style="font-size: 0.8rem; font-weight: 600; color: var(--color-text-main);"><%= number_with_delimiter(@stats[:approved]) %></span>
+                </div>
+                <div style="display: flex; justify-content: space-between; padding: 8px 0;">
+                    <span style="font-size: 0.8rem; color: var(--color-text-muted);">CTR</span>
+                    <span style="font-size: 0.8rem; font-weight: 600; color: #34d399;"><%= @stats[:ctr] %>%</span>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Quick Actions -->
+        <div class="card" style="padding: var(--space-4);">
+            <div style="font-size: 0.75rem; font-weight: 600; color: var(--color-text-muted); text-transform: uppercase; margin-bottom: 12px;">Quick Actions</div>
+            
+            <!-- Current Status -->
+            <div style="display: flex; align-items: center; justify-content: space-between; padding: 8px 0; margin-bottom: 12px; border-bottom: 1px solid var(--color-border);">
+                <span style="font-size: 0.8rem; color: var(--color-text-muted);">Current Status:</span>
+                <span class="status-badge status-<%= @campaign.status %>" style="font-size: 0.7rem; padding: 4px 10px; border-radius: 4px; font-weight: 600;"><%= @campaign.status.capitalize %></span>
+            </div>
+            
+            <% if @campaign.status == 'active' %>
+                <%= button_to pause_advertiser_campaign_path(@campaign), method: :post, class: 'btn', style: 'width: 100%; padding: 10px; background: rgba(251, 191, 36, 0.1); border: 1px solid rgba(251, 191, 36, 0.2); color: #fbbf24; border-radius: 6px; font-size: 0.8rem; margin-bottom: 8px;' do %>
+                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="margin-right: 6px;"><rect x="6" y="4" width="4" height="16"/><rect x="14" y="4" width="4" height="16"/></svg>
+                    Pause Campaign
+                <% end %>
+            <% elsif @campaign.status == 'paused' %>
+                <%= button_to activate_advertiser_campaign_path(@campaign), method: :post, class: 'btn', style: 'width: 100%; padding: 10px; background: rgba(52, 211, 153, 0.1); border: 1px solid rgba(52, 211, 153, 0.2); color: #34d399; border-radius: 6px; font-size: 0.8rem; margin-bottom: 8px;' do %>
+                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="margin-right: 6px;"><polygon points="5 3 19 12 5 21 5 3"/></svg>
+                    Activate Campaign
+                <% end %>
+            <% end %>
+            
+            <%= button_to advertiser_campaign_path(@campaign), method: :delete, data: { turbo_confirm: 'Are you sure? This cannot be undone.' }, class: 'btn', style: 'width: 100%; padding: 10px; background: rgba(239, 68, 68, 0.1); border: 1px solid rgba(239, 68, 68, 0.2); color: #ef4444; border-radius: 6px; font-size: 0.8rem;' do %>
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="margin-right: 6px;"><polyline points="3 6 5 6 21 6"/><path d="M19 6v14a2 2 0 01-2 2H7a2 2 0 01-2-2V6m3 0V4a2 2 0 012-2h4a2 2 0 012 2v2"/></svg>
+                Delete Campaign
+            <% end %>
+        </div>
+    </div>
+</div>
+
+<style>
+    .form-input:focus {
+        outline: none;
+        border-color: var(--color-primary) !important;
+    }
+    .btn-primary {
+        background: linear-gradient(135deg, #3b82f6, #2563eb);
+        color: white;
+        border: none;
+        border-radius: 6px;
+        cursor: pointer;
+    }
+    .btn-primary:hover {
+        opacity: 0.9;
+    }
+    .status-active { background: rgba(52, 211, 153, 0.1); color: #34d399; }
+    .status-paused { background: rgba(251, 191, 36, 0.1); color: #fbbf24; }
+    .status-completed { background: rgba(139, 92, 246, 0.1); color: #8b5cf6; }
+    
+    /* Toggle Switch Styles */
+    .toggle-input {
+        position: absolute;
+        opacity: 0;
+        width: 0;
+        height: 0;
+    }
+    .toggle-input:checked + .toggle-track {
+        background-color: #3b82f6;
+    }
+    .toggle-input:checked + .toggle-track + .toggle-thumb {
+        transform: translateX(20px);
+    }
+    
+    @media (max-width: 900px) {
+        div[style*="grid-template-columns: 1fr 320px"] {
+            grid-template-columns: 1fr !important;
+        }
+    }
+</style>

@@ -1,0 +1,115 @@
+<%# This is a shared layout partial for all wizard steps %>
+<% content_for :page_title, "Create Campaign - Step #{wizard_steps.index(step) + 1} of #{wizard_steps.count}" %>
+
+<!-- Exit Confirmation Controller Wrapper -->
+<div data-controller="exit-confirmation" data-exit-confirmation-current-step-value="<%= step %>">
+  <%# Include the exit confirmation modal %>
+  <%= render 'shared/exit_confirmation_modal' %>
+
+  <!-- Page Header with Progress -->
+  <div class="page-header-with-back">
+      <%= link_to advertiser_campaigns_path, data: { turbo_frame: 'dashboard_content', no_exit_confirm: true }, class: "back-btn", id: 'wizardBackBtn' do %>
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <path d="M19 12H5M12 19l-7-7 7-7"/>
+          </svg>
+      <% end %>
+    <div style="flex: 1;">
+        <h1 style="font-size: 1.5rem; font-weight: 700; color: var(--color-text-main); margin: 0;">Create New Campaign</h1>
+        <p style="color: var(--color-text-muted); font-size: 0.875rem; margin-top: 4px;">Step <%= wizard_steps.index(step) + 1 %> of <%= wizard_steps.count %></p>
+    </div>
+</div>
+
+<!-- Step Progress Bar -->
+<div class="wizard-progress">
+    <% wizard_steps.each_with_index do |s, i| %>
+        <% current_index = wizard_steps.index(step) %>
+        <div class="wizard-step-item <%= s == step ? 'active' : '' %> <%= i < current_index ? 'completed' : '' %>">
+            <div class="wizard-step-circle">
+                <% if i < current_index %>
+                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3">
+                        <polyline points="20 6 9 17 4 12"/>
+                    </svg>
+                <% else %>
+                    <%= i + 1 %>
+                <% end %>
+            </div>
+            <span class="wizard-step-label"><%= s.to_s.humanize %></span>
+        </div>
+        <% unless s == wizard_steps.last %>
+            <div class="wizard-step-connector <%= i < current_index ? 'completed' : '' %>"></div>
+        <% end %>
+    <% end %>
+</div>
+
+<!-- Main Content Grid -->
+<div style="display: grid; grid-template-columns: 1fr 320px; gap: var(--space-6); margin-top: var(--space-6);">
+    <!-- Step Content -->
+    <div class="card wizard-step-content" style="padding: var(--space-6);">
+        <%= yield %>
+    </div>
+
+    <!-- Summary Sidebar - Visual Preview Card -->
+    <div class="summary-sidebar" style="height: fit-content; position: sticky; top: 20px;">
+        <h3 style="font-size: 0.85rem; font-weight: 600; color: var(--color-text-muted); margin: 0 0 var(--space-4) 0; text-transform: uppercase; letter-spacing: 0.5px;">Preview</h3>
+        
+        <%= render 'shared/summary_preview_card',
+            platform: @platform,
+            platform_data: @platform_data,
+            title: @title,
+            link: @link,
+            task_types: @task_types,
+            total_users: @total_users,
+            total_budget: @total_budget,
+            cover_image_url: @cover_image_url,
+            youtube_thumbnail: @youtube_thumbnail,
+            youtube_video_id: @youtube_video_id %>
+        
+        <!-- Quick Stats Below Card -->
+        <div style="margin-top: var(--space-4); padding: var(--space-4); background: var(--color-surface); border-radius: var(--radius-lg); border: 1px solid var(--color-border);">
+            <div style="display: flex; flex-direction: column; gap: var(--space-3);">
+                <% if @start_date.present? || @end_date.present? %>
+                <div style="display: flex; justify-content: space-between; align-items: center;">
+                    <span style="color: var(--color-text-muted); font-size: 0.75rem;">Duration</span>
+                    <span style="color: var(--color-text-main); font-size: 0.75rem; font-weight: 500;">
+                        <%= @start_date&.to_date&.strftime('%b %d') || 'TBD' %> - <%= @end_date&.to_date&.strftime('%b %d') || 'TBD' %>
+                    </span>
+                </div>
+                <% end %>
+                
+                <% if @target_country.present? %>
+                <div style="display: flex; justify-content: space-between; align-items: center;">
+                    <span style="color: var(--color-text-muted); font-size: 0.75rem;">Target</span>
+                    <span style="color: var(--color-text-main); font-size: 0.75rem; font-weight: 500;"><%= @target_country %></span>
+                </div>
+                <% end %>
+                
+                <% if @daily_limit.present? %>
+                <div style="display: flex; justify-content: space-between; align-items: center;">
+                    <span style="color: var(--color-text-muted); font-size: 0.75rem;">Daily Limit</span>
+                    <span style="color: var(--color-text-main); font-size: 0.75rem; font-weight: 500;"><%= number_with_delimiter(@daily_limit) %>/day</span>
+                </div>
+                <% end %>
+                
+                <div style="display: flex; justify-content: space-between; align-items: center; padding-top: var(--space-2); border-top: 1px solid var(--color-border);">
+                    <span style="color: var(--color-text-muted); font-size: 0.75rem;">Your Balance</span>
+                    <span style="color: #34d399; font-size: 0.875rem; font-weight: 600;"><%= number_with_delimiter(@current_balance) %> pts</span>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+    .wizard-progress { display: flex; align-items: center; justify-content: center; padding: var(--space-4); background: var(--color-surface); border-radius: var(--radius-xl); border: 1px solid var(--color-border); }
+    .wizard-step-item { display: flex; flex-direction: column; align-items: center; gap: var(--space-2); }
+    .wizard-step-circle { width: 32px; height: 32px; border-radius: 50%; background: var(--color-surface-alt); border: 2px solid var(--color-border); display: flex; align-items: center; justify-content: center; font-size: 0.8rem; font-weight: 600; color: var(--color-text-muted); }
+    .wizard-step-item.active .wizard-step-circle { background: var(--color-primary); border-color: var(--color-primary); color: white; }
+    .wizard-step-item.completed .wizard-step-circle { background: #34d399; border-color: #34d399; color: white; }
+    .wizard-step-label { font-size: 0.7rem; color: var(--color-text-muted); text-transform: uppercase; letter-spacing: 0.5px; }
+    .wizard-step-item.active .wizard-step-label { color: var(--color-primary); font-weight: 600; }
+    .wizard-step-item.completed .wizard-step-label { color: #34d399; }
+    .wizard-step-connector { width: 40px; height: 2px; background: var(--color-border); margin: 0 var(--space-2); margin-bottom: 24px; }
+    .wizard-step-connector.completed { background: #34d399; }
+</style>
+
+</div><%# End of exit-confirmation controller wrapper %>

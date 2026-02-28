@@ -1,0 +1,73 @@
+<%# Billing Section %>
+<div id="section-billing" class="settings-section animate-fade-in">
+  <!-- Balance Card -->
+  <div class="glass-panel rounded-2xl overflow-hidden mb-6">
+    <div class="p-6 border-b border-border">
+      <h2 class="text-lg font-semibold text-main">Billing & Balance</h2>
+      <p class="text-sm text-muted">Manage your account balance and payments.</p>
+    </div>
+    
+    <div class="p-6">
+      <!-- Balance Display -->
+      <div class="flex items-center justify-between gap-4 pb-6 border-b border-border">
+        <div>
+          <p class="text-xs text-muted mb-1">Available Balance</p>
+          <p class="text-2xl font-bold text-main">Rs. <%= number_with_delimiter(@user.wallet&.balance || 0) %></p>
+        </div>
+        <%= link_to advertiser_deposit_path, class: "bg-primary text-black px-4 py-2 rounded-lg text-sm font-medium hover:bg-accent transition-colors" do %>
+          <i data-lucide="plus" class="w-4 h-4 inline mr-1"></i> Add Funds
+        <% end %>
+      </div>
+
+      <!-- Auto Recharge -->
+      <div class="flex items-center justify-between gap-4 pt-6">
+        <div>
+          <h4 class="text-sm font-medium text-main">Auto Recharge</h4>
+          <p class="text-xs text-muted">Automatically add funds when balance is low.</p>
+        </div>
+        <%= render 'shared/toggle_switch', checked: false, name: 'billing[auto_recharge]' %>
+      </div>
+    </div>
+  </div>
+
+  <!-- Payment Methods -->
+  <div class="glass-panel rounded-2xl overflow-hidden">
+    <div class="p-6 border-b border-border">
+      <h3 class="text-sm font-semibold text-main">Payment Methods</h3>
+    </div>
+    
+    <div class="p-6 space-y-3">
+      <!-- JazzCash -->
+      <div class="flex items-center justify-between p-3 rounded-lg border border-border">
+        <div class="flex items-center gap-3">
+          <div class="w-10 h-10 rounded-lg bg-red-500/10 flex items-center justify-center">
+            <span class="text-xs font-bold text-red-400">Jazz</span>
+          </div>
+          <div>
+            <p class="text-sm text-main">JazzCash</p>
+            <p class="text-xs text-muted">**** 4521</p>
+          </div>
+        </div>
+        <span class="text-xs text-accent font-medium">Default</span>
+      </div>
+
+      <!-- EasyPaisa -->
+      <div class="flex items-center justify-between p-3 rounded-lg border border-border">
+        <div class="flex items-center gap-3">
+          <div class="w-10 h-10 rounded-lg bg-green-500/10 flex items-center justify-center">
+            <span class="text-xs font-bold text-green-400">Easy</span>
+          </div>
+          <div>
+            <p class="text-sm text-main">EasyPaisa</p>
+            <p class="text-xs text-muted">**** 7832</p>
+          </div>
+        </div>
+      </div>
+
+      <!-- Add New -->
+      <button class="w-full p-3 border border-dashed border-border rounded-lg text-muted hover:text-primary hover:border-primary/50 transition-colors text-sm">
+        <i data-lucide="plus" class="w-4 h-4 inline mr-1"></i> Add Payment Method
+      </button>
+    </div>
+  </div>
+</div>

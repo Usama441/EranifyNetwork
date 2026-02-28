@@ -1,0 +1,112 @@
+  :root {
+            --color-bg: #0a0b0e;
+            --color-bg-alt: #0f1014;
+            --color-surface: #12141a;
+            --color-surface-alt: #1a1c24;
+            --color-border: #262a36;
+            --color-border-light: #363c4e;
+            --color-text-main: #ffffff;
+            --color-text-secondary: #a8b2c1;
+            --color-text-muted: #6b7280;
+            --color-primary: #fbbf24;
+            --color-accent: #34d399;
+            --color-info: #3b82f6;
+            --color-danger: #ef4444;
+            --color-purple: #8b5cf6;
+        }
+
+        body {
+            background-color: var(--color-bg);
+            font-family: 'Inter', sans-serif;
+        }
+
+        /* Utility Classes */
+        .bg-surface { background-color: var(--color-surface); }
+        .bg-surface-alt { background-color: var(--color-surface-alt); }
+        .text-main { color: var(--color-text-main); }
+        .text-secondary { color: var(--color-text-secondary); }
+        .text-muted { color: var(--color-text-muted); }
+        .text-primary { color: var(--color-primary); }
+        .text-accent { color: var(--color-accent); }
+        .text-danger { color: var(--color-danger); }
+        .border-border { border-color: var(--color-border); }
+
+        /* Noise Overlay */
+        .noise-overlay {
+            position: fixed; inset: 0;
+            background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noiseFilter'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noiseFilter)'/%3E%3C/svg%3E");
+            opacity: 0.03; pointer-events: none; z-index: 50;
+        }
+
+        /* Animations */
+        @keyframes fade-in {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .animate-fade-in { animation: fade-in 0.4s ease-out forwards; }
+        
+        /* Glass Panels */
+        .glass-panel {
+            background: rgba(18, 20, 26, 0.8);
+            border: 1px solid var(--color-border);
+            backdrop-filter: blur(12px);
+        }
+
+        /* Custom Toggle Switch */
+        .toggle-checkbox:checked + .toggle-label {
+            background-color: var(--color-accent);
+            border-color: var(--color-accent);
+        }
+        .toggle-checkbox:checked + .toggle-label .toggle-dot {
+            transform: translateX(100%);
+            background-color: #fff;
+        }
+
+        /* Form Inputs */
+        .input-field {
+            background: var(--color-bg-alt);
+            border: 1px solid var(--color-border);
+            transition: all 0.3s ease;
+        }
+        .input-field:focus {
+            border-color: var(--color-primary);
+            box-shadow: 0 0 0 3px rgba(251, 191, 36, 0.1);
+            outline: none;
+        }
+
+        /* Sidebar Navigation */
+        .nav-item {
+            transition: all 0.2s ease;
+        }
+        .nav-item:hover {
+            background: rgba(255, 255, 255, 0.03);
+            padding-left: 1.5rem;
+        }
+        .nav-item.active {
+            background: rgba(251, 191, 36, 0.05);
+            border-right: 2px solid var(--color-primary);
+            color: var(--color-primary);
+        }
+        .nav-item.active i { color: var(--color-primary); }
+
+        /* Scrollbar */
+        ::-webkit-scrollbar { width: 6px; }
+        ::-webkit-scrollbar-track { background: transparent; }
+        ::-webkit-scrollbar-thumb { background: var(--color-border); border-radius: 3px; }
+        
+        /* Section Transitions */
+        .settings-section { display: none; }
+        .settings-section.active { display: block; }
+
+        /* Verification Badge */
+        .badge-verified {
+            background: rgba(52, 211, 153, 0.1);
+            color: var(--color-accent);
+            border: 1px solid rgba(52, 211, 153, 0.2);
+        }
+        .badge-pending {
+            background: rgba(251, 191, 36, 0.1);
+            color: var(--color-primary);
+            border: 1px solid rgba(251, 191, 36, 0.2);
+        }

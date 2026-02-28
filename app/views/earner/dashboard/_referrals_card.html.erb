@@ -18,7 +18,7 @@
             <div style="font-size: 0.7rem; color: var(--color-text-muted);">Earned</div>
         </div>
     </div>
-    <% if recent_referrals.any? %>
+    <% if recent_referrals.present? && recent_referrals.any? %>
         <div class="tx-list">
             <% recent_referrals.first(3).each do |ref| %>
                 <div class="tx-item" style="padding: var(--space-2) 0;">
@@ -36,6 +36,11 @@
                     <span class="status-badge status-<%= ref[:status] %>"><%= ref[:status].capitalize %></span>
                 </div>
             <% end %>
+        </div>
+    <% else %>
+        <div style="text-align: center; padding: 15px; color: #6b7280;">
+            <p style="margin: 0; font-size: 0.85rem;">No referrals yet</p>
+            <p style="margin: 4px 0 0; font-size: 0.75rem;">Invite friends to earn bonuses!</p>
         </div>
     <% end %>
 </div>

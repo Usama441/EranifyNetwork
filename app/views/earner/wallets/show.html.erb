@@ -1,44 +1,105 @@
 <% content_for :page_title, 'Wallet' %>
 
-<!-- Wallet Balance Card -->
-<div class="wallet-card">
-    <div class="wallet-header">
-        <span>Available Balance</span>
-        <div class="wallet-menu">
-            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                <circle cx="12" cy="12" r="1"/><circle cx="19" cy="12" r="1"/><circle cx="5" cy="12" r="1"/>
+<!-- Virtual ATM Card -->
+<div class="virtual-card" id="virtualCard">
+    <div class="card-background">
+        <div class="card-pattern"></div>
+    </div>
+    <div class="card-content">
+        <div class="card-header">
+            <div class="card-logo">
+                <svg width="28" height="28" viewBox="0 0 24 24" fill="none">
+                    <path d="M12 2L2 7l10 5 10-5-10-5z" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+                    <path d="M2 17l10 5 10-5" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+                    <path d="M2 12l10 5 10-5" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+                </svg>
+                <span>EARNIFY</span>
+            </div>
+            <div class="card-type">
+                <svg width="50" height="30" viewBox="0 0 50 30">
+                    <circle cx="18" cy="15" r="12" fill="#eb001b" opacity="0.9"/>
+                    <circle cx="32" cy="15" r="12" fill="#f79e1b" opacity="0.9"/>
+                    <path d="M25 6.5a12 12 0 000 17" fill="#ff5f00"/>
+                </svg>
+            </div>
+        </div>
+        
+        <div class="card-chip">
+            <svg width="40" height="30" viewBox="0 0 40 30">
+                <rect x="2" y="2" width="36" height="26" rx="4" fill="#ffd700"/>
+                <rect x="8" y="8" width="24" height="14" rx="2" fill="#daa520"/>
+                <line x1="14" y1="8" x2="14" y2="22" stroke="#b8860b" stroke-width="1"/>
+                <line x1="20" y1="8" x2="20" y2="22" stroke="#b8860b" stroke-width="1"/>
+                <line x1="26" y1="8" x2="26" y2="22" stroke="#b8860b" stroke-width="1"/>
             </svg>
         </div>
-    </div>
-    <div class="wallet-balance">
-        <span class="currency">Rs.</span>
-        <span class="amount"><%= number_with_delimiter(@balance) %></span>
-    </div>
-    <div class="wallet-stats">
-        <div class="wallet-stat">
-            <span class="stat-label">Pending</span>
-            <span class="stat-value pending">Rs. <%= number_with_delimiter(@pending) %></span>
+        
+        <!-- Hidden Card Number -->
+        <div class="card-number" id="cardNumber">
+            <span class="card-number-hidden">•••• •••• •••• ••••</span>
+            <span class="card-number-visible" style="display: none;"><%= @card_number %></span>
         </div>
-        <div class="wallet-stat">
-            <span class="stat-label">Total Earned</span>
-            <span class="stat-value">Rs. <%= number_with_delimiter(@total_earned) %></span>
+        
+        <!-- Card Details Row -->
+        <div class="card-details-row">
+            <div class="card-detail">
+                <span class="card-detail-label">VALID THRU</span>
+                <span class="card-detail-value hidden-info">••/••</span>
+                <span class="card-detail-value visible-info" style="display: none;"><%= @card_expiry %></span>
+            </div>
+            <div class="card-detail">
+                <span class="card-detail-label">CVV</span>
+                <span class="card-detail-value hidden-info">•••</span>
+                <span class="card-detail-value visible-info" style="display: none;"><%= @card_cvv %></span>
+            </div>
+            <div class="card-detail">
+                <span class="card-detail-label">BALANCE</span>
+                <span class="card-detail-value hidden-info">••••••</span>
+                <span class="card-detail-value balance visible-info" style="display: none;">Rs. <%= number_with_delimiter(@balance) %></span>
+            </div>
+        </div>
+        
+        <!-- Card Holder - Always Visible -->
+        <div class="card-holder">
+            <span class="card-holder-label">CARD HOLDER</span>
+            <span class="card-holder-name"><%= @card_holder.upcase %></span>
         </div>
     </div>
-    <div class="wallet-actions">
-        <%= link_to new_earner_withdrawal_path, data: { turbo_frame: 'dashboard_content' }, class: 'btn btn-primary btn-block' do %>
-            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                <path d="M12 8c-1.657 0-3 .895-3 2s1.343 2 3 2 3 .895 3 2-1.343 2-3 2m0-8c1.11 0 2.08.402 2.599 1M12 8V7m0 1v8m0 0v1m0-1c-1.11 0-2.08-.402-2.599-1M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/>
-            </svg>
-            Withdraw Funds
-        <% end %>
-    </div>
+    
+    <!-- Toggle Button - Outside card-content -->
+    <button class="card-toggle-btn" id="toggleCardInfo" onclick="toggleCardInfo()">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" id="toggleIcon">
+            <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/>
+            <circle cx="12" cy="12" r="3"/>
+        </svg>
+        <span id="toggleText">Show</span>
+    </button>
+</div>
+
+<!-- Quick Actions -->
+<div class="wallet-actions-bar">
+    <button class="wallet-action-btn primary" onclick="copyCardNumber()">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <rect x="9" y="9" width="13" height="13" rx="2" ry="2"/>
+            <path d="M5 15H4a2 2 0 01-2-2V4a2 2 0 012-2h9a2 2 0 012 2v1"/>
+        </svg>
+        <span>Copy Card</span>
+    </button>
+    <%= link_to new_earner_withdrawal_path, data: { turbo_frame: 'dashboard_content' }, class: 'wallet-action-btn primary' do %>
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M12 8c-1.657 0-3 .895-3 2s1.343 2 3 2 3 .895 3 2-1.343 2-3 2m0-8c1.11 0 2.08.402 2.599 1M12 8V7m0 1v8m0 0v1m0-1c-1.11 0-2.08-.402-2.599-1M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/>
+        </svg>
+        <span>Withdraw</span>
+    <% end %>
 </div>
 
 <!-- Transaction History -->
 <div class="card" style="margin-top: var(--space-4);">
     <div class="card-header">
         <h3 class="card-title">Transaction History</h3>
-        <%= link_to 'View All', '#', style: 'color: var(--color-primary); text-decoration: none; font-size: var(--text-xs);' %>
+        <%= link_to '#', style: 'color: var(--color-primary); text-decoration: none; font-size: var(--text-xs);' do %>
+            View All →
+        <% end %>
     </div>
     <div class="tx-list">
         <% @transactions.each do |tx| %>
@@ -52,9 +113,13 @@
                         <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
                             <line x1="12" y1="5" x2="12" y2="19"/><polyline points="19 12 12 19 5 12"/>
                         </svg>
-                    <% else %>
+                    <% elsif tx[:type] == 'referral' %>
                         <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
                             <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/>
+                        </svg>
+                    <% else %>
+                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/>
                         </svg>
                     <% end %>
                 </div>
@@ -74,3 +139,302 @@
         <% end %>
     </div>
 </div>
+
+<style>
+/* Virtual ATM Card */
+.virtual-card {
+    position: relative;
+    width: 100%;
+    max-width: 400px;
+    height: 250px;
+    border-radius: 20px;
+    overflow: hidden;
+    margin: 0 auto var(--space-4);
+    perspective: 1000px;
+    transition: transform 0.3s;
+}
+
+.virtual-card:hover {
+    transform: translateY(-5px);
+}
+
+.card-background {
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(135deg, #1a1c2e 0%, #2d1f3d 25%, #1f2937 50%, #1a1c2e 100%);
+}
+
+.card-pattern {
+    position: absolute;
+    inset: 0;
+    background-image: 
+        radial-gradient(circle at 20% 80%, rgba(251, 191, 36, 0.1) 0%, transparent 50%),
+        radial-gradient(circle at 80% 20%, rgba(59, 130, 246, 0.1) 0%, transparent 50%);
+}
+
+.card-content {
+    position: relative;
+    z-index: 1;
+    padding: 20px 24px;
+    height: 100%;
+    display: flex;
+    flex-direction: column;
+    color: white;
+}
+
+.card-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    margin-bottom: 20px;
+}
+
+.card-logo {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 1.1rem;
+    font-weight: 700;
+    letter-spacing: 2px;
+}
+
+.card-logo svg {
+    color: #fbbf24;
+}
+
+.card-type {
+    opacity: 0.9;
+}
+
+.card-chip {
+    margin-bottom: 16px;
+}
+
+.card-number {
+    font-size: 1.25rem;
+    font-family: 'Courier New', monospace;
+    letter-spacing: 2px;
+    margin-bottom: 16px;
+}
+
+.card-number-hidden {
+    color: rgba(255,255,255,0.7);
+}
+
+.card-number-visible {
+    color: #fff;
+}
+
+.card-details-row {
+    display: flex;
+    justify-content: space-between;
+    margin-bottom: 16px;
+}
+
+.card-detail {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+}
+
+.card-detail-label {
+    font-size: 0.55rem;
+    color: rgba(255,255,255,0.5);
+    letter-spacing: 0.5px;
+}
+
+.card-detail-value {
+    font-size: 0.8rem;
+    font-weight: 500;
+}
+
+.card-detail-value.balance {
+    color: #fbbf24;
+    font-weight: 700;
+}
+
+.hidden-info {
+    color: rgba(255,255,255,0.6);
+    letter-spacing: 2px;
+}
+
+.visible-info {
+    color: #fff;
+}
+
+/* Card Holder */
+.card-holder {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    margin-top: auto;
+}
+
+.card-holder-label {
+    font-size: 0.55rem;
+    color: rgba(255,255,255,0.5);
+    letter-spacing: 0.5px;
+}
+
+.card-holder-name {
+    font-size: 0.95rem;
+    font-weight: 600;
+    letter-spacing: 1.5px;
+    color: #fff;
+}
+
+/* Toggle Button - Positioned properly */
+.card-toggle-btn {
+    position: absolute;
+    top: 20px;
+    right: 20px;
+    display: flex;
+    align-items: center;
+    gap: 5px;
+    padding: 6px 12px;
+    background: rgba(255,255,255,0.15);
+    border: 1px solid rgba(255,255,255,0.25);
+    border-radius: 15px;
+    color: rgba(255,255,255,0.9);
+    font-size: 0.7rem;
+    font-weight: 500;
+    cursor: pointer;
+    transition: all 0.2s;
+    backdrop-filter: blur(5px);
+    z-index: 10;
+}
+
+.card-toggle-btn:hover {
+    background: rgba(255,255,255,0.25);
+    color: #fff;
+}
+
+/* Wallet Actions Bar */
+.wallet-actions-bar {
+    display: flex;
+    gap: var(--space-3);
+    margin-bottom: var(--space-4);
+    max-width: 400px;
+    margin-left: auto;
+    margin-right: auto;
+}
+
+.wallet-action-btn {
+    flex: 1;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    padding: 14px 20px;
+    background: var(--bg-card);
+    border: 1px solid var(--border-light);
+    border-radius: 12px;
+    color: var(--color-text-main);
+    font-size: 0.9rem;
+    font-weight: 500;
+    cursor: pointer;
+    transition: all 0.2s;
+    text-decoration: none;
+}
+
+.wallet-action-btn:hover {
+    border-color: var(--color-primary);
+    background: rgba(251, 191, 36, 0.05);
+    transform: translateY(-2px);
+}
+
+.wallet-action-btn.primary {
+    background: linear-gradient(135deg, #fbbf24, #f59e0b);
+    border: none;
+    color: #000;
+    font-weight: 600;
+}
+
+.wallet-action-btn.primary:hover {
+    box-shadow: 0 4px 15px rgba(251, 191, 36, 0.3);
+    background: linear-gradient(135deg, #fcd34d, #fbbf24);
+}
+
+@media (max-width: 640px) {
+    .virtual-card {
+        max-width: 100%;
+        height: 230px;
+    }
+    
+    .card-number {
+        font-size: 1rem;
+        letter-spacing: 1px;
+    }
+    
+    .wallet-actions-bar {
+        flex-direction: column;
+        max-width: 100%;
+    }
+}
+</style>
+
+<script>
+// Card tilt effect
+document.getElementById('virtualCard').addEventListener('mousemove', function(e) {
+    const rect = this.getBoundingClientRect();
+    const x = e.clientX - rect.left;
+    const y = e.clientY - rect.top;
+    const centerX = rect.width / 2;
+    const centerY = rect.height / 2;
+    const rotateX = (y - centerY) / 25;
+    const rotateY = (centerX - x) / 25;
+    
+    this.style.transform = `perspective(1000px) rotateX(${rotateX}deg) rotateY(${rotateY}deg) translateY(-5px)`;
+});
+
+document.getElementById('virtualCard').addEventListener('mouseleave', function() {
+    this.style.transform = 'perspective(1000px) rotateX(0) rotateY(0) translateY(0)';
+});
+
+// Toggle card info visibility
+let cardInfoVisible = false;
+
+function toggleCardInfo() {
+    cardInfoVisible = !cardInfoVisible;
+    
+    // Card number
+    document.querySelector('.card-number-hidden').style.display = cardInfoVisible ? 'none' : 'inline';
+    document.querySelector('.card-number-visible').style.display = cardInfoVisible ? 'inline' : 'none';
+    
+    // All hidden/visible info
+    document.querySelectorAll('.hidden-info').forEach(el => {
+        el.style.display = cardInfoVisible ? 'none' : 'inline';
+    });
+    document.querySelectorAll('.visible-info').forEach(el => {
+        el.style.display = cardInfoVisible ? 'inline' : 'none';
+    });
+    
+    // Toggle button text and icon
+    const toggleText = document.getElementById('toggleText');
+    const toggleIcon = document.getElementById('toggleIcon');
+    
+    if (cardInfoVisible) {
+        toggleText.textContent = 'Hide';
+        toggleIcon.innerHTML = '<path d="M17.94 17.94A10.07 10.07 0 0112 20c-7 0-11-8-11-8a18.45 18.45 0 015.06-5.94M9.9 4.24A9.12 9.12 0 0112 4c7 0 11 8 11 8a18.5 18.5 0 01-2.16 3.19m-6.72-1.07a3 3 0 11-4.24-4.24"/><line x1="1" y1="1" x2="23" y2="23"/>';
+    } else {
+        toggleText.textContent = 'Show';
+        toggleIcon.innerHTML = '<path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/>';
+    }
+}
+
+// Copy card number
+function copyCardNumber() {
+    const cardNum = '<%= @card_number %>';
+    navigator.clipboard.writeText(cardNum).then(() => {
+        const btn = event.currentTarget;
+        const originalText = btn.querySelector('span').textContent;
+        btn.querySelector('span').textContent = 'Copied!';
+        btn.style.background = 'linear-gradient(135deg, #34d399, #10b981)';
+        
+        setTimeout(() => {
+            btn.querySelector('span').textContent = originalText;
+            btn.style.background = '';
+        }, 2000);
+    });
+}
+</script>

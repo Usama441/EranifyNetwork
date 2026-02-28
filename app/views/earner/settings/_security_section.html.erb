@@ -1,0 +1,93 @@
+<%# Security Section %>
+<div id="section-security" class="settings-section animate-fade-in">
+  <!-- Password Change -->
+  <div class="glass-panel rounded-2xl overflow-hidden mb-6">
+    <div class="p-6 border-b border-border">
+      <h2 class="text-lg font-semibold text-main">Security Settings</h2>
+      <p class="text-sm text-muted">Keep your account secure.</p>
+    </div>
+    
+    <div class="p-6 space-y-6">
+      <!-- Password -->
+      <div class="flex items-center justify-between gap-4 pb-6 border-b border-border">
+        <div>
+          <h4 class="text-sm font-medium text-main">Password</h4>
+          <p class="text-xs text-muted">Last changed <%= time_ago_in_words(@user.updated_at) %> ago.</p>
+        </div>
+        <button type="button" onclick="document.getElementById('password-modal').classList.remove('hidden')" class="text-xs text-primary border border-primary/20 px-4 py-2 rounded-lg hover:bg-primary/10 transition-colors font-medium">Change Password</button>
+      </div>
+
+      <!-- 2FA -->
+      <div class="flex items-center justify-between gap-4">
+        <div>
+          <h4 class="text-sm font-medium text-main">Two-Factor Authentication (2FA)</h4>
+          <p class="text-xs text-muted">Add an extra layer of security.</p>
+        </div>
+        <%= render 'shared/toggle_switch', checked: @preference&.two_factor_enabled || false, name: 'user_preference[two_factor_enabled]' %>
+      </div>
+    </div>
+  </div>
+
+  <!-- Active Sessions -->
+  <div class="glass-panel rounded-2xl p-6">
+    <div class="flex items-center justify-between mb-4">
+      <h3 class="text-sm font-semibold text-main">Active Sessions</h3>
+      <%= button_to "Logout All Devices", logout_all_devices_earner_settings_path, method: :delete, class: "text-xs text-danger hover:underline bg-transparent border-none cursor-pointer", data: { confirm: "This will log you out from all other devices. Continue?" } %>
+    </div>
+    
+    <% if @user.user_sessions.any? %>
+      <div class="space-y-3">
+        <% @user.user_sessions.order(created_at: :desc).limit(5).each do |session| %>
+          <div class="flex items-center justify-between p-3 rounded-lg <%= session.current?(session.session_id) ? 'bg-surface-alt border border-accent/20' : 'border border-border hover:border-border-light transition-colors' %>">
+            <div class="flex items-center gap-3">
+              <i data-lucide="<%= session.device_name&.downcase&.include?('iphone') || session.device_name&.downcase&.include?('android') ? 'smartphone' : 'monitor' %>" class="w-5 h-5 <%= session.current?(session.session_id) ? 'text-accent' : 'text-muted' %>"></i>
+              <div>
+                <p class="text-sm text-main"><%= session.device_name || 'Unknown Device' %> - <%= session.user_agent&.include?('Chrome') ? 'Chrome' : session.user_agent&.include?('Safari') ? 'Safari' : session.user_agent&.include?('Firefox') ? 'Firefox' : 'Browser' %></p>
+                <p class="text-xs text-muted"><%= session.ip_address || 'Unknown Location' %> • <%= time_ago_in_words(session.created_at) %> ago</p>
+              </div>
+            </div>
+            <% if session.current?(session.session_id) %>
+              <span class="w-2 h-2 rounded-full bg-accent"></span>
+            <% else %>
+              <%= button_to "Revoke", revoke_session_earner_settings_path(session_id: session.id), method: :delete, class: "text-xs text-secondary hover:text-danger bg-transparent border-none cursor-pointer" %>
+            <% end %>
+          </div>
+        <% end %>
+      </div>
+    <% else %>
+      <p class="text-sm text-muted">No active sessions recorded.</p>
+    <% end %>
+  </div>
+</div>
+
+<!-- Password Change Modal -->
+<div id="password-modal" class="hidden fixed inset-0 z-50 flex items-center justify-center">
+  <div class="absolute inset-0 bg-black/60 backdrop-blur-sm" onclick="document.getElementById('password-modal').classList.add('hidden')"></div>
+  <div class="relative glass-panel rounded-2xl p-6 w-full max-w-md mx-4 animate-fade-in">
+    <h3 class="text-lg font-semibold text-main mb-4">Change Password</h3>
+    
+    <%= form_with url: change_password_earner_settings_path, method: :patch, local: true do |f| %>
+      <div class="space-y-4">
+        <div>
+          <label class="block text-sm font-medium text-secondary mb-2">Current Password</label>
+          <%= f.password_field :current_password, class: "input-field w-full px-4 py-3 rounded-xl text-main", required: true, autocomplete: "current-password" %>
+        </div>
+        <div>
+          <label class="block text-sm font-medium text-secondary mb-2">New Password</label>
+          <%= f.password_field :new_password, class: "input-field w-full px-4 py-3 rounded-xl text-main", required: true, autocomplete: "new-password", minlength: 6 %>
+        </div>
+        <div>
+          <label class="block text-sm font-medium text-secondary mb-2">Confirm New Password</label>
+          <%= f.password_field :new_password_confirmation, class: "input-field w-full px-4 py-3 rounded-xl text-main", required: true, autocomplete: "new-password" %>
+        </div>
+      </div>
+      
+      <div class="flex gap-3 mt-6">
+        <button type="button" onclick="document.getElementById('password-modal').classList.add('hidden')" class="flex-1 px-4 py-2.5 rounded-xl text-sm font-medium border border-border">Cancel</button>
+        <%= f.submit "Update Password", class: "flex-1 bg-primary text-black px-4 py-2.5 rounded-xl text-sm font-medium hover:bg-accent transition-colors cursor-pointer" %>
+      </div>
+    <% end %>
+  </div>
+</div>
+</task_progress>
+</write_to_file>

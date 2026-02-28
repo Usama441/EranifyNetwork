@@ -1,0 +1,14 @@
+<!-- Live Indicator Component -->
+<!-- Usage: render 'shared/live_indicator', page: 'budget' -->
+<div data-controller="page-subscription" data-page-subscription-page-value="<%= page %>" 
+     class="live-indicator-wrapper"
+     style="display: inline-flex; align-items: center; gap: 8px; padding: 4px 12px; background: rgba(52, 211, 153, 0.1); border: 1px solid rgba(52, 211, 153, 0.2); border-radius: 20px;">
+  <div data-page-subscription-target="indicator"
+       class="live-indicator-dot"
+       style="width: 8px; height: 8px; border-radius: 50%; background: #fbbf24; transition: all 0.3s;">
+  </div>
+  <span data-page-subscription-target="statusText" 
+        style="font-size: 0.7rem; font-weight: 500; color: #34d399; text-transform: uppercase; letter-spacing: 0.5px;">
+    Connecting...
+  </span>
+</div>

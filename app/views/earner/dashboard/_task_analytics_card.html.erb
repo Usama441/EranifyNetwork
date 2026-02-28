@@ -6,21 +6,20 @@
     <div class="donut-chart-container">
         <div class="donut-chart"></div>
         <div class="donut-legend">
-            <div class="legend-item">
-                <div class="legend-dot" style="background: var(--color-info);"></div>
-                <span>Social</span>
-                <span class="legend-value">40%</span>
-            </div>
-            <div class="legend-item">
-                <div class="legend-dot" style="background: var(--color-accent);"></div>
-                <span>Videos</span>
-                <span class="legend-value">30%</span>
-            </div>
-            <div class="legend-item">
-                <div class="legend-dot" style="background: var(--color-primary);"></div>
-                <span>Apps</span>
-                <span class="legend-value">20%</span>
-            </div>
+            <% if @dashboard.task_type_analytics.present? && @dashboard.task_type_analytics.any? %>
+                <% @dashboard.task_type_analytics.each do |type_data| %>
+                    <div class="legend-item">
+                        <div class="legend-dot" style="background: <%= type_data[:color] %>;"></div>
+                        <span><%= type_data[:label] %></span>
+                        <span class="legend-value"><%= type_data[:percentage] %>%</span>
+                    </div>
+                <% end %>
+            <% else %>
+                <div style="text-align: center; padding: 20px; color: #6b7280;">
+                    <p style="margin: 0;">No tasks completed yet</p>
+                    <p style="margin: 4px 0 0; font-size: 0.8rem;">Complete tasks to see analytics</p>
+                </div>
+            <% end %>
         </div>
     </div>
 </div>

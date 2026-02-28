@@ -2,16 +2,25 @@
 <div class="card col-span-2" data-card-id="withdrawal-goal">
     <div class="card-header">
         <h3 class="card-title">Withdrawal Goal</h3>
-        <span style="font-size: var(--text-xs);">Min: Rs. 2,000</span>
+        <span style="font-size: var(--text-xs); color: white;">Min: Rs. <%= number_with_delimiter(@dashboard.withdrawal_goal[:min_withdrawal]) %></span>
     </div>
     <div class="withdraw-goal">
         <div class="goal-text">
-            <span>Current: Rs. 1,245</span>
-            <span>62%</span>
+            <span>Current: Rs. <%= number_with_delimiter(@dashboard.withdrawal_goal[:current_balance].to_i) %></span>
+            <span><%= @dashboard.withdrawal_goal[:progress_percentage] %>%</span>
         </div>
         <div class="progress-bar-bg">
-            <div class="progress-bar-fill fill-primary" style="width: 62%;"></div>
+            <div class="progress-bar-fill fill-primary" style="width: <%= @dashboard.withdrawal_goal[:progress_percentage] %>%;"></div>
         </div>
+        <% if @dashboard.withdrawal_goal[:can_withdraw] %>
+            <div style="margin-top: var(--space-3); padding: 10px; background: rgba(52, 211, 153, 0.1); border-radius: 8px; text-align: center;">
+                <span style="color: var(--color-accent); font-weight: 600;">🎉 You can withdraw now!</span>
+            </div>
+        <% else %>
+            <div style="margin-top: var(--space-2); font-size: 0.75rem; color: var(--color-text-muted);">
+                Need Rs. <%= number_with_delimiter(@dashboard.withdrawal_goal[:remaining].to_i) %> more to withdraw
+            </div>
+        <% end %>
         <div style="margin-top: var(--space-3);">
             <%= link_to 'View Requirements', new_earner_withdrawal_path, data: { turbo_frame: 'dashboard_content' }, class: 'btn btn-outline', style: 'width: 100%;' %>
         </div>

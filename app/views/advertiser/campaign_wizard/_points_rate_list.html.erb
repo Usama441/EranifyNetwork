@@ -1,0 +1,147 @@
+<%# Points Rate List - Cost per action for each task type %>
+<div class="points-rate-card" style="background: var(--color-surface); border-radius: 16px; border: 1px solid var(--color-border); overflow: hidden;">
+  <div style="padding: 20px; border-bottom: 1px solid var(--color-border);">
+    <h3 style="font-size: 1rem; font-weight: 600; color: var(--color-text-main); margin: 0; display: flex; align-items: center; gap: 8px;">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="color: #fbbf24;">
+        <circle cx="12" cy="12" r="10"/>
+        <path d="M12 6v6l4 2"/>
+      </svg>
+      Points Rate List
+    </h3>
+    <p style="color: var(--color-text-muted); font-size: 0.75rem; margin: 8px 0 0 0;">Cost per action for each task type (Admin configurable)</p>
+  </div>
+  
+  <!-- Rate Categories -->
+  <div style="padding: 16px;">
+    <!-- Social Media Rates -->
+    <div style="margin-bottom: 16px;">
+      <h4 style="font-size: 0.75rem; font-weight: 600; color: var(--color-text-muted); margin: 0 0 12px 0; text-transform: uppercase; letter-spacing: 0.5px;">
+        📱 Social Media
+      </h4>
+      <div style="display: grid; grid-template-columns: repeat(auto-fill, minmax(120px, 1fr)); gap: 8px;">
+        <div class="rate-item" style="display: flex; justify-content: space-between; align-items: center; padding: 10px 12px; background: var(--color-surface-alt); border-radius: 8px; border: 1px solid var(--color-border);">
+          <span style="font-size: 0.8rem; color: var(--color-text-main);">Follow</span>
+          <span style="font-size: 0.8rem; font-weight: 600; color: #fbbf24;">5 pts</span>
+        </div>
+        <div class="rate-item" style="display: flex; justify-content: space-between; align-items: center; padding: 10px 12px; background: var(--color-surface-alt); border-radius: 8px; border: 1px solid var(--color-border);">
+          <span style="font-size: 0.8rem; color: var(--color-text-main);">Like</span>
+          <span style="font-size: 0.8rem; font-weight: 600; color: #fbbf24;">3 pts</span>
+        </div>
+        <div class="rate-item" style="display: flex; justify-content: space-between; align-items: center; padding: 10px 12px; background: var(--color-surface-alt); border-radius: 8px; border: 1px solid var(--color-border);">
+          <span style="font-size: 0.8rem; color: var(--color-text-main);">Comment</span>
+          <span style="font-size: 0.8rem; font-weight: 600; color: #fbbf24;">8 pts</span>
+        </div>
+        <div class="rate-item" style="display: flex; justify-content: space-between; align-items: center; padding: 10px 12px; background: var(--color-surface-alt); border-radius: 8px; border: 1px solid var(--color-border);">
+          <span style="font-size: 0.8rem; color: var(--color-text-main);">Share</span>
+          <span style="font-size: 0.8rem; font-weight: 600; color: #fbbf24;">10 pts</span>
+        </div>
+        <div class="rate-item" style="display: flex; justify-content: space-between; align-items: center; padding: 10px 12px; background: var(--color-surface-alt); border-radius: 8px; border: 1px solid var(--color-border);">
+          <span style="font-size: 0.8rem; color: var(--color-text-main);">Save</span>
+          <span style="font-size: 0.8rem; font-weight: 600; color: #fbbf24;">4 pts</span>
+        </div>
+        <div class="rate-item" style="display: flex; justify-content: space-between; align-items: center; padding: 10px 12px; background: var(--color-surface-alt); border-radius: 8px; border: 1px solid var(--color-border);">
+          <span style="font-size: 0.8rem; color: var(--color-text-main);">Retweet</span>
+          <span style="font-size: 0.8rem; font-weight: 600; color: #fbbf24;">10 pts</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- YouTube Rates -->
+    <div style="margin-bottom: 16px;">
+      <h4 style="font-size: 0.75rem; font-weight: 600; color: var(--color-text-muted); margin: 0 0 12px 0; text-transform: uppercase; letter-spacing: 0.5px;">
+        🎬 YouTube
+      </h4>
+      <div style="display: grid; grid-template-columns: repeat(auto-fill, minmax(120px, 1fr)); gap: 8px;">
+        <div class="rate-item" style="display: flex; justify-content: space-between; align-items: center; padding: 10px 12px; background: rgba(255,0,0,0.05); border-radius: 8px; border: 1px solid rgba(255,0,0,0.2);">
+          <span style="font-size: 0.8rem; color: var(--color-text-main);">Subscribe</span>
+          <span style="font-size: 0.8rem; font-weight: 600; color: #FF0000;">12 pts</span>
+        </div>
+        <div class="rate-item" style="display: flex; justify-content: space-between; align-items: center; padding: 10px 12px; background: rgba(255,0,0,0.05); border-radius: 8px; border: 1px solid rgba(255,0,0,0.2);">
+          <span style="font-size: 0.8rem; color: var(--color-text-main);">Video View</span>
+          <span style="font-size: 0.8rem; font-weight: 600; color: #FF0000;">4 pts</span>
+        </div>
+        <div class="rate-item" style="display: flex; justify-content: space-between; align-items: center; padding: 10px 12px; background: rgba(255,0,0,0.05); border-radius: 8px; border: 1px solid rgba(255,0,0,0.2);">
+          <span style="font-size: 0.8rem; color: var(--color-text-main);">Story View</span>
+          <span style="font-size: 0.8rem; font-weight: 600; color: #FF0000;">3 pts</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- App Rates -->
+    <div style="margin-bottom: 16px;">
+      <h4 style="font-size: 0.75rem; font-weight: 600; color: var(--color-text-muted); margin: 0 0 12px 0; text-transform: uppercase; letter-spacing: 0.5px;">
+        📲 App Downloads
+      </h4>
+      <div style="display: grid; grid-template-columns: repeat(auto-fill, minmax(120px, 1fr)); gap: 8px;">
+        <div class="rate-item" style="display: flex; justify-content: space-between; align-items: center; padding: 10px 12px; background: rgba(61,220,132,0.05); border-radius: 8px; border: 1px solid rgba(61,220,132,0.2);">
+          <span style="font-size: 0.8rem; color: var(--color-text-main);">Install</span>
+          <span style="font-size: 0.8rem; font-weight: 600; color: #3DDC84;">25 pts</span>
+        </div>
+        <div class="rate-item" style="display: flex; justify-content: space-between; align-items: center; padding: 10px 12px; background: rgba(61,220,132,0.05); border-radius: 8px; border: 1px solid rgba(61,220,132,0.2);">
+          <span style="font-size: 0.8rem; color: var(--color-text-main);">Rate</span>
+          <span style="font-size: 0.8rem; font-weight: 600; color: #3DDC84;">10 pts</span>
+        </div>
+        <div class="rate-item" style="display: flex; justify-content: space-between; align-items: center; padding: 10px 12px; background: rgba(61,220,132,0.05); border-radius: 8px; border: 1px solid rgba(61,220,132,0.2);">
+          <span style="font-size: 0.8rem; color: var(--color-text-main);">Review</span>
+          <span style="font-size: 0.8rem; font-weight: 600; color: #3DDC84;">15 pts</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Website Rates -->
+    <div style="margin-bottom: 16px;">
+      <h4 style="font-size: 0.75rem; font-weight: 600; color: var(--color-text-muted); margin: 0 0 12px 0; text-transform: uppercase; letter-spacing: 0.5px;">
+        🌐 Website
+      </h4>
+      <div style="display: grid; grid-template-columns: repeat(auto-fill, minmax(120px, 1fr)); gap: 8px;">
+        <div class="rate-item" style="display: flex; justify-content: space-between; align-items: center; padding: 10px 12px; background: rgba(99,102,241,0.05); border-radius: 8px; border: 1px solid rgba(99,102,241,0.2);">
+          <span style="font-size: 0.8rem; color: var(--color-text-main);">Visit</span>
+          <span style="font-size: 0.8rem; font-weight: 600; color: #6366F1;">2 pts</span>
+        </div>
+        <div class="rate-item" style="display: flex; justify-content: space-between; align-items: center; padding: 10px 12px; background: rgba(99,102,241,0.05); border-radius: 8px; border: 1px solid rgba(99,102,241,0.2);">
+          <span style="font-size: 0.8rem; color: var(--color-text-main);">Signup</span>
+          <span style="font-size: 0.8rem; font-weight: 600; color: #6366F1;">20 pts</span>
+        </div>
+        <div class="rate-item" style="display: flex; justify-content: space-between; align-items: center; padding: 10px 12px; background: rgba(99,102,241,0.05); border-radius: 8px; border: 1px solid rgba(99,102,241,0.2);">
+          <span style="font-size: 0.8rem; color: var(--color-text-main);">Download</span>
+          <span style="font-size: 0.8rem; font-weight: 600; color: #6366F1;">15 pts</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Other Rates -->
+    <div>
+      <h4 style="font-size: 0.75rem; font-weight: 600; color: var(--color-text-muted); margin: 0 0 12px 0; text-transform: uppercase; letter-spacing: 0.5px;">
+        📍 Others
+      </h4>
+      <div style="display: grid; grid-template-columns: repeat(auto-fill, minmax(120px, 1fr)); gap: 8px;">
+        <div class="rate-item" style="display: flex; justify-content: space-between; align-items: center; padding: 10px 12px; background: rgba(52,168,83,0.05); border-radius: 8px; border: 1px solid rgba(52,168,83,0.2);">
+          <span style="font-size: 0.8rem; color: var(--color-text-main);">Photo Upload</span>
+          <span style="font-size: 0.8rem; font-weight: 600; color: #34A853;">12 pts</span>
+        </div>
+        <div class="rate-item" style="display: flex; justify-content: space-between; align-items: center; padding: 10px 12px; background: rgba(52,168,83,0.05); border-radius: 8px; border: 1px solid rgba(52,168,83,0.2);">
+          <span style="font-size: 0.8rem; color: var(--color-text-main);">Page Like</span>
+          <span style="font-size: 0.8rem; font-weight: 600; color: #34A853;">6 pts</span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Footer Note -->
+  <div style="padding: 12px 16px; background: rgba(251, 191, 36, 0.05); border-top: 1px solid rgba(251, 191, 36, 0.1);">
+    <p style="font-size: 0.7rem; color: var(--color-text-muted); margin: 0; display: flex; align-items: center; gap: 6px;">
+      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="color: #fbbf24;">
+        <circle cx="12" cy="12" r="10"/>
+        <path d="M12 16v-4M12 8h.01"/>
+      </svg>
+      Rates are per action. Total cost = Rate × Number of users. Admin can modify these rates.
+    </p>
+  </div>
+</div>
+
+<style>
+  .rate-item:hover {
+    transform: translateY(-1px);
+    box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+  }
+</style>

@@ -1,0 +1,28 @@
+<!-- Conversion Funnel - Live Update Target -->
+<div id="conversion_funnel">
+  <div class="flex flex-col items-center space-y-2">
+    <div class="w-full bg-[#3b82f6] text-center py-3 rounded-lg text-white font-medium text-sm" style="clip-path: polygon(5% 0, 95% 0, 100% 100%, 0% 100%);">
+      Impressions <span class="opacity-75 text-xs ml-1"><%= number_with_delimiter(funnel[:impressions]) %></span>
+    </div>
+    <svg class="w-4 h-4 text-[#262a36]" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 14l-7 7m0 0l-7-7m7 7V3"/></svg>
+    
+    <div class="w-[90%] bg-[#8b5cf6] text-center py-3 rounded-lg text-white font-medium text-sm" style="clip-path: polygon(5% 0, 95% 0, 100% 100%, 0% 100%);">
+      Clicks <span class="opacity-75 text-xs ml-1"><%= number_with_delimiter(funnel[:clicks]) %></span>
+    </div>
+    <svg class="w-4 h-4 text-[#262a36]" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 14l-7 7m0 0l-7-7m7 7V3"/></svg>
+
+    <div class="w-[80%] bg-[#fbbf24] text-center py-3 rounded-lg text-black font-medium text-sm" style="clip-path: polygon(5% 0, 95% 0, 100% 100%, 0% 100%);">
+      Conversions <span class="opacity-75 text-xs ml-1"><%= number_with_delimiter(funnel[:conversions]) %></span>
+    </div>
+  </div>
+  <div class="mt-6 pt-4 border-t border-[#262a36]">
+    <div class="flex justify-between items-center text-sm mb-2">
+      <span class="text-[#6b7280]">Conversion Rate</span>
+      <span class="text-white font-bold"><%= funnel[:conversion_rate] %>%</span>
+    </div>
+    <div class="flex justify-between items-center text-sm">
+      <span class="text-[#6b7280]">Drop-off Rate</span>
+      <span class="text-[#ef4444] font-bold"><%= funnel[:dropoff_rate] %>%</span>
+    </div>
+  </div>
+</div>

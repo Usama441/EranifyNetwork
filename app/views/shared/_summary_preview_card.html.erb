@@ -1,0 +1,201 @@
+<%# Campaign Summary Preview Card - Based on task_ui.html design %>
+<% platform_data ||= @platform_data || PlatformPreviewService.get_platform_data(@platform) %>
+<% platform ||= @platform %>
+<% title ||= @title %>
+<% link ||= @link %>
+<% task_types ||= @task_types || [] %>
+<% total_users ||= @total_users %>
+<% total_budget ||= @total_budget %>
+<% cover_image_url ||= @cover_image_url %>
+<% youtube_thumbnail ||= @youtube_thumbnail %>
+<% youtube_video_id ||= @youtube_video_id %>
+
+<div class="summary-preview-card" style="position: relative; background: var(--color-surface, #12141a); border-radius: 20px; border: 1px solid var(--color-border, #262a36); overflow: hidden; transition: all 0.4s cubic-bezier(0.16, 1, 0.3, 1);">
+  
+  <!-- Banner / Preview Section -->
+  <div class="summary-banner" style="position: relative; height: 160px; overflow: hidden;">
+    <% if platform == 'youtube' && youtube_video_id.present? %>
+      <!-- YouTube Video Thumbnail -->
+      <img src="<%= youtube_thumbnail %>" 
+           alt="YouTube Video Thumbnail" 
+           style="width: 100%; height: 100%; object-fit: cover; transition: transform 0.6s cubic-bezier(0.16, 1, 0.3, 1);"
+           onerror="this.src='<%= platform_data[:placeholder_image] %>'">
+      
+      <!-- YouTube Play Button Overlay -->
+      <div style="position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; background: rgba(0,0,0,0.2);">
+        <div style="width: 56px; height: 56px; border-radius: 50%; background: rgba(255,0,0,0.9); display: flex; align-items: center; justify-content: center; box-shadow: 0 4px 20px rgba(0,0,0,0.3);">
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="white">
+            <polygon points="5 3 19 12 5 21 5 3"/>
+          </svg>
+        </div>
+      </div>
+    <% elsif cover_image_url.present? %>
+      <!-- Custom Cover Image -->
+      <img src="<%= cover_image_url %>" 
+           alt="Campaign Cover" 
+           style="width: 100%; height: 100%; object-fit: cover; transition: transform 0.6s cubic-bezier(0.16, 1, 0.3, 1);">
+    <% else %>
+      <!-- Placeholder with Platform Gradient -->
+      <div style="width: 100%; height: 100%; background: <%= platform_data[:gradient] %>; display: flex; align-items: center; justify-content: center; position: relative;">
+        <!-- Scan Line Effect -->
+        <div style="position: absolute; inset: 0; background: linear-gradient(to bottom right, transparent 40%, rgba(255,255,255,0.1) 50%, transparent 60%); background-size: 200% 200%; animation: scanline 3s infinite linear;"></div>
+        
+        <!-- Platform Icon Large -->
+        <div style="width: 80px; height: 80px; border-radius: 20px; background: rgba(255,255,255,0.15); display: flex; align-items: center; justify-content: center; backdrop-filter: blur(10px);">
+          <span style="color: white; opacity: 0.9; transform: scale(2);">
+            <%= platform_data[:icon_svg].html_safe %>
+          </span>
+        </div>
+      </div>
+    <% end %>
+    
+    <!-- Category Tag -->
+    <div style="position: absolute; top: 12px; right: 12px; background: rgba(0,0,0,0.5); backdrop-filter: blur(12px); font-size: 10px; font-weight: 700; text-transform: uppercase; letter-spacing: 1px; color: white; padding: 6px 12px; border-radius: 999px; border: 1px solid rgba(255,255,255,0.1);">
+      <%= platform_data[:category] %>
+    </div>
+  </div>
+
+  <!-- Platform Icon (Overlapping Banner) -->
+  <div id="summary_platform_icon" class="platform-icon-container" style="position: absolute; top: 130px; left: 16px; width: 56px; height: 56px; z-index: 20; border-radius: 16px; background: var(--color-surface, #12141a); padding: 3px; box-shadow: 0 10px 20px rgba(0,0,0,0.3); transition: transform 0.3s ease;">
+    <div style="width: 100%; height: 100%; border-radius: 14px; display: flex; align-items: center; justify-content: center; overflow: hidden; background: <%= platform_data[:color] %>; border: 1px solid rgba(255,255,255,0.1);">
+      <span style="color: white; width: 28px; height: 28px;">
+        <%= platform_data[:icon_svg].html_safe %>
+      </span>
+    </div>
+  </div>
+
+  <!-- Content Section -->
+  <div class="summary-content" style="position: relative; padding: 48px 16px 16px 16px; z-index: 10;">
+    
+    <!-- Title & Reward -->
+    <div style="display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 8px;">
+      <div style="padding-left: 52px; flex: 1;">
+        <h3 id="summary_title" style="font-size: 1rem; font-weight: 700; color: var(--color-text-main, #fff); margin: 0; line-height: 1.3;">
+          <%= title.presence || 'Campaign Title' %>
+        </h3>
+        <p id="summary_platform" style="font-size: 0.75rem; color: var(--color-text-muted, #888); margin: 4px 0 0 0; display: flex; align-items: center; gap: 6px;">
+          <span style="width: 8px; height: 8px; border-radius: 50%; background: <%= platform_data[:color] %>;"></span>
+          <%= platform_data[:name] %>
+        </p>
+      </div>
+      
+      <!-- Budget Badge -->
+      <div style="background: linear-gradient(135deg, rgba(251, 191, 36, 0.2), rgba(251, 191, 36, 0.05)); border: 1px solid rgba(251, 191, 36, 0.3); color: #fbbf24; padding: 4px 12px; border-radius: 999px; font-size: 0.75rem; font-weight: 700; box-shadow: 0 4px 12px rgba(251, 191, 36, 0.1);">
+        <%= number_with_delimiter(total_budget.to_i) %> pts
+      </div>
+    </div>
+
+    <!-- Task Types -->
+    <div style="padding-left: 52px; margin-bottom: 16px;">
+      <p style="font-size: 0.75rem; color: var(--color-text-muted, #888); margin: 0 0 4px 0;">Task Types</p>
+      <div style="display: flex; flex-wrap: wrap; gap: 6px;">
+        <% task_types.each do |task_type| %>
+          <span style="background: rgba(255,255,255,0.05); border: 1px solid var(--color-border, #262a36); padding: 4px 10px; border-radius: 6px; font-size: 0.7rem; color: var(--color-text-secondary, #a8b2c1); text-transform: capitalize;">
+            <%= task_type.humanize %>
+          </span>
+        <% end %>
+        <% if task_types.empty? %>
+          <span style="color: var(--color-text-muted, #888); font-size: 0.75rem; font-style: italic;">Select task types</span>
+        <% end %>
+      </div>
+    </div>
+
+    <!-- Stats Row -->
+    <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 12px; padding-top: 12px; border-top: 1px solid var(--color-border, #262a36);">
+      <div style="padding: 12px; background: rgba(59, 130, 246, 0.05); border-radius: 10px; text-align: center;">
+        <p style="font-size: 0.65rem; color: var(--color-text-muted, #888); margin: 0 0 4px 0; text-transform: uppercase; letter-spacing: 0.5px;">Total Users</p>
+        <p style="font-size: 1.125rem; font-weight: 700; color: #3b82f6; margin: 0;">
+          <%= total_users.present? ? number_with_delimiter(total_users) : '-' %>
+        </p>
+      </div>
+      <div style="padding: 12px; background: rgba(52, 211, 153, 0.05); border-radius: 10px; text-align: center;">
+        <p style="font-size: 0.65rem; color: var(--color-text-muted, #888); margin: 0 0 4px 0; text-transform: uppercase; letter-spacing: 0.5px;">Est. Cost</p>
+        <p style="font-size: 1.125rem; font-weight: 700; color: #34d399; margin: 0;">
+          <%= number_with_delimiter(total_budget.to_i) %> pts
+        </p>
+      </div>
+    </div>
+
+    <!-- Link Preview (if available) -->
+    <% if link.present? %>
+      <div id="summary_link_container" style="margin-top: 12px; padding: 10px 12px; background: rgba(255,255,255,0.03); border-radius: 8px; border: 1px solid var(--color-border, #262a36);">
+        <p style="font-size: 0.65rem; color: var(--color-text-muted, #888); margin: 0 0 4px 0; text-transform: uppercase;">Target URL</p>
+        <a id="summary_link" href="<%= link %>" target="_blank" style="font-size: 0.75rem; color: var(--color-text-secondary, #a8b2c1); margin: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; text-decoration: none;">
+          <%= link.truncate(50) %>
+        </a>
+      </div>
+    <% else %>
+      <div id="summary_link_container" style="margin-top: 12px; padding: 10px 12px; background: rgba(255,255,255,0.03); border-radius: 8px; border: 1px solid var(--color-border, #262a36); display: none;">
+        <p style="font-size: 0.65rem; color: var(--color-text-muted, #888); margin: 0 0 4px 0; text-transform: uppercase;">Target URL</p>
+        <a id="summary_link" href="#" target="_blank" style="font-size: 0.75rem; color: var(--color-text-secondary, #a8b2c1); margin: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; text-decoration: none;">
+        </a>
+      </div>
+    <% end %>
+
+    <!-- Video Verification Info (YouTube + video_view only) -->
+    <% is_youtube_video = platform.to_s.downcase.include?('youtube') && task_types.map(&:to_s).any? { |t| t.include?('video') || t == 'video_view' } %>
+    <% video_data ||= @video_data %>
+    
+    <div id="video_verification_info" style="margin-top: 12px; padding: 12px; background: rgba(239, 68, 68, 0.05); border-radius: 10px; border: 1px solid rgba(239, 68, 68, 0.2); <%= is_youtube_video && video_data.present? ? '' : 'display: none;' %>">
+      <div style="display: flex; align-items: center; gap: 8px; margin-bottom: 10px;">
+        <div style="width: 28px; height: 28px; border-radius: 6px; background: #ef4444; display: flex; align-items: center; justify-content: center;">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="white">
+            <polygon points="5 3 19 12 5 21 5 3"/>
+          </svg>
+        </div>
+        <div>
+          <p style="font-size: 0.7rem; font-weight: 600; color: #ef4444; margin: 0;">Auto Video Verification</p>
+          <p style="font-size: 0.6rem; color: var(--color-text-muted, #888); margin: 0;">Users must watch video to earn points</p>
+        </div>
+      </div>
+      
+      <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 8px;">
+        <div style="padding: 8px; background: rgba(255,255,255,0.03); border-radius: 6px;">
+          <p style="font-size: 0.6rem; color: var(--color-text-muted, #888); margin: 0 0 2px 0;">Video Duration</p>
+          <p id="video_duration_display" style="font-size: 0.8rem; font-weight: 600; color: var(--color-text-main, #fff); margin: 0;">
+            <%= video_data&.dig(:duration_formatted) || '-' %>
+          </p>
+        </div>
+        <div style="padding: 8px; background: rgba(255,255,255,0.03); border-radius: 6px;">
+          <p style="font-size: 0.6rem; color: var(--color-text-muted, #888); margin: 0 0 2px 0;">Required Watch</p>
+          <p id="required_watch_display" style="font-size: 0.8rem; font-weight: 600; color: #fbbf24; margin: 0;">
+            <%= video_data&.dig(:min_watch_percentage) ? "#{video_data[:min_watch_percentage]}%" : '80%' %>
+          </p>
+        </div>
+      </div>
+      
+      <div style="margin-top: 8px; padding: 8px; background: rgba(52, 211, 153, 0.05); border-radius: 6px; border: 1px solid rgba(52, 211, 153, 0.1);">
+        <div style="display: flex; align-items: center; justify-content: space-between;">
+          <span style="font-size: 0.65rem; color: var(--color-text-muted, #888);">Verification Type</span>
+          <span style="font-size: 0.7rem; font-weight: 600; color: #34d399; display: flex; align-items: center; gap: 4px;">
+            <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <polyline points="20 6 9 17 4 12"></polyline>
+            </svg>
+            Automatic
+          </span>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<style>
+  @keyframes scanline {
+    0% { background-position: 200% 200%; }
+    100% { background-position: -200% -200%; }
+  }
+  
+  .summary-preview-card:hover {
+    transform: translateY(-3px);
+    box-shadow: 0 20px 40px -10px rgba(0, 0, 0, 0.4);
+    border-color: <%= platform_data[:color] %>40;
+  }
+  
+  .summary-preview-card:hover .summary-banner img {
+    transform: scale(1.05);
+  }
+  
+  .summary-preview-card:hover .platform-icon-container {
+    transform: scale(1.05);
+  }
+</style>

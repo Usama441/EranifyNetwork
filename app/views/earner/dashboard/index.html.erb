@@ -1,21 +1,21 @@
 <% content_for :page_title, 'Dashboard' %>
 
 <!-- Announcement Banner -->
-<div class="announcement">
-    🎉 <strong style="color: var(--color-text-main)">Bonus:</strong> Complete 5 tasks today for an extra 100 Points!
-</div>
+
 
 <!-- Stats Cards -->
-<%= render 'earner/shared/stats_cards', stats: @stats %>
+<%= render 'earner/shared/stats_cards', stats: @dashboard.stats %>
 
 <!-- Additional Dashboard Content -->
 <div class="bento-grid" style="margin-top: var(--space-4);">
+
+    
     <%= render 'streak_card' %>
     <%= render 'task_queue_card' %>
-    <%= render 'referrals_card', referral_stats: @referral_stats, recent_referrals: @recent_referrals %>
-    <%= render 'recent_activity_card', tasks: @recent_tasks %>
+    <%= render 'referrals_card', referral_stats: @dashboard.referral_stats, recent_referrals: @dashboard.recent_referrals %>
+    <%= render 'recent_activity_card', tasks: @dashboard.recent_tasks %>
     <%= render 'withdrawal_goal_card' %>
     <%= render 'task_analytics_card' %>
     <%= render 'top_earners_card' %>
-    <%= render 'withdrawal_history_card', withdrawal_history: @withdrawal_history %>
+    <%= render 'withdrawal_history_card', withdrawal_history: @dashboard.withdrawal_history %>
 </div>

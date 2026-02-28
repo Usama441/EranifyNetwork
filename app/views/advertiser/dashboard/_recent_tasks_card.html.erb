@@ -1,0 +1,129 @@
+<!-- Recent Tasks Card -->
+<div class="card col-span-2" data-card-id="recent_tasks">
+    <div class="card-header">
+        <h3 class="card-title">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="display: inline; vertical-align: middle; margin-right: 8px;">
+                <path d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2"/>
+            </svg>
+            Recent Tasks
+        </h3>
+        <%= link_to '#', class: "view-all-link" do %>
+            View All
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <polyline points="9 18 15 12 9 6"/>
+            </svg>
+        <% end %>
+    </div>
+    
+    <% if tasks.any? %>
+        <div style="display: flex; flex-direction: column; gap: 8px;">
+            <% tasks.first(5).each do |task| %>
+                <div class="task-row">
+                    <div class="task-icon-wrapper" style="background: <%= task[:icon_bg] || 'rgba(59, 130, 246, 0.1)' %>; color: <%= task[:icon_color] || '#3b82f6' %>;">
+                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <path d="M11 3.055A9.001 9.001 0 1020.945 13H11V3.055z"/>
+                        </svg>
+                    </div>
+                    <div class="task-details">
+                        <span class="task-name"><%= task[:name] %></span>
+                        <span class="task-campaign"><%= task[:campaign] %></span>
+                    </div>
+                    <div class="task-stats">
+                        <span class="task-completions"><%= task[:completions] %> completed</span>
+                        <span class="task-status <%= task[:status] %>"><%= task[:status].capitalize %></span>
+                    </div>
+                </div>
+            <% end %>
+        </div>
+    <% else %>
+        <div class="empty-state">
+            <svg width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" style="color: var(--color-text-muted); margin-bottom: 12px;">
+                <path d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2"/>
+            </svg>
+            <p style="color: var(--color-text-muted); font-size: 0.875rem;">No tasks yet</p>
+            <p style="color: var(--color-text-muted); font-size: 0.75rem;">Create your first campaign to add tasks</p>
+        </div>
+    <% end %>
+</div>
+
+<style>
+    .task-row {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        padding: 10px 12px;
+        background: rgba(255, 255, 255, 0.02);
+        border-radius: 8px;
+        transition: background 0.15s;
+    }
+    .task-row:hover {
+        background: rgba(255, 255, 255, 0.04);
+    }
+    .task-icon-wrapper {
+        width: 36px;
+        height: 36px;
+        border-radius: 8px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        flex-shrink: 0;
+    }
+    .task-details {
+        flex: 1;
+        display: flex;
+        flex-direction: column;
+    }
+    .task-name {
+        font-size: 0.85rem;
+        font-weight: 500;
+        color: var(--color-text-main);
+    }
+    .task-campaign {
+        font-size: 0.7rem;
+        color: var(--color-text-muted);
+    }
+    .task-stats {
+        text-align: right;
+        display: flex;
+        flex-direction: column;
+        gap: 2px;
+    }
+    .task-completions {
+        font-size: 0.75rem;
+        color: var(--color-text-muted);
+    }
+    .task-status {
+        font-size: 0.65rem;
+        padding: 2px 8px;
+        border-radius: 10px;
+        display: inline-block;
+    }
+    .task-status.active {
+        background: rgba(52, 211, 153, 0.1);
+        color: #34d399;
+    }
+    .task-status.paused {
+        background: rgba(251, 191, 36, 0.1);
+        color: #fbbf24;
+    }
+    .task-status.completed {
+        background: rgba(59, 130, 246, 0.1);
+        color: #3b82f6;
+    }
+    .view-all-link {
+        display: flex;
+        align-items: center;
+        gap: 4px;
+        font-size: 0.75rem;
+        color: #3b82f6;
+        text-decoration: none;
+        transition: color 0.15s;
+    }
+    .view-all-link:hover {
+        color: #60a5fa;
+    }
+    .empty-state {
+        text-align: center;
+        padding: 24px;
+    }
+</style>

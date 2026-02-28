@@ -1,0 +1,100 @@
+<%# Points Package Card Partial - Styling handled by CSS based on tier %>
+
+<%# Extract package data %>
+<% pkg = local_assigns[:package] || {} %>
+<% 
+  name = pkg[:name]
+  points = pkg[:points]
+  price = pkg[:price]
+  original_price = pkg[:original_price]
+  price_per_point = pkg[:price_per_point]
+  badge = pkg[:badge]
+  savings_percent = pkg[:savings_percent]
+  is_custom = pkg[:is_custom]
+  tier = pkg[:tier] || 'basic'
+  is_selected = local_assigns[:is_selected]
+%>
+
+<div class="points-package-card tier-<%= tier %> <%= 'selected' if is_selected %> <%= 'custom-card' if is_custom %>"
+     data-package="<%= is_custom ? 'custom' : points %>"
+     data-points="<%= points if !is_custom %>"
+     data-price="<%= price if !is_custom %>"
+     data-tier="<%= tier %>">
+  
+  <%# Badge %>
+  <% if badge.present? %>
+    <div class="package-badge badge-<%= tier %>">
+      <%= badge %>
+    </div>
+  <% end %>
+  
+  <%# Card Content %>
+  <div class="package-card-inner">
+    <% if is_custom %>
+      <%# Custom Package Input %>
+      <div class="package-header">
+        <div class="package-icon">
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M11 4H4a2 2 0 00-2 2v14a2 2 0 002 2h14a2 2 0 002-2v-7"/>
+            <path d="M18.5 2.5a2.121 2.121 0 013 3L12 15l-4 1 1-4 9.5-9.5z"/>
+          </svg>
+        </div>
+        <h3 class="package-name">Custom Pack</h3>
+      </div>
+      <div class="package-custom-input">
+        <div class="custom-input-group">
+          <label>Points</label>
+          <input type="number" 
+                 class="custom-points-input form-input" 
+                 placeholder="Enter points"
+                 min="100"
+                 id="custom_points_input">
+        </div>
+        <div class="custom-calculated-price">
+          <span class="calculated-amount">PKR 0</span>
+          <span class="per-point-rate">(@ PKR 0.50/point)</span>
+        </div>
+      </div>
+    <% else %>
+      <%# Standard Package %>
+      <div class="package-header">
+        <h3 class="package-name"><%= name %></h3>
+      </div>
+      
+      <div class="package-points">
+        <span class="points-value"><%= number_with_delimiter(points) %></span>
+        <span class="points-label">Points</span>
+      </div>
+      
+      <div class="package-pricing">
+        <div class="price-main">
+          <span class="currency">PKR</span>
+          <span class="price-amount"><%= number_with_delimiter(price) %></span>
+        </div>
+        
+        <% if original_price.present? %>
+          <div class="price-original">
+            <span class="original-amount">PKR <%= number_with_delimiter(original_price) %></span>
+          </div>
+        <% end %>
+        
+        <div class="price-per-point">
+          <% if savings_percent.present? %>
+            <span class="savings-badge badge-<%= tier %>">Save <%= savings_percent %>%</span>
+            <span class="per-point">- PKR <%= price_per_point %>/point</span>
+          <% else %>
+            <span class="per-point">PKR <%= price_per_point %>/point</span>
+          <% end %>
+        </div>
+      </div>
+    <% end %>
+  </div>
+  
+  <%# Selection Indicator %>
+  <div class="selection-indicator">
+    <svg width="20" height="20" viewBox="0 0 20 20" fill="none" xmlns="http://www.w3.org/2000/svg">
+      <circle cx="10" cy="10" r="9" stroke="currentColor" stroke-width="2"/>
+      <circle cx="10" cy="10" r="5" fill="currentColor"/>
+    </svg>
+  </div>
+</div>

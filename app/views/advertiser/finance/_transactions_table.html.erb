@@ -1,0 +1,24 @@
+<!-- Transactions Table - Live Update Target -->
+<tbody id="transactions_table">
+  <% transactions.each do |tx| %>
+    <tr class="table-row">
+      <td class="px-5 py-4">
+        <div class="flex items-center gap-3">
+          <div class="w-8 h-8 rounded-lg <%= tx[:type] == 'credit' ? 'bg-[#34d399]/10' : 'bg-[#ef4444]/10' %> flex items-center justify-center">
+            <svg class="w-4 h-4 <%= tx[:type] == 'credit' ? 'text-[#34d399]' : 'text-[#ef4444]' %>" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="<%= tx[:type] == 'credit' ? 'M5 10l7-7m0 0l7 7m-7-7v18' : 'M19 14l-7 7m0 0l-7-7m7 7V3' %>"/>
+            </svg>
+          </div>
+          <span class="text-white text-sm"><%= tx[:description] %></span>
+        </div>
+      </td>
+      <td class="px-5 py-4 text-[#6b7280] text-sm"><%= tx[:date] %></td>
+      <td class="px-5 py-4">
+        <span class="badge <%= tx[:type] == 'credit' ? 'badge-success' : 'badge-warning' %>"><%= tx[:status] || 'completed' %></span>
+      </td>
+      <td class="px-5 py-4 text-right font-medium <%= tx[:type] == 'credit' ? 'text-[#34d399]' : 'text-[#ef4444]' %>">
+        <%= tx[:type] == 'credit' ? '+' : '-' %>Rs. <%= number_with_delimiter(tx[:amount]) %>
+      </td>
+    </tr>
+  <% end %>
+</tbody>

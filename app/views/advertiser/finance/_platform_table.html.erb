@@ -1,0 +1,24 @@
+<!-- Platform Performance Table - Live Update Target -->
+<tbody id="platform_performance_table">
+  <% platforms.each do |p| %>
+    <tr class="table-row">
+      <td class="px-5 py-4">
+        <div class="flex items-center gap-2">
+          <div class="w-2 h-2 rounded-full" style="background: <%= p[:color] %>"></div>
+          <span class="text-white font-medium"><%= p[:name] %></span>
+        </div>
+      </td>
+      <td class="px-5 py-4 text-white font-medium">Rs. <%= number_with_delimiter(p[:spend]) %></td>
+      <td class="px-5 py-4 text-[#a8b2c1]"><%= number_with_delimiter(p[:results]) %></td>
+      <td class="px-5 py-4 text-[#a8b2c1]">Rs. <%= p[:cpr].round(2) %></td>
+      <td class="px-5 py-4">
+        <span class="<%= p[:trend] == 'up' ? 'text-[#34d399]' : 'text-[#ef4444]' %> flex items-center gap-1">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="<%= p[:trend] == 'up' ? 'M5 10l7-7m0 0l7 7m-7-7v18' : 'M19 14l-7 7m0 0l-7-7m7 7V3' %>"/>
+          </svg>
+          <%= p[:trend].capitalize %>
+        </span>
+      </td>
+    </tr>
+  <% end %>
+</tbody>

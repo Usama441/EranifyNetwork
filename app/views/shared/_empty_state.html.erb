@@ -1,0 +1,57 @@
+<%# Empty State Partial %>
+<%# Usage: render 'shared/empty_state', icon: 'svg_content', title: 'Title', description: 'Description', action_text: 'Button', action_path: path %>
+
+<div class="empty-state">
+  <div class="empty-state-icon">
+    <% if local_assigns[:icon] %>
+      <%= icon %>
+    <% else %>
+      <svg width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+        <path d="M13 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9z"/>
+        <polyline points="13 2 13 9 20 9"/>
+      </svg>
+    <% end %>
+  </div>
+  <h3 class="empty-state-title"><%= title || 'No Data Found' %></h3>
+  <p class="empty-state-description"><%= description || 'There is nothing to show here yet.' %></p>
+  <% if local_assigns[:action_path].present? %>
+    <%= link_to action_path, class: 'btn btn-primary', data: { turbo_frame: 'dashboard_content' } do %>
+      <%= action_text || 'Add New' %>
+    <% end %>
+  <% end %>
+</div>
+
+<style>
+.empty-state {
+  text-align: center;
+  padding: 48px 24px;
+  color: var(--color-text-muted);
+}
+
+.empty-state-icon {
+  margin-bottom: 16px;
+  opacity: 0.5;
+}
+
+.empty-state-icon svg {
+  width: 48px;
+  height: 48px;
+  margin: 0 auto;
+}
+
+.empty-state-title {
+  font-size: 1.1rem;
+  font-weight: 600;
+  color: var(--color-text-main);
+  margin: 0 0 8px 0;
+}
+
+.empty-state-description {
+  font-size: 0.875rem;
+  color: var(--color-text-muted);
+  margin: 0 0 20px 0;
+  max-width: 300px;
+  margin-left: auto;
+  margin-right: auto;
+}
+</style>

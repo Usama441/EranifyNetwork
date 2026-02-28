@@ -1,0 +1,100 @@
+<%# Danger Zone Section %>
+<div id="section-danger" class="settings-section animate-fade-in">
+  <!-- Warning Banner -->
+  <div class="glass-panel rounded-2xl p-4 mb-6 border border-danger/20 bg-danger/5">
+    <div class="flex items-start gap-3">
+      <i data-lucide="alert-triangle" class="w-5 h-5 text-danger flex-shrink-0"></i>
+      <div>
+        <h3 class="text-sm font-medium text-danger">Warning</h3>
+        <p class="text-xs text-muted mt-1">Actions in this section are irreversible. Please proceed with caution.</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- Deactivate Account -->
+  <div class="glass-panel rounded-2xl overflow-hidden mb-6">
+    <div class="p-6 border-b border-border">
+      <h2 class="text-lg font-semibold text-main">Deactivate Account</h2>
+      <p class="text-sm text-muted">Temporarily disable your account.</p>
+    </div>
+    
+    <div class="p-6">
+      <div class="flex items-center justify-between gap-4">
+        <div>
+          <h4 class="text-sm font-medium text-main">Deactivate Account</h4>
+          <p class="text-xs text-muted">You can reactivate anytime by logging in. Your campaigns will be paused.</p>
+        </div>
+        <button type="button" onclick="document.getElementById('deactivate-modal').classList.remove('hidden')" class="text-xs text-warning border border-warning/20 px-4 py-2 rounded-lg hover:bg-warning/10 transition-colors font-medium">Deactivate</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Delete Account -->
+  <div class="glass-panel rounded-2xl overflow-hidden border border-danger/20">
+    <div class="p-6 border-b border-border bg-danger/5">
+      <h2 class="text-lg font-semibold text-danger">Delete Account</h2>
+      <p class="text-sm text-muted">Permanently delete your account and all data.</p>
+    </div>
+    
+    <div class="p-6">
+      <div class="flex items-center justify-between gap-4">
+        <div>
+          <h4 class="text-sm font-medium text-main">Delete Account</h4>
+          <p class="text-xs text-muted">This action is permanent and cannot be undone. All your data will be lost.</p>
+        </div>
+        <button type="button" onclick="document.getElementById('delete-modal').classList.remove('hidden')" class="text-xs text-danger border border-danger/20 px-4 py-2 rounded-lg hover:bg-danger/10 transition-colors font-medium">Delete</button>
+      </div>
+
+      <!-- Account Info -->
+      <div class="mt-6 pt-6 border-t border-border grid grid-cols-2 gap-4">
+        <div class="p-3 rounded-lg border border-border">
+          <p class="text-xs text-muted">Account Created</p>
+          <p class="text-sm text-main"><%= @user.created_at&.strftime('%B %d, %Y') || 'N/A' %></p>
+        </div>
+        <div class="p-3 rounded-lg border border-border">
+          <p class="text-xs text-muted">Total Spent</p>
+          <p class="text-sm text-main">Rs. <%= number_with_delimiter(0) %></p>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Deactivate Modal -->
+<div id="deactivate-modal" class="hidden fixed inset-0 z-50 flex items-center justify-center">
+  <div class="absolute inset-0 bg-black/60 backdrop-blur-sm" onclick="document.getElementById('deactivate-modal').classList.add('hidden')"></div>
+  <div class="relative glass-panel rounded-2xl p-6 w-full max-w-md mx-4 animate-fade-in">
+    <h3 class="text-lg font-semibold text-main mb-4">Deactivate Account</h3>
+    <p class="text-sm text-secondary mb-6">Your account will be temporarily disabled. You can reactivate it by logging in again. Your campaigns will be paused.</p>
+    
+    <div class="flex gap-3">
+      <button type="button" onclick="document.getElementById('deactivate-modal').classList.add('hidden')" class="flex-1 px-4 py-2.5 rounded-xl text-sm font-medium border border-border">Cancel</button>
+      <%= button_to "Deactivate", deactivate_account_advertiser_settings_path, method: :patch, class: "flex-1 bg-warning text-black px-4 py-2.5 rounded-xl text-sm font-medium hover:bg-warning/80 transition-colors cursor-pointer" %>
+    </div>
+  </div>
+</div>
+
+<!-- Delete Modal -->
+<div id="delete-modal" class="hidden fixed inset-0 z-50 flex items-center justify-center">
+  <div class="absolute inset-0 bg-black/60 backdrop-blur-sm" onclick="document.getElementById('delete-modal').classList.add('hidden')"></div>
+  <div class="relative glass-panel rounded-2xl p-6 w-full max-w-md mx-4 animate-fade-in">
+    <h3 class="text-lg font-semibold text-danger mb-4">Delete Account</h3>
+    
+    <div class="p-4 rounded-lg border border-danger/20 bg-danger/5 mb-4">
+      <div class="flex items-start gap-3">
+        <i data-lucide="alert-triangle" class="w-5 h-5 text-danger flex-shrink-0"></i>
+        <p class="text-sm text-secondary">This action is <strong class="text-danger">permanent and irreversible</strong>. All your data including campaigns, tasks, and wallet balance will be permanently deleted.</p>
+      </div>
+    </div>
+    
+    <div class="mb-6">
+      <label class="block text-sm font-medium text-secondary mb-2">Type "DELETE" to confirm</label>
+      <input type="text" class="input-field w-full px-4 py-3 rounded-xl text-main" placeholder="DELETE">
+    </div>
+    
+    <div class="flex gap-3">
+      <button type="button" onclick="document.getElementById('delete-modal').classList.add('hidden')" class="flex-1 px-4 py-2.5 rounded-xl text-sm font-medium border border-border">Cancel</button>
+      <%= button_to "Delete Forever", delete_account_advertiser_settings_path, method: :delete, class: "flex-1 bg-danger text-white px-4 py-2.5 rounded-xl text-sm font-medium hover:bg-red-600 transition-colors cursor-pointer" %>
+    </div>
+  </div>
+</div>

@@ -1,0 +1,2065 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>TaskFlow - Advertiser & Admin Panel</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --color-bg: #0a0b0e;
+      --color-bg-alt: #0f1014;
+      --color-surface: #12141a;
+      --color-surface-alt: #1a1c24;
+      --color-border: #262a36;
+      --color-border-light: #363c4e;
+      --color-text-main: #ffffff;
+      --color-text-secondary: #a8b2c1;
+      --color-text-muted: #6b7280;
+      --color-primary: #fbbf24;
+      --color-accent: #34d399;
+      --color-info: #3b82f6;
+      --color-danger: #ef4444;
+      --color-purple: #8b5cf6;
+    }
+
+    * {
+      font-family: 'Inter', sans-serif;
+    }
+
+    h1, h2, h3, h4, h5, h6, .font-display {
+      font-family: 'Space Grotesk', sans-serif;
+    }
+
+    body {
+      background-color: var(--color-bg);
+      color: var(--color-text-main);
+    }
+
+    /* Custom scrollbar */
+    ::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+
+    ::-webkit-scrollbar-track {
+      background: var(--color-bg-alt);
+    }
+
+    ::-webkit-scrollbar-thumb {
+      background: var(--color-border-light);
+      border-radius: 3px;
+    }
+
+    ::-webkit-scrollbar-thumb:hover {
+      background: var(--color-text-muted);
+    }
+
+    /* Sidebar styles */
+    .sidebar {
+      background: linear-gradient(180deg, var(--color-surface) 0%, var(--color-bg-alt) 100%);
+      border-right: 1px solid var(--color-border);
+    }
+
+    .sidebar-item {
+      position: relative;
+      transition: all 0.2s ease;
+    }
+
+    .sidebar-item::before {
+      content: '';
+      position: absolute;
+      left: 0;
+      top: 50%;
+      transform: translateY(-50%);
+      width: 3px;
+      height: 0;
+      background: var(--color-primary);
+      border-radius: 0 2px 2px 0;
+      transition: height 0.2s ease;
+    }
+
+    .sidebar-item:hover::before,
+    .sidebar-item.active::before {
+      height: 60%;
+    }
+
+    .sidebar-item.active {
+      background: linear-gradient(90deg, rgba(251, 191, 36, 0.1) 0%, transparent 100%);
+    }
+
+    .sidebar-item:hover {
+      background: rgba(255, 255, 255, 0.03);
+    }
+
+    /* Card styles */
+    .card {
+      background: var(--color-surface);
+      border: 1px solid var(--color-border);
+      border-radius: 12px;
+      transition: all 0.3s ease;
+    }
+
+    .card:hover {
+      border-color: var(--color-border-light);
+      transform: translateY(-2px);
+    }
+
+    /* Stats card glow */
+    .stat-card {
+      position: relative;
+      overflow: hidden;
+    }
+
+    .stat-card::after {
+      content: '';
+      position: absolute;
+      top: 0;
+      right: 0;
+      width: 100px;
+      height: 100px;
+      background: radial-gradient(circle, currentColor 0%, transparent 70%);
+      opacity: 0.05;
+      transform: translate(30%, -30%);
+    }
+
+    /* Button styles */
+    .btn-primary {
+      background: linear-gradient(135deg, var(--color-primary) 0%, #f59e0b 100%);
+      color: #000;
+      font-weight: 600;
+      transition: all 0.2s ease;
+      box-shadow: 0 4px 20px rgba(251, 191, 36, 0.3);
+    }
+
+    .btn-primary:hover {
+      transform: translateY(-1px);
+      box-shadow: 0 6px 30px rgba(251, 191, 36, 0.4);
+    }
+
+    .btn-secondary {
+      background: var(--color-surface-alt);
+      border: 1px solid var(--color-border);
+      color: var(--color-text-main);
+      transition: all 0.2s ease;
+    }
+
+    .btn-secondary:hover {
+      border-color: var(--color-border-light);
+      background: var(--color-border);
+    }
+
+    /* Input styles */
+    .input-field {
+      background: var(--color-bg-alt);
+      border: 1px solid var(--color-border);
+      color: var(--color-text-main);
+      transition: all 0.2s ease;
+    }
+
+    .input-field:focus {
+      outline: none;
+      border-color: var(--color-primary);
+      box-shadow: 0 0 0 3px rgba(251, 191, 36, 0.1);
+    }
+
+    .input-field::placeholder {
+      color: var(--color-text-muted);
+    }
+
+    /* Table styles */
+    .table-row {
+      border-bottom: 1px solid var(--color-border);
+      transition: background 0.2s ease;
+    }
+
+    .table-row:hover {
+      background: rgba(255, 255, 255, 0.02);
+    }
+
+    /* Status badges */
+    .badge {
+      padding: 4px 10px;
+      border-radius: 6px;
+      font-size: 12px;
+      font-weight: 500;
+    }
+
+    .badge-active {
+      background: rgba(52, 211, 153, 0.15);
+      color: var(--color-accent);
+    }
+
+    .badge-pending {
+      background: rgba(251, 191, 36, 0.15);
+      color: var(--color-primary);
+    }
+
+    .badge-paused {
+      background: rgba(139, 92, 246, 0.15);
+      color: var(--color-purple);
+    }
+
+    .badge-completed {
+      background: rgba(59, 130, 246, 0.15);
+      color: var(--color-info);
+    }
+
+    /* Page transitions */
+    .page {
+      display: none;
+      opacity: 0;
+      animation: fadeIn 0.3s ease forwards;
+    }
+
+    .page.active {
+      display: block;
+    }
+
+    @keyframes fadeIn {
+      from {
+        opacity: 0;
+        transform: translateY(10px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    /* Staggered animation for cards */
+    .stagger-item {
+      opacity: 0;
+      animation: slideUp 0.4s ease forwards;
+    }
+
+    @keyframes slideUp {
+      from {
+        opacity: 0;
+        transform: translateY(20px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    /* Background pattern */
+    .bg-pattern {
+      background-image: 
+        radial-gradient(circle at 20% 50%, rgba(251, 191, 36, 0.03) 0%, transparent 50%),
+        radial-gradient(circle at 80% 20%, rgba(52, 211, 153, 0.03) 0%, transparent 50%),
+        radial-gradient(circle at 40% 80%, rgba(139, 92, 246, 0.03) 0%, transparent 50%);
+    }
+
+    /* Toggle switch */
+    .toggle-switch {
+      position: relative;
+      width: 44px;
+      height: 24px;
+      background: var(--color-border);
+      border-radius: 12px;
+      cursor: pointer;
+      transition: background 0.2s ease;
+    }
+
+    .toggle-switch.active {
+      background: var(--color-primary);
+    }
+
+    .toggle-switch::after {
+      content: '';
+      position: absolute;
+      top: 2px;
+      left: 2px;
+      width: 20px;
+      height: 20px;
+      background: white;
+      border-radius: 50%;
+      transition: transform 0.2s ease;
+    }
+
+    .toggle-switch.active::after {
+      transform: translateX(20px);
+    }
+
+    /* Chart container */
+    .chart-container {
+      position: relative;
+      height: 250px;
+    }
+
+    /* Floating particles */
+    .particle {
+      position: absolute;
+      width: 4px;
+      height: 4px;
+      background: var(--color-primary);
+      border-radius: 50%;
+      opacity: 0.3;
+      animation: float 6s ease-in-out infinite;
+    }
+
+    @keyframes float {
+      0%, 100% { transform: translateY(0) translateX(0); }
+      50% { transform: translateY(-20px) translateX(10px); }
+    }
+
+    /* Reduced motion */
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        animation-duration: 0.01ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: 0.01ms !important;
+      }
+    }
+
+    /* Admin sidebar different theme */
+    .admin-sidebar {
+      background: linear-gradient(180deg, #0d1117 0%, #0a0b0e 100%);
+      border-right: 1px solid #21262d;
+    }
+
+    .admin-sidebar .sidebar-item.active::before {
+      background: var(--color-accent);
+    }
+
+    .admin-sidebar .sidebar-item.active {
+      background: linear-gradient(90deg, rgba(52, 211, 153, 0.1) 0%, transparent 100%);
+    }
+  </style>
+</head>
+<body class="min-h-screen bg-pattern">
+  <!-- Main Container -->
+  <div class="flex h-screen overflow-hidden">
+    
+    <!-- Sidebar -->
+    <aside id="sidebar" class="sidebar w-64 flex-shrink-0 flex flex-col h-full z-20">
+      <!-- Logo -->
+      <div class="p-6 border-b border-[#262a36]">
+        <div class="flex items-center gap-3">
+          <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-[#fbbf24] to-[#f59e0b] flex items-center justify-center">
+            <svg class="w-6 h-6 text-black" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 10V3L4 14h7v7l9-11h-7z"/>
+            </svg>
+          </div>
+          <div>
+            <h1 class="font-display text-xl font-bold text-white">TaskFlow</h1>
+            <p class="text-xs text-[#6b7280]" id="panel-type">Advertiser Panel</p>
+          </div>
+        </div>
+      </div>
+
+      <!-- Navigation -->
+      <nav id="sidebar-nav" class="flex-1 py-4 overflow-y-auto">
+        <!-- Advertiser Nav Items -->
+        <div id="advertiser-nav">
+          <div class="px-4 mb-2">
+            <span class="text-xs font-medium text-[#6b7280] uppercase tracking-wider">Main</span>
+          </div>
+          <button class="sidebar-item active w-full flex items-center gap-3 px-6 py-3 text-[#a8b2c1] hover:text-white" data-page="dashboard">
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2V6zM14 6a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2V6zM4 16a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2v-2zM14 16a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2v-2z"/>
+            </svg>
+            <span class="font-medium">Dashboard</span>
+          </button>
+          <button class="sidebar-item w-full flex items-center gap-3 px-6 py-3 text-[#a8b2c1] hover:text-white" data-page="buy-points">
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8c-1.657 0-3 .895-3 2s1.343 2 3 2 3 .895 3 2-1.343 2-3 2m0-8c1.11 0 2.08.402 2.599 1M12 8V7m0 1v8m0 0v1m0-1c-1.11 0-2.08-.402-2.599-1M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/>
+            </svg>
+            <span class="font-medium">Buy Points</span>
+          </button>
+          <button class="sidebar-item w-full flex items-center gap-3 px-6 py-3 text-[#a8b2c1] hover:text-white" data-page="my-tasks">
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-6 9l2 2 4-4"/>
+            </svg>
+            <span class="font-medium">My Tasks</span>
+          </button>
+          <button class="sidebar-item w-full flex items-center gap-3 px-6 py-3 text-[#a8b2c1] hover:text-white" data-page="create-task">
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"/>
+            </svg>
+            <span class="font-medium">Create Task</span>
+          </button>
+          <button class="sidebar-item w-full flex items-center gap-3 px-6 py-3 text-[#a8b2c1] hover:text-white" data-page="analytics">
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z"/>
+            </svg>
+            <span class="font-medium">Analytics</span>
+          </button>
+
+          <div class="px-4 mt-6 mb-2">
+            <span class="text-xs font-medium text-[#6b7280] uppercase tracking-wider">Account</span>
+          </div>
+          <button class="sidebar-item w-full flex items-center gap-3 px-6 py-3 text-[#a8b2c1] hover:text-white" data-page="transactions">
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2"/>
+            </svg>
+            <span class="font-medium">Transactions</span>
+          </button>
+          <button class="sidebar-item w-full flex items-center gap-3 px-6 py-3 text-[#a8b2c1] hover:text-white" data-page="settings">
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z"/>
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/>
+            </svg>
+            <span class="font-medium">Settings</span>
+          </button>
+        </div>
+
+        <!-- Admin Nav Items -->
+        <div id="admin-nav" class="hidden">
+          <div class="px-4 mb-2">
+            <span class="text-xs font-medium text-[#6b7280] uppercase tracking-wider">Overview</span>
+          </div>
+          <button class="sidebar-item active w-full flex items-center gap-3 px-6 py-3 text-[#a8b2c1] hover:text-white" data-page="admin-dashboard">
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2V6zM14 6a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2V6zM4 16a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2v-2zM14 16a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2v-2z"/>
+            </svg>
+            <span class="font-medium">Dashboard</span>
+          </button>
+          <button class="sidebar-item w-full flex items-center gap-3 px-6 py-3 text-[#a8b2c1] hover:text-white" data-page="task-approvals">
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"/>
+            </svg>
+            <span class="font-medium">Task Approvals</span>
+            <span class="ml-auto bg-[#ef4444] text-white text-xs px-2 py-0.5 rounded-full">12</span>
+          </button>
+          
+          <div class="px-4 mt-6 mb-2">
+            <span class="text-xs font-medium text-[#6b7280] uppercase tracking-wider">Users</span>
+          </div>
+          <button class="sidebar-item w-full flex items-center gap-3 px-6 py-3 text-[#a8b2c1] hover:text-white" data-page="users">
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4.354a4 4 0 110 5.292M15 21H3v-1a6 6 0 0112 0v1zm0 0h6v-1a6 6 0 00-9-5.197M13 7a4 4 0 11-8 0 4 4 0 018 0z"/>
+            </svg>
+            <span class="font-medium">Users</span>
+          </button>
+          <button class="sidebar-item w-full flex items-center gap-3 px-6 py-3 text-[#a8b2c1] hover:text-white" data-page="advertisers">
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5M9 7h1m-1 4h1m4-4h1m-1 4h1m-5 10v-5a1 1 0 011-1h2a1 1 0 011 1v5m-4 0h4"/>
+            </svg>
+            <span class="font-medium">Advertisers</span>
+          </button>
+          
+          <div class="px-4 mt-6 mb-2">
+            <span class="text-xs font-medium text-[#6b7280] uppercase tracking-wider">Finance</span>
+          </div>
+          <button class="sidebar-item w-full flex items-center gap-3 px-6 py-3 text-[#a8b2c1] hover:text-white" data-page="withdrawals">
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 9V7a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2m2 4h10a2 2 0 002-2v-6a2 2 0 00-2-2H9a2 2 0 00-2 2v6a2 2 0 002 2zm7-5a2 2 0 11-4 0 2 2 0 014 0z"/>
+            </svg>
+            <span class="font-medium">Withdrawals</span>
+            <span class="ml-auto bg-[#fbbf24] text-black text-xs px-2 py-0.5 rounded-full">5</span>
+          </button>
+          <button class="sidebar-item w-full flex items-center gap-3 px-6 py-3 text-[#a8b2c1] hover:text-white" data-page="payments">
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 10h18M7 15h1m4 0h1m-7 4h12a3 3 0 003-3V8a3 3 0 00-3-3H6a3 3 0 00-3 3v8a3 3 0 003 3z"/>
+            </svg>
+            <span class="font-medium">Payments</span>
+          </button>
+          <button class="sidebar-item w-full flex items-center gap-3 px-6 py-3 text-[#a8b2c1] hover:text-white" data-page="packages">
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M20 7l-8-4-8 4m16 0l-8 4m8-4v10l-8 4m0-10L4 7m8 4v10M4 7v10l8 4"/>
+            </svg>
+            <span class="font-medium">Point Packages</span>
+          </button>
+          
+          <div class="px-4 mt-6 mb-2">
+            <span class="text-xs font-medium text-[#6b7280] uppercase tracking-wider">System</span>
+          </div>
+          <button class="sidebar-item w-full flex items-center gap-3 px-6 py-3 text-[#a8b2c1] hover:text-white" data-page="admin-settings">
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z"/>
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/>
+            </svg>
+            <span class="font-medium">Settings</span>
+          </button>
+          <button class="sidebar-item w-full flex items-center gap-3 px-6 py-3 text-[#a8b2c1] hover:text-white" data-page="reports">
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 17v-2m3 2v-4m3 4v-6m2 10H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/>
+            </svg>
+            <span class="font-medium">Reports</span>
+          </button>
+        </div>
+      </nav>
+
+      <!-- Panel Switcher -->
+      <div class="p-4 border-t border-[#262a36]">
+        <button id="panel-switcher" class="w-full btn-secondary px-4 py-2.5 rounded-lg flex items-center justify-center gap-2 text-sm">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7h12m0 0l-4-4m4 4l-4 4m0 6H4m0 0l4 4m-4-4l4-4"/>
+          </svg>
+          <span id="switch-text">Switch to Admin</span>
+        </button>
+      </div>
+
+      <!-- User -->
+      <div class="p-4 border-t border-[#262a36]">
+        <div class="flex items-center gap-3">
+          <div class="w-10 h-10 rounded-full bg-gradient-to-br from-[#8b5cf6] to-[#6366f1] flex items-center justify-center text-white font-semibold">
+            JD
+          </div>
+          <div class="flex-1 min-w-0">
+            <p class="text-sm font-medium text-white truncate">John Doe</p>
+            <p class="text-xs text-[#6b7280] truncate">john@example.com</p>
+          </div>
+          <button class="text-[#6b7280] hover:text-white transition-colors" aria-label="Logout">
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1"/>
+            </svg>
+          </button>
+        </div>
+      </div>
+    </aside>
+
+    <!-- Main Content -->
+    <main class="flex-1 flex flex-col overflow-hidden">
+      <!-- Top Bar -->
+      <header class="h-16 border-b border-[#262a36] bg-[#0f1014]/80 backdrop-blur-sm flex items-center justify-between px-6 flex-shrink-0">
+        <div class="flex items-center gap-4">
+          <button id="mobile-menu-btn" class="lg:hidden text-[#a8b2c1] hover:text-white" aria-label="Toggle menu">
+            <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16"/>
+            </svg>
+          </button>
+          <div class="relative">
+            <svg class="w-5 h-5 absolute left-3 top-1/2 -translate-y-1/2 text-[#6b7280]" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/>
+            </svg>
+            <input type="text" placeholder="Search tasks, users..." class="input-field w-64 pl-10 pr-4 py-2 rounded-lg text-sm" aria-label="Search">
+          </div>
+        </div>
+        <div class="flex items-center gap-3">
+          <button class="relative p-2 text-[#a8b2c1] hover:text-white transition-colors" aria-label="Notifications">
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 17h5l-1.405-1.405A2.032 2.032 0 0118 14.158V11a6.002 6.002 0 00-4-5.659V5a2 2 0 10-4 0v.341C7.67 6.165 6 8.388 6 11v3.159c0 .538-.214 1.055-.595 1.436L4 17h5m6 0v1a3 3 0 11-6 0v-1m6 0H9"/>
+            </svg>
+            <span class="absolute top-1 right-1 w-2 h-2 bg-[#ef4444] rounded-full"></span>
+          </button>
+          <div class="w-px h-6 bg-[#262a36]"></div>
+          <div class="flex items-center gap-2 px-3 py-1.5 rounded-lg bg-[#1a1c24]">
+            <svg class="w-4 h-4 text-[#fbbf24]" fill="currentColor" viewBox="0 0 24 24">
+              <path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/>
+            </svg>
+            <span class="font-semibold text-[#fbbf24]" id="header-points">24,500</span>
+          </div>
+        </div>
+      </header>
+
+      <!-- Page Content -->
+      <div class="flex-1 overflow-y-auto p-6">
+        
+        <!-- ADVERTISER DASHBOARD -->
+        <div id="page-dashboard" class="page active">
+          <div class="mb-6">
+            <h2 class="font-display text-2xl font-bold text-white mb-1">Dashboard</h2>
+            <p class="text-[#6b7280]">Welcome back, John. Here's your campaign overview.</p>
+          </div>
+
+          <!-- Stats Grid -->
+          <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4 mb-6">
+            <div class="card stat-card p-5 stagger-item" style="animation-delay: 0.1s; color: #fbbf24;">
+              <div class="flex items-start justify-between mb-3">
+                <div class="p-2 rounded-lg bg-[#fbbf24]/10">
+                  <svg class="w-5 h-5 text-[#fbbf24]" fill="currentColor" viewBox="0 0 24 24">
+                    <path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/>
+                  </svg>
+                </div>
+                <span class="text-xs text-[#34d399] font-medium">+12.5%</span>
+              </div>
+              <p class="text-[#6b7280] text-sm mb-1">Points Balance</p>
+              <p class="font-display text-2xl font-bold text-white">24,500</p>
+            </div>
+
+            <div class="card stat-card p-5 stagger-item" style="animation-delay: 0.2s; color: #3b82f6;">
+              <div class="flex items-start justify-between mb-3">
+                <div class="p-2 rounded-lg bg-[#3b82f6]/10">
+                  <svg class="w-5 h-5 text-[#3b82f6]" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 10V3L4 14h7v7l9-11h-7z"/>
+                  </svg>
+                </div>
+                <span class="text-xs text-[#34d399] font-medium">+3</span>
+              </div>
+              <p class="text-[#6b7280] text-sm mb-1">Active Tasks</p>
+              <p class="font-display text-2xl font-bold text-white">8</p>
+            </div>
+
+            <div class="card stat-card p-5 stagger-item" style="animation-delay: 0.3s; color: #34d399;">
+              <div class="flex items-start justify-between mb-3">
+                <div class="p-2 rounded-lg bg-[#34d399]/10">
+                  <svg class="w-5 h-5 text-[#34d399]" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"/>
+                  </svg>
+                </div>
+                <span class="text-xs text-[#34d399] font-medium">+28</span>
+              </div>
+              <p class="text-[#6b7280] text-sm mb-1">Completed Tasks</p>
+              <p class="font-display text-2xl font-bold text-white">156</p>
+            </div>
+
+            <div class="card stat-card p-5 stagger-item" style="animation-delay: 0.4s; color: #8b5cf6;">
+              <div class="flex items-start justify-between mb-3">
+                <div class="p-2 rounded-lg bg-[#8b5cf6]/10">
+                  <svg class="w-5 h-5 text-[#8b5cf6]" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8c-1.657 0-3 .895-3 2s1.343 2 3 2 3 .895 3 2-1.343 2-3 2m0-8c1.11 0 2.08.402 2.599 1M12 8V7m0 1v8m0 0v1m0-1c-1.11 0-2.08-.402-2.599-1M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/>
+                  </svg>
+                </div>
+                <span class="text-xs text-[#ef4444] font-medium">-5.2%</span>
+              </div>
+              <p class="text-[#6b7280] text-sm mb-1">Total Spent</p>
+              <p class="font-display text-2xl font-bold text-white">89,200</p>
+            </div>
+          </div>
+
+          <!-- Quick Actions & Recent Activity -->
+          <div class="grid grid-cols-1 lg:grid-cols-3 gap-6 mb-6">
+            <!-- Quick Actions -->
+            <div class="card p-5 stagger-item" style="animation-delay: 0.5s;">
+              <h3 class="font-display text-lg font-semibold text-white mb-4">Quick Actions</h3>
+              <div class="space-y-3">
+                <button class="w-full btn-primary px-4 py-3 rounded-lg flex items-center justify-center gap-2" onclick="showPage('buy-points')">
+                  <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6v6m0 0v6m0-6h6m-6 0H6"/>
+                  </svg>
+                  Buy Points
+                </button>
+                <button class="w-full btn-secondary px-4 py-3 rounded-lg flex items-center justify-center gap-2" onclick="showPage('create-task')">
+                  <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 13h6m-3-3v6m5 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/>
+                  </svg>
+                  Create New Task
+                </button>
+              </div>
+            </div>
+
+            <!-- Engagement Stats -->
+            <div class="lg:col-span-2 card p-5 stagger-item" style="animation-delay: 0.6s;">
+              <div class="flex items-center justify-between mb-4">
+                <h3 class="font-display text-lg font-semibold text-white">Engagement Overview</h3>
+                <select class="input-field px-3 py-1.5 rounded-lg text-sm" aria-label="Time period">
+                  <option>Last 7 days</option>
+                  <option>Last 30 days</option>
+                  <option>Last 90 days</option>
+                </select>
+              </div>
+              <div class="chart-container">
+                <canvas id="engagement-chart"></canvas>
+              </div>
+            </div>
+          </div>
+
+          <!-- Recent Tasks -->
+          <div class="card p-5 stagger-item" style="animation-delay: 0.7s;">
+            <div class="flex items-center justify-between mb-4">
+              <h3 class="font-display text-lg font-semibold text-white">Recent Tasks</h3>
+              <button class="text-[#fbbf24] text-sm font-medium hover:underline" onclick="showPage('my-tasks')">View All</button>
+            </div>
+            <div class="overflow-x-auto">
+              <table class="w-full">
+                <thead>
+                  <tr class="text-left text-[#6b7280] text-sm border-b border-[#262a36]">
+                    <th class="pb-3 font-medium">Task Name</th>
+                    <th class="pb-3 font-medium">Type</th>
+                    <th class="pb-3 font-medium">Status</th>
+                    <th class="pb-3 font-medium">Completions</th>
+                    <th class="pb-3 font-medium">Points</th>
+                  </tr>
+                </thead>
+                <tbody id="recent-tasks-table">
+                  <!-- Populated by JS -->
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+
+        <!-- BUY POINTS PAGE -->
+        <div id="page-buy-points" class="page">
+          <div class="mb-6">
+            <h2 class="font-display text-2xl font-bold text-white mb-1">Buy Points</h2>
+            <p class="text-[#6b7280]">Purchase points to create and run your campaigns.</p>
+          </div>
+
+          <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 mb-8">
+            <div class="card p-6 relative overflow-hidden group cursor-pointer stagger-item" style="animation-delay: 0.1s;" onclick="selectPackage(this, 1000, 500)">
+              <div class="absolute top-0 right-0 w-32 h-32 bg-[#fbbf24]/5 rounded-full -translate-y-1/2 translate-x-1/2 group-hover:scale-150 transition-transform duration-500"></div>
+              <div class="relative">
+                <div class="flex items-center justify-between mb-4">
+                  <span class="text-[#6b7280] text-sm">Starter Pack</span>
+                  <div class="w-5 h-5 rounded-full border-2 border-[#262a36] package-check"></div>
+                </div>
+                <p class="font-display text-4xl font-bold text-white mb-1">1,000</p>
+                <p class="text-[#a8b2c1] text-sm mb-4">Points</p>
+                <div class="flex items-baseline gap-1">
+                  <span class="font-display text-2xl font-bold text-[#fbbf24]">PKR 500</span>
+                </div>
+                <p class="text-[#6b7280] text-xs mt-1">PKR 0.50 per point</p>
+              </div>
+            </div>
+
+            <div class="card p-6 relative overflow-hidden group cursor-pointer border-[#fbbf24] stagger-item" style="animation-delay: 0.2s;" onclick="selectPackage(this, 5000, 2250)">
+              <div class="absolute top-3 right-3 bg-[#fbbf24] text-black text-xs font-semibold px-2 py-1 rounded">Popular</div>
+              <div class="absolute top-0 right-0 w-32 h-32 bg-[#fbbf24]/5 rounded-full -translate-y-1/2 translate-x-1/2 group-hover:scale-150 transition-transform duration-500"></div>
+              <div class="relative">
+                <div class="flex items-center justify-between mb-4">
+                  <span class="text-[#6b7280] text-sm">Growth Pack</span>
+                  <div class="w-5 h-5 rounded-full border-2 border-[#fbbf24] bg-[#fbbf24] package-check flex items-center justify-center">
+                    <svg class="w-3 h-3 text-black" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                      <path stroke-linecap="round" stroke-linejoin="round" stroke-width="3" d="M5 13l4 4L19 7"/>
+                    </svg>
+                  </div>
+                </div>
+                <p class="font-display text-4xl font-bold text-white mb-1">5,000</p>
+                <p class="text-[#a8b2c1] text-sm mb-4">Points</p>
+                <div class="flex items-baseline gap-2">
+                  <span class="font-display text-2xl font-bold text-[#fbbf24]">PKR 2,250</span>
+                  <span class="text-[#6b7280] text-sm line-through">PKR 2,500</span>
+                </div>
+                <p class="text-[#34d399] text-xs mt-1">Save 10% - PKR 0.45 per point</p>
+              </div>
+            </div>
+
+            <div class="card p-6 relative overflow-hidden group cursor-pointer stagger-item" style="animation-delay: 0.3s;" onclick="selectPackage(this, 10000, 4000)">
+              <div class="absolute top-3 right-3 bg-[#8b5cf6] text-white text-xs font-semibold px-2 py-1 rounded">Best Value</div>
+              <div class="absolute top-0 right-0 w-32 h-32 bg-[#8b5cf6]/5 rounded-full -translate-y-1/2 translate-x-1/2 group-hover:scale-150 transition-transform duration-500"></div>
+              <div class="relative">
+                <div class="flex items-center justify-between mb-4">
+                  <span class="text-[#6b7280] text-sm">Enterprise Pack</span>
+                  <div class="w-5 h-5 rounded-full border-2 border-[#262a36] package-check"></div>
+                </div>
+                <p class="font-display text-4xl font-bold text-white mb-1">10,000</p>
+                <p class="text-[#a8b2c1] text-sm mb-4">Points</p>
+                <div class="flex items-baseline gap-2">
+                  <span class="font-display text-2xl font-bold text-[#fbbf24]">PKR 4,000</span>
+                  <span class="text-[#6b7280] text-sm line-through">PKR 5,000</span>
+                </div>
+                <p class="text-[#34d399] text-xs mt-1">Save 20% - PKR 0.40 per point</p>
+              </div>
+            </div>
+          </div>
+
+          <!-- Payment Section -->
+          <div class="card p-6 max-w-2xl stagger-item" style="animation-delay: 0.4s;">
+            <h3 class="font-display text-lg font-semibold text-white mb-4">Payment Method</h3>
+            <div class="grid grid-cols-2 md:grid-cols-4 gap-3 mb-6">
+              <button class="payment-method active p-4 rounded-lg border border-[#fbbf24] bg-[#fbbf24]/10 flex flex-col items-center gap-2 transition-all" onclick="selectPayment(this)">
+                <svg class="w-8 h-8 text-[#fbbf24]" viewBox="0 0 24 24" fill="currentColor">
+                  <path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm0 18c-4.41 0-8-3.59-8-8s3.59-8 8-8 8 3.59 8 8-3.59 8-8 8zm-1-13h2v6h-2zm0 8h2v2h-2z"/>
+                </svg>
+                <span class="text-sm font-medium">JazzCash</span>
+              </button>
+              <button class="payment-method p-4 rounded-lg border border-[#262a36] flex flex-col items-center gap-2 transition-all hover:border-[#363c4e]" onclick="selectPayment(this)">
+                <svg class="w-8 h-8 text-[#34d399]" viewBox="0 0 24 24" fill="currentColor">
+                  <path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm0 18c-4.41 0-8-3.59-8-8s3.59-8 8-8 8 3.59 8 8-3.59 8-8 8zm-1-13h2v6h-2zm0 8h2v2h-2z"/>
+                </svg>
+                <span class="text-sm font-medium">EasyPaisa</span>
+              </button>
+              <button class="payment-method p-4 rounded-lg border border-[#262a36] flex flex-col items-center gap-2 transition-all hover:border-[#363c4e]" onclick="selectPayment(this)">
+                <svg class="w-8 h-8 text-[#3b82f6]" viewBox="0 0 24 24" fill="currentColor">
+                  <path d="M20 4H4c-1.11 0-1.99.89-1.99 2L2 18c0 1.11.89 2 2 2h16c1.11 0 2-.89 2-2V6c0-1.11-.89-2-2-2zm0 14H4v-6h16v6zm0-10H4V6h16v2z"/>
+                </svg>
+                <span class="text-sm font-medium">Bank Card</span>
+              </button>
+              <button class="payment-method p-4 rounded-lg border border-[#262a36] flex flex-col items-center gap-2 transition-all hover:border-[#363c4e]" onclick="selectPayment(this)">
+                <svg class="w-8 h-8 text-[#8b5cf6]" viewBox="0 0 24 24" fill="currentColor">
+                  <path d="M11.8 10.9c-2.27-.59-3-1.2-3-2.15 0-1.09 1.01-1.85 2.7-1.85 1.78 0 2.44.85 2.5 2.1h2.21c-.07-1.72-1.12-3.3-3.21-3.81V3h-3v2.16c-1.94.42-3.5 1.68-3.5 3.61 0 2.31 1.91 3.46 4.7 4.13 2.5.6 3 1.48 3 2.41 0 .69-.49 1.79-2.7 1.79-2.06 0-2.87-.92-2.98-2.1h-2.2c.12 2.19 1.76 3.42 3.68 3.83V21h3v-2.15c1.95-.37 3.5-1.5 3.5-3.55 0-2.84-2.43-3.81-4.7-4.4z"/>
+                </svg>
+                <span class="text-sm font-medium">Crypto</span>
+              </button>
+            </div>
+
+            <div class="flex items-center justify-between p-4 bg-[#0f1014] rounded-lg mb-6">
+              <div>
+                <p class="text-[#6b7280] text-sm">Selected Package</p>
+                <p class="font-display text-xl font-bold text-white" id="selected-package">5,000 Points</p>
+              </div>
+              <div class="text-right">
+                <p class="text-[#6b7280] text-sm">Total Amount</p>
+                <p class="font-display text-xl font-bold text-[#fbbf24]" id="total-amount">PKR 2,250</p>
+              </div>
+            </div>
+
+            <button class="w-full btn-primary px-6 py-3 rounded-lg font-semibold">
+              Proceed to Payment
+            </button>
+          </div>
+        </div>
+
+        <!-- CREATE TASK PAGE -->
+        <div id="page-create-task" class="page">
+          <div class="mb-6">
+            <h2 class="font-display text-2xl font-bold text-white mb-1">Create New Task</h2>
+            <p class="text-[#6b7280]">Set up a new campaign task for users to complete.</p>
+          </div>
+
+          <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+            <div class="lg:col-span-2 card p-6">
+              <form id="create-task-form" class="space-y-5">
+                <div>
+                  <label class="block text-sm font-medium text-[#a8b2c1] mb-2">Task Title</label>
+                  <input type="text" class="input-field w-full px-4 py-3 rounded-lg" placeholder="e.g., Follow our Instagram page" id="task-title">
+                </div>
+
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-5">
+                  <div>
+                    <label class="block text-sm font-medium text-[#a8b2c1] mb-2">Task Type</label>
+                    <select class="input-field w-full px-4 py-3 rounded-lg" id="task-type">
+                      <option value="">Select type...</option>
+                      <option value="follow">Follow</option>
+                      <option value="like">Like</option>
+                      <option value="share">Share</option>
+                      <option value="comment">Comment</option>
+                      <option value="subscribe">Subscribe</option>
+                      <option value="review">Review</option>
+                    </select>
+                  </div>
+                  <div>
+                    <label class="block text-sm font-medium text-[#a8b2c1] mb-2">Platform</label>
+                    <select class="input-field w-full px-4 py-3 rounded-lg" id="task-platform">
+                      <option value="">Select platform...</option>
+                      <option value="instagram">Instagram</option>
+                      <option value="facebook">Facebook</option>
+                      <option value="twitter">Twitter / X</option>
+                      <option value="youtube">YouTube</option>
+                      <option value="tiktok">TikTok</option>
+                      <option value="linkedin">LinkedIn</option>
+                    </select>
+                  </div>
+                </div>
+
+                <div>
+                  <label class="block text-sm font-medium text-[#a8b2c1] mb-2">Task Link</label>
+                  <input type="url" class="input-field w-full px-4 py-3 rounded-lg" placeholder="https://..." id="task-link">
+                </div>
+
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-5">
+                  <div>
+                    <label class="block text-sm font-medium text-[#a8b2c1] mb-2">Points Per User</label>
+                    <input type="number" class="input-field w-full px-4 py-3 rounded-lg" placeholder="10" id="points-per-user" oninput="calculateTotal()">
+                  </div>
+                  <div>
+                    <label class="block text-sm font-medium text-[#a8b2c1] mb-2">Total Users</label>
+                    <input type="number" class="input-field w-full px-4 py-3 rounded-lg" placeholder="100" id="total-users" oninput="calculateTotal()">
+                  </div>
+                </div>
+
+                <div>
+                  <label class="block text-sm font-medium text-[#a8b2c1] mb-2">Instructions</label>
+                  <textarea class="input-field w-full px-4 py-3 rounded-lg resize-none" rows="3" placeholder="Detailed instructions for users..." id="task-instructions"></textarea>
+                </div>
+
+                <div class="flex items-center justify-between p-4 bg-[#0f1014] rounded-lg">
+                  <div>
+                    <p class="text-white font-medium">Require Proof</p>
+                    <p class="text-[#6b7280] text-sm">Users must submit screenshot proof</p>
+                  </div>
+                  <div class="toggle-switch active" id="proof-toggle" onclick="toggleProof()"></div>
+                </div>
+              </form>
+            </div>
+
+            <div class="card p-6 h-fit">
+              <h3 class="font-display text-lg font-semibold text-white mb-4">Task Summary</h3>
+              
+              <div class="space-y-4 mb-6">
+                <div class="flex justify-between items-center">
+                  <span class="text-[#6b7280]">Points Per User</span>
+                  <span class="text-white font-medium" id="summary-points">-</span>
+                </div>
+                <div class="flex justify-between items-center">
+                  <span class="text-[#6b7280]">Total Users</span>
+                  <span class="text-white font-medium" id="summary-users">-</span>
+                </div>
+                <div class="h-px bg-[#262a36]"></div>
+                <div class="flex justify-between items-center">
+                  <span class="text-[#6b7280]">Total Cost</span>
+                  <span class="text-[#fbbf24] font-display text-xl font-bold" id="summary-cost">0 pts</span>
+                </div>
+              </div>
+
+              <div class="p-4 bg-[#1a1c24] rounded-lg mb-6">
+                <div class="flex justify-between items-center mb-2">
+                  <span class="text-[#6b7280] text-sm">Your Balance</span>
+                  <span class="text-white font-medium">24,500 pts</span>
+                </div>
+                <div class="flex justify-between items-center">
+                  <span class="text-[#6b7280] text-sm">After Creation</span>
+                  <span class="text-[#34d399] font-medium" id="remaining-balance">24,500 pts</span>
+                </div>
+              </div>
+
+              <button type="button" class="w-full btn-primary px-6 py-3 rounded-lg font-semibold" onclick="createTask()">
+                Create Task
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <!-- MY TASKS PAGE -->
+        <div id="page-my-tasks" class="page">
+          <div class="mb-6 flex flex-col md:flex-row md:items-center md:justify-between gap-4">
+            <div>
+              <h2 class="font-display text-2xl font-bold text-white mb-1">My Tasks</h2>
+              <p class="text-[#6b7280]">Manage and monitor your campaign tasks.</p>
+            </div>
+            <button class="btn-primary px-4 py-2.5 rounded-lg flex items-center gap-2 w-fit" onclick="showPage('create-task')">
+              <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"/>
+              </svg>
+              Create Task
+            </button>
+          </div>
+
+          <!-- Filters -->
+          <div class="card p-4 mb-6">
+            <div class="flex flex-wrap gap-3">
+              <button class="task-filter active px-4 py-2 rounded-lg text-sm font-medium bg-[#fbbf24] text-black" onclick="filterTasks('all', this)">All Tasks</button>
+              <button class="task-filter px-4 py-2 rounded-lg text-sm font-medium bg-[#1a1c24] text-[#a8b2c1] hover:bg-[#262a36]" onclick="filterTasks('active', this)">Active</button>
+              <button class="task-filter px-4 py-2 rounded-lg text-sm font-medium bg-[#1a1c24] text-[#a8b2c1] hover:bg-[#262a36]" onclick="filterTasks('pending', this)">Pending</button>
+              <button class="task-filter px-4 py-2 rounded-lg text-sm font-medium bg-[#1a1c24] text-[#a8b2c1] hover:bg-[#262a36]" onclick="filterTasks('paused', this)">Paused</button>
+              <button class="task-filter px-4 py-2 rounded-lg text-sm font-medium bg-[#1a1c24] text-[#a8b2c1] hover:bg-[#262a36]" onclick="filterTasks('completed', this)">Completed</button>
+            </div>
+          </div>
+
+          <!-- Tasks Table -->
+          <div class="card overflow-hidden">
+            <div class="overflow-x-auto">
+              <table class="w-full">
+                <thead class="bg-[#0f1014]">
+                  <tr class="text-left text-[#6b7280] text-sm">
+                    <th class="px-6 py-4 font-medium">Task Name</th>
+                    <th class="px-6 py-4 font-medium">Type</th>
+                    <th class="px-6 py-4 font-medium">Status</th>
+                    <th class="px-6 py-4 font-medium">Remaining</th>
+                    <th class="px-6 py-4 font-medium">Completions</th>
+                    <th class="px-6 py-4 font-medium">Actions</th>
+                  </tr>
+                </thead>
+                <tbody id="tasks-table-body">
+                  <!-- Populated by JS -->
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+
+        <!-- ANALYTICS PAGE -->
+        <div id="page-analytics" class="page">
+          <div class="mb-6">
+            <h2 class="font-display text-2xl font-bold text-white mb-1">Analytics</h2>
+            <p class="text-[#6b7280]">Track your campaign performance and insights.</p>
+          </div>
+
+          <!-- Stats Row -->
+          <div class="grid grid-cols-1 md:grid-cols-4 gap-4 mb-6">
+            <div class="card p-5">
+              <p class="text-[#6b7280] text-sm mb-1">Completion Rate</p>
+              <p class="font-display text-3xl font-bold text-white">87.5%</p>
+              <p class="text-[#34d399] text-sm mt-1">+5.2% from last week</p>
+            </div>
+            <div class="card p-5">
+              <p class="text-[#6b7280] text-sm mb-1">Total Engagements</p>
+              <p class="font-display text-3xl font-bold text-white">12,847</p>
+              <p class="text-[#34d399] text-sm mt-1">+1,234 this week</p>
+            </div>
+            <div class="card p-5">
+              <p class="text-[#6b7280] text-sm mb-1">Cost Per Engagement</p>
+              <p class="font-display text-3xl font-bold text-white">8.2 pts</p>
+              <p class="text-[#ef4444] text-sm mt-1">+0.5 from avg</p>
+            </div>
+            <div class="card p-5">
+              <p class="text-[#6b7280] text-sm mb-1">Active Campaigns</p>
+              <p class="font-display text-3xl font-bold text-white">8</p>
+              <p class="text-[#6b7280] text-sm mt-1">3 ending this week</p>
+            </div>
+          </div>
+
+          <!-- Charts -->
+          <div class="grid grid-cols-1 lg:grid-cols-2 gap-6 mb-6">
+            <div class="card p-5">
+              <h3 class="font-display text-lg font-semibold text-white mb-4">Points Spent Over Time</h3>
+              <div class="chart-container">
+                <canvas id="spending-chart"></canvas>
+              </div>
+            </div>
+            <div class="card p-5">
+              <h3 class="font-display text-lg font-semibold text-white mb-4">Task Completion Rate</h3>
+              <div class="chart-container">
+                <canvas id="completion-chart"></canvas>
+              </div>
+            </div>
+          </div>
+
+          <!-- Top Performing Tasks -->
+          <div class="card p-5">
+            <h3 class="font-display text-lg font-semibold text-white mb-4">Top Performing Tasks</h3>
+            <div class="space-y-4" id="top-tasks-list">
+              <!-- Populated by JS -->
+            </div>
+          </div>
+        </div>
+
+        <!-- TRANSACTIONS PAGE -->
+        <div id="page-transactions" class="page">
+          <div class="mb-6">
+            <h2 class="font-display text-2xl font-bold text-white mb-1">Transactions</h2>
+            <p class="text-[#6b7280]">View your point purchase and usage history.</p>
+          </div>
+
+          <div class="card overflow-hidden">
+            <div class="overflow-x-auto">
+              <table class="w-full">
+                <thead class="bg-[#0f1014]">
+                  <tr class="text-left text-[#6b7280] text-sm">
+                    <th class="px-6 py-4 font-medium">Date</th>
+                    <th class="px-6 py-4 font-medium">Description</th>
+                    <th class="px-6 py-4 font-medium">Type</th>
+                    <th class="px-6 py-4 font-medium">Amount</th>
+                    <th class="px-6 py-4 font-medium">Balance</th>
+                  </tr>
+                </thead>
+                <tbody id="transactions-table-body">
+                  <!-- Populated by JS -->
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+
+        <!-- SETTINGS PAGE -->
+        <div id="page-settings" class="page">
+          <div class="mb-6">
+            <h2 class="font-display text-2xl font-bold text-white mb-1">Settings</h2>
+            <p class="text-[#6b7280]">Manage your account preferences and security.</p>
+          </div>
+
+          <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+            <div class="card p-6">
+              <h3 class="font-display text-lg font-semibold text-white mb-4">Profile Information</h3>
+              <div class="space-y-4">
+                <div>
+                  <label class="block text-sm font-medium text-[#a8b2c1] mb-2">Full Name</label>
+                  <input type="text" class="input-field w-full px-4 py-3 rounded-lg" value="John Doe">
+                </div>
+                <div>
+                  <label class="block text-sm font-medium text-[#a8b2c1] mb-2">Email</label>
+                  <input type="email" class="input-field w-full px-4 py-3 rounded-lg" value="john@example.com">
+                </div>
+                <div>
+                  <label class="block text-sm font-medium text-[#a8b2c1] mb-2">Phone</label>
+                  <input type="tel" class="input-field w-full px-4 py-3 rounded-lg" value="+92 300 1234567">
+                </div>
+                <button class="btn-primary px-6 py-2.5 rounded-lg">Save Changes</button>
+              </div>
+            </div>
+
+            <div class="card p-6">
+              <h3 class="font-display text-lg font-semibold text-white mb-4">Security</h3>
+              <div class="space-y-4">
+                <div>
+                  <label class="block text-sm font-medium text-[#a8b2c1] mb-2">Current Password</label>
+                  <input type="password" class="input-field w-full px-4 py-3 rounded-lg" placeholder="Enter current password">
+                </div>
+                <div>
+                  <label class="block text-sm font-medium text-[#a8b2c1] mb-2">New Password</label>
+                  <input type="password" class="input-field w-full px-4 py-3 rounded-lg" placeholder="Enter new password">
+                </div>
+                <div>
+                  <label class="block text-sm font-medium text-[#a8b2c1] mb-2">Confirm Password</label>
+                  <input type="password" class="input-field w-full px-4 py-3 rounded-lg" placeholder="Confirm new password">
+                </div>
+                <button class="btn-secondary px-6 py-2.5 rounded-lg">Update Password</button>
+              </div>
+            </div>
+
+            <div class="card p-6">
+              <h3 class="font-display text-lg font-semibold text-white mb-4">Notifications</h3>
+              <div class="space-y-4">
+                <div class="flex items-center justify-between">
+                  <div>
+                    <p class="text-white font-medium">Email Notifications</p>
+                    <p class="text-[#6b7280] text-sm">Receive updates via email</p>
+                  </div>
+                  <div class="toggle-switch active" onclick="this.classList.toggle('active')"></div>
+                </div>
+                <div class="flex items-center justify-between">
+                  <div>
+                    <p class="text-white font-medium">Task Completion Alerts</p>
+                    <p class="text-[#6b7280] text-sm">Get notified when tasks complete</p>
+                  </div>
+                  <div class="toggle-switch active" onclick="this.classList.toggle('active')"></div>
+                </div>
+                <div class="flex items-center justify-between">
+                  <div>
+                    <p class="text-white font-medium">Low Balance Warning</p>
+                    <p class="text-[#6b7280] text-sm">Alert when points are low</p>
+                  </div>
+                  <div class="toggle-switch" onclick="this.classList.toggle('active')"></div>
+                </div>
+              </div>
+            </div>
+
+            <div class="card p-6">
+              <h3 class="font-display text-lg font-semibold text-white mb-4">Danger Zone</h3>
+              <div class="space-y-4">
+                <div class="p-4 bg-[#ef4444]/10 border border-[#ef4444]/20 rounded-lg">
+                  <p class="text-white font-medium mb-1">Delete Account</p>
+                  <p class="text-[#6b7280] text-sm mb-3">Once deleted, your account cannot be recovered.</p>
+                  <button class="px-4 py-2 bg-[#ef4444] text-white rounded-lg text-sm font-medium hover:bg-[#dc2626] transition-colors">Delete Account</button>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- ADMIN DASHBOARD -->
+        <div id="page-admin-dashboard" class="page">
+          <div class="mb-6">
+            <h2 class="font-display text-2xl font-bold text-white mb-1">Admin Dashboard</h2>
+            <p class="text-[#6b7280]">Platform overview and management.</p>
+          </div>
+
+          <!-- Admin Stats -->
+          <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4 mb-6">
+            <div class="card p-5">
+              <div class="flex items-center justify-between mb-3">
+                <p class="text-[#6b7280] text-sm">Total Users</p>
+                <span class="text-[#34d399] text-xs font-medium">+124 today</span>
+              </div>
+              <p class="font-display text-3xl font-bold text-white">8,547</p>
+            </div>
+            <div class="card p-5">
+              <div class="flex items-center justify-between mb-3">
+                <p class="text-[#6b7280] text-sm">Active Advertisers</p>
+                <span class="text-[#34d399] text-xs font-medium">+8 today</span>
+              </div>
+              <p class="font-display text-3xl font-bold text-white">342</p>
+            </div>
+            <div class="card p-5">
+              <div class="flex items-center justify-between mb-3">
+                <p class="text-[#6b7280] text-sm">Platform Revenue</p>
+                <span class="text-[#34d399] text-xs font-medium">+12.5%</span>
+              </div>
+              <p class="font-display text-3xl font-bold text-white">PKR 2.4M</p>
+            </div>
+            <div class="card p-5">
+              <div class="flex items-center justify-between mb-3">
+                <p class="text-[#6b7280] text-sm">Pending Approvals</p>
+                <span class="text-[#fbbf24] text-xs font-medium">Needs attention</span>
+              </div>
+              <p class="font-display text-3xl font-bold text-[#fbbf24]">47</p>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+            <div class="lg:col-span-2 card p-5">
+              <h3 class="font-display text-lg font-semibold text-white mb-4">Revenue Overview</h3>
+              <div class="chart-container">
+                <canvas id="admin-revenue-chart"></canvas>
+              </div>
+            </div>
+            <div class="card p-5">
+              <h3 class="font-display text-lg font-semibold text-white mb-4">Quick Actions</h3>
+              <div class="space-y-3">
+                <button class="w-full btn-secondary px-4 py-3 rounded-lg flex items-center gap-3" onclick="showPage('task-approvals')">
+                  <span class="w-8 h-8 rounded-lg bg-[#fbbf24]/10 flex items-center justify-center">
+                    <svg class="w-4 h-4 text-[#fbbf24]" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                      <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"/>
+                    </svg>
+                  </span>
+                  <div class="text-left">
+                    <p class="text-white font-medium text-sm">Approve Tasks</p>
+                    <p class="text-[#6b7280] text-xs">12 pending</p>
+                  </div>
+                </button>
+                <button class="w-full btn-secondary px-4 py-3 rounded-lg flex items-center gap-3" onclick="showPage('withdrawals')">
+                  <span class="w-8 h-8 rounded-lg bg-[#34d399]/10 flex items-center justify-center">
+                    <svg class="w-4 h-4 text-[#34d399]" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                      <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 9V7a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2m2 4h10a2 2 0 002-2v-6a2 2 0 00-2-2H9a2 2 0 00-2 2v6a2 2 0 002 2zm7-5a2 2 0 11-4 0 2 2 0 014 0z"/>
+                    </svg>
+                  </span>
+                  <div class="text-left">
+                    <p class="text-white font-medium text-sm">Process Withdrawals</p>
+                    <p class="text-[#6b7280] text-xs">5 pending</p>
+                  </div>
+                </button>
+                <button class="w-full btn-secondary px-4 py-3 rounded-lg flex items-center gap-3" onclick="showPage('packages')">
+                  <span class="w-8 h-8 rounded-lg bg-[#8b5cf6]/10 flex items-center justify-center">
+                    <svg class="w-4 h-4 text-[#8b5cf6]" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                      <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M20 7l-8-4-8 4m16 0l-8 4m8-4v10l-8 4m0-10L4 7m8 4v10M4 7v10l8 4"/>
+                    </svg>
+                  </span>
+                  <div class="text-left">
+                    <p class="text-white font-medium text-sm">Manage Packages</p>
+                    <p class="text-[#6b7280] text-xs">6 active packages</p>
+                  </div>
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- ADMIN: Task Approvals -->
+        <div id="page-task-approvals" class="page">
+          <div class="mb-6">
+            <h2 class="font-display text-2xl font-bold text-white mb-1">Task Approvals</h2>
+            <p class="text-[#6b7280]">Review and approve submitted task proofs.</p>
+          </div>
+
+          <div class="grid grid-cols-1 lg:grid-cols-2 gap-6" id="approvals-grid">
+            <!-- Populated by JS -->
+          </div>
+        </div>
+
+        <!-- ADMIN: Users -->
+        <div id="page-users" class="page">
+          <div class="mb-6 flex flex-col md:flex-row md:items-center md:justify-between gap-4">
+            <div>
+              <h2 class="font-display text-2xl font-bold text-white mb-1">Users</h2>
+              <p class="text-[#6b7280]">Manage all platform users.</p>
+            </div>
+            <div class="flex gap-3">
+              <input type="text" class="input-field px-4 py-2 rounded-lg" placeholder="Search users...">
+              <button class="btn-primary px-4 py-2 rounded-lg">Export</button>
+            </div>
+          </div>
+
+          <div class="card overflow-hidden">
+            <div class="overflow-x-auto">
+              <table class="w-full">
+                <thead class="bg-[#0f1014]">
+                  <tr class="text-left text-[#6b7280] text-sm">
+                    <th class="px-6 py-4 font-medium">User</th>
+                    <th class="px-6 py-4 font-medium">Joined</th>
+                    <th class="px-6 py-4 font-medium">Tasks Completed</th>
+                    <th class="px-6 py-4 font-medium">Points Earned</th>
+                    <th class="px-6 py-4 font-medium">Status</th>
+                    <th class="px-6 py-4 font-medium">Actions</th>
+                  </tr>
+                </thead>
+                <tbody id="users-table-body">
+                  <!-- Populated by JS -->
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+
+        <!-- ADMIN: Advertisers -->
+        <div id="page-advertisers" class="page">
+          <div class="mb-6">
+            <h2 class="font-display text-2xl font-bold text-white mb-1">Advertisers</h2>
+            <p class="text-[#6b7280]">Manage advertiser accounts and campaigns.</p>
+          </div>
+
+          <div class="card overflow-hidden">
+            <div class="overflow-x-auto">
+              <table class="w-full">
+                <thead class="bg-[#0f1014]">
+                  <tr class="text-left text-[#6b7280] text-sm">
+                    <th class="px-6 py-4 font-medium">Advertiser</th>
+                    <th class="px-6 py-4 font-medium">Active Tasks</th>
+                    <th class="px-6 py-4 font-medium">Total Spent</th>
+                    <th class="px-6 py-4 font-medium">Balance</th>
+                    <th class="px-6 py-4 font-medium">Status</th>
+                    <th class="px-6 py-4 font-medium">Actions</th>
+                  </tr>
+                </thead>
+                <tbody id="advertisers-table-body">
+                  <!-- Populated by JS -->
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+
+        <!-- ADMIN: Withdrawals -->
+        <div id="page-withdrawals" class="page">
+          <div class="mb-6">
+            <h2 class="font-display text-2xl font-bold text-white mb-1">Withdrawals</h2>
+            <p class="text-[#6b7280]">Process user withdrawal requests.</p>
+          </div>
+
+          <div class="card overflow-hidden">
+            <div class="overflow-x-auto">
+              <table class="w-full">
+                <thead class="bg-[#0f1014]">
+                  <tr class="text-left text-[#6b7280] text-sm">
+                    <th class="px-6 py-4 font-medium">User</th>
+                    <th class="px-6 py-4 font-medium">Amount</th>
+                    <th class="px-6 py-4 font-medium">Method</th>
+                    <th class="px-6 py-4 font-medium">Account</th>
+                    <th class="px-6 py-4 font-medium">Status</th>
+                    <th class="px-6 py-4 font-medium">Actions</th>
+                  </tr>
+                </thead>
+                <tbody id="withdrawals-table-body">
+                  <!-- Populated by JS -->
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+
+        <!-- ADMIN: Payments -->
+        <div id="page-payments" class="page">
+          <div class="mb-6">
+            <h2 class="font-display text-2xl font-bold text-white mb-1">Payments</h2>
+            <p class="text-[#6b7280]">View all payment transactions.</p>
+          </div>
+
+          <div class="card overflow-hidden">
+            <div class="overflow-x-auto">
+              <table class="w-full">
+                <thead class="bg-[#0f1014]">
+                  <tr class="text-left text-[#6b7280] text-sm">
+                    <th class="px-6 py-4 font-medium">Date</th>
+                    <th class="px-6 py-4 font-medium">Advertiser</th>
+                    <th class="px-6 py-4 font-medium">Package</th>
+                    <th class="px-6 py-4 font-medium">Amount</th>
+                    <th class="px-6 py-4 font-medium">Method</th>
+                    <th class="px-6 py-4 font-medium">Status</th>
+                  </tr>
+                </thead>
+                <tbody id="payments-table-body">
+                  <!-- Populated by JS -->
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+
+        <!-- ADMIN: Point Packages -->
+        <div id="page-packages" class="page">
+          <div class="mb-6 flex items-center justify-between">
+            <div>
+              <h2 class="font-display text-2xl font-bold text-white mb-1">Point Packages</h2>
+              <p class="text-[#6b7280]">Configure point purchase packages.</p>
+            </div>
+            <button class="btn-primary px-4 py-2.5 rounded-lg flex items-center gap-2">
+              <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"/>
+              </svg>
+              Add Package
+            </button>
+          </div>
+
+          <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6" id="packages-grid">
+            <!-- Populated by JS -->
+          </div>
+        </div>
+
+        <!-- ADMIN: Settings -->
+        <div id="page-admin-settings" class="page">
+          <div class="mb-6">
+            <h2 class="font-display text-2xl font-bold text-white mb-1">Platform Settings</h2>
+            <p class="text-[#6b7280]">Configure global platform settings.</p>
+          </div>
+
+          <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+            <div class="card p-6">
+              <h3 class="font-display text-lg font-semibold text-white mb-4">General Settings</h3>
+              <div class="space-y-4">
+                <div>
+                  <label class="block text-sm font-medium text-[#a8b2c1] mb-2">Platform Name</label>
+                  <input type="text" class="input-field w-full px-4 py-3 rounded-lg" value="TaskFlow">
+                </div>
+                <div>
+                  <label class="block text-sm font-medium text-[#a8b2c1] mb-2">Support Email</label>
+                  <input type="email" class="input-field w-full px-4 py-3 rounded-lg" value="support@taskflow.com">
+                </div>
+                <div>
+                  <label class="block text-sm font-medium text-[#a8b2c1] mb-2">Minimum Withdrawal</label>
+                  <input type="number" class="input-field w-full px-4 py-3 rounded-lg" value="1000">
+                </div>
+              </div>
+            </div>
+
+            <div class="card p-6">
+              <h3 class="font-display text-lg font-semibold text-white mb-4">Fee Settings</h3>
+              <div class="space-y-4">
+                <div>
+                  <label class="block text-sm font-medium text-[#a8b2c1] mb-2">Platform Fee (%)</label>
+                  <input type="number" class="input-field w-full px-4 py-3 rounded-lg" value="10">
+                </div>
+                <div>
+                  <label class="block text-sm font-medium text-[#a8b2c1] mb-2">Withdrawal Fee (%)</label>
+                  <input type="number" class="input-field w-full px-4 py-3 rounded-lg" value="2">
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- ADMIN: Reports -->
+        <div id="page-reports" class="page">
+          <div class="mb-6">
+            <h2 class="font-display text-2xl font-bold text-white mb-1">Reports</h2>
+            <p class="text-[#6b7280]">Generate and download platform reports.</p>
+          </div>
+
+          <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+            <div class="card p-5">
+              <div class="p-3 rounded-lg bg-[#3b82f6]/10 w-fit mb-4">
+                <svg class="w-6 h-6 text-[#3b82f6]" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0zm6 3a2 2 0 11-4 0 2 2 0 014 0zM7 10a2 2 0 11-4 0 2 2 0 014 0z"/>
+                </svg>
+              </div>
+              <h3 class="font-display text-lg font-semibold text-white mb-2">User Report</h3>
+              <p class="text-[#6b7280] text-sm mb-4">Complete overview of user activity and growth</p>
+              <button class="btn-secondary px-4 py-2 rounded-lg text-sm w-full">Generate Report</button>
+            </div>
+            <div class="card p-5">
+              <div class="p-3 rounded-lg bg-[#34d399]/10 w-fit mb-4">
+                <svg class="w-6 h-6 text-[#34d399]" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8c-1.657 0-3 .895-3 2s1.343 2 3 2 3 .895 3 2-1.343 2-3 2m0-8c1.11 0 2.08.402 2.599 1M12 8V7m0 1v8m0 0v1m0-1c-1.11 0-2.08-.402-2.599-1M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/>
+                </svg>
+              </div>
+              <h3 class="font-display text-lg font-semibold text-white mb-2">Revenue Report</h3>
+              <p class="text-[#6b7280] text-sm mb-4">Financial summary and transaction details</p>
+              <button class="btn-secondary px-4 py-2 rounded-lg text-sm w-full">Generate Report</button>
+            </div>
+            <div class="card p-5">
+              <div class="p-3 rounded-lg bg-[#fbbf24]/10 w-fit mb-4">
+                <svg class="w-6 h-6 text-[#fbbf24]" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-6 9l2 2 4-4"/>
+                </svg>
+              </div>
+              <h3 class="font-display text-lg font-semibold text-white mb-2">Task Report</h3>
+              <p class="text-[#6b7280] text-sm mb-4">Task completion and performance metrics</p>
+              <button class="btn-secondary px-4 py-2 rounded-lg text-sm w-full">Generate Report</button>
+            </div>
+          </div>
+        </div>
+
+      </div>
+    </main>
+  </div>
+
+  <script>
+    // Initialize variables
+    let currentPanel = 'advertiser';
+    let selectedPackage = { points: 5000, price: 2250 };
+    let proofRequired = true;
+
+    // Sample Data
+    const tasks = [
+      { id: 1, name: 'Follow Instagram Page', type: 'Follow', platform: 'Instagram', status: 'active', remaining: 850, completions: 150, pointsPerUser: 10 },
+      { id: 2, name: 'Like YouTube Video', type: 'Like', platform: 'YouTube', status: 'active', remaining: 420, completions: 80, pointsPerUser: 5 },
+      { id: 3, name: 'Share Facebook Post', type: 'Share', platform: 'Facebook', status: 'pending', remaining: 1000, completions: 0, pointsPerUser: 15 },
+      { id: 4, name: 'Comment on TikTok', type: 'Comment', platform: 'TikTok', status: 'paused', remaining: 300, completions: 200, pointsPerUser: 12 },
+      { id: 5, name: 'Subscribe Channel', type: 'Subscribe', platform: 'YouTube', status: 'completed', remaining: 0, completions: 500, pointsPerUser: 20 },
+      { id: 6, name: 'Twitter Retweet Campaign', type: 'Share', platform: 'Twitter', status: 'active', remaining: 600, completions: 400, pointsPerUser: 8 },
+    ];
+
+    const transactions = [
+      { date: '2024-01-15', desc: 'Purchased 5,000 Points', type: 'credit', amount: 5000, balance: 24500 },
+      { date: '2024-01-14', desc: 'Task: Follow Instagram Page', type: 'debit', amount: -100, balance: 19500 },
+      { date: '2024-01-13', desc: 'Task: Like YouTube Video', type: 'debit', amount: -400, balance: 19600 },
+      { date: '2024-01-12', desc: 'Purchased 10,000 Points', type: 'credit', amount: 10000, balance: 20000 },
+      { date: '2024-01-10', desc: 'Task: Subscribe Channel', type: 'debit', amount: -1000, balance: 10000 },
+    ];
+
+    const users = [
+      { id: 1, name: 'Ali Hassan', email: 'ali@example.com', joined: '2024-01-01', completed: 45, earned: 4500, status: 'active' },
+      { id: 2, name: 'Sara Khan', email: 'sara@example.com', joined: '2024-01-05', completed: 128, earned: 12800, status: 'active' },
+      { id: 3, name: 'Bilal Ahmed', email: 'bilal@example.com', joined: '2024-01-08', completed: 67, earned: 6700, status: 'suspended' },
+      { id: 4, name: 'Fatima Noor', email: 'fatima@example.com', joined: '2024-01-10', completed: 234, earned: 23400, status: 'active' },
+    ];
+
+    const advertisers = [
+      { id: 1, name: 'Tech Solutions', email: 'tech@company.com', activeTasks: 12, spent: 125000, balance: 24500, status: 'active' },
+      { id: 2, name: 'Brand Market', email: 'brand@agency.com', activeTasks: 8, spent: 89000, balance: 15200, status: 'active' },
+      { id: 3, name: 'Growth Inc', email: 'growth@inc.com', activeTasks: 5, spent: 45000, balance: 8900, status: 'paused' },
+    ];
+
+    const withdrawals = [
+      { id: 1, user: 'Sara Khan', amount: 5000, method: 'JazzCash', account: '0300-1234567', status: 'pending' },
+      { id: 2, user: 'Ali Hassan', amount: 3000, method: 'EasyPaisa', account: '0321-7654321', status: 'pending' },
+      { id: 3, user: 'Fatima Noor', amount: 10000, method: 'Bank Transfer', account: '****1234', status: 'processing' },
+    ];
+
+    const packages = [
+      { points: 1000, price: 500, discount: 0, popular: false },
+      { points: 5000, price: 2250, discount: 10, popular: true },
+      { points: 10000, price: 4000, discount: 20, popular: false },
+      { points: 25000, price: 8750, discount: 30, popular: false },
+    ];
+
+    // Page Navigation
+    function showPage(pageId) {
+      document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+      const targetPage = document.getElementById(`page-${pageId}`);
+      if (targetPage) {
+        targetPage.classList.add('active');
+      }
+
+      document.querySelectorAll('.sidebar-item').forEach(item => item.classList.remove('active'));
+      const navItem = document.querySelector(`[data-page="${pageId}"]`);
+      if (navItem) {
+        navItem.classList.add('active');
+      }
+
+      // Re-init charts if needed
+      if (pageId === 'analytics') {
+        initAnalyticsCharts();
+      } else if (pageId === 'admin-dashboard') {
+        initAdminRevenueChart();
+      }
+    }
+
+    // Panel Switching
+    document.getElementById('panel-switcher').addEventListener('click', function() {
+      currentPanel = currentPanel === 'advertiser' ? 'admin' : 'advertiser';
+      
+      const sidebar = document.getElementById('sidebar');
+      const advertiserNav = document.getElementById('advertiser-nav');
+      const adminNav = document.getElementById('admin-nav');
+      const switchText = document.getElementById('switch-text');
+      const panelType = document.getElementById('panel-type');
+
+      if (currentPanel === 'admin') {
+        sidebar.classList.add('admin-sidebar');
+        advertiserNav.classList.add('hidden');
+        adminNav.classList.remove('hidden');
+        switchText.textContent = 'Switch to Advertiser';
+        panelType.textContent = 'Admin Panel';
+        showPage('admin-dashboard');
+      } else {
+        sidebar.classList.remove('admin-sidebar');
+        advertiserNav.classList.remove('hidden');
+        adminNav.classList.add('hidden');
+        switchText.textContent = 'Switch to Admin';
+        panelType.textContent = 'Advertiser Panel';
+        showPage('dashboard');
+      }
+    });
+
+    // Sidebar Navigation
+    document.querySelectorAll('.sidebar-item').forEach(item => {
+      item.addEventListener('click', function() {
+        const pageId = this.getAttribute('data-page');
+        if (pageId) {
+          showPage(pageId);
+        }
+      });
+    });
+
+    // Package Selection
+    function selectPackage(element, points, price) {
+      document.querySelectorAll('.card').forEach(card => {
+        card.classList.remove('border-[#fbbf24]');
+        const check = card.querySelector('.package-check');
+        if (check) {
+          check.classList.remove('border-[#fbbf24]', 'bg-[#fbbf24]');
+          check.classList.add('border-[#262a36]');
+          check.innerHTML = '';
+        }
+      });
+
+      element.classList.add('border-[#fbbf24]');
+      const check = element.querySelector('.package-check');
+      if (check) {
+        check.classList.remove('border-[#262a36]');
+        check.classList.add('border-[#fbbf24]', 'bg-[#fbbf24]');
+        check.innerHTML = '<svg class="w-3 h-3 text-black" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="3" d="M5 13l4 4L19 7"/></svg>';
+      }
+
+      selectedPackage = { points, price };
+      document.getElementById('selected-package').textContent = `${points.toLocaleString()} Points`;
+      document.getElementById('total-amount').textContent = `PKR ${price.toLocaleString()}`;
+    }
+
+    // Payment Method Selection
+    function selectPayment(element) {
+      document.querySelectorAll('.payment-method').forEach(m => {
+        m.classList.remove('active', 'border-[#fbbf24]', 'bg-[#fbbf24]/10');
+        m.classList.add('border-[#262a36]');
+      });
+      element.classList.add('active', 'border-[#fbbf24]', 'bg-[#fbbf24]/10');
+      element.classList.remove('border-[#262a36]');
+    }
+
+    // Task Form Calculations
+    function calculateTotal() {
+      const pointsPerUser = parseInt(document.getElementById('points-per-user').value) || 0;
+      const totalUsers = parseInt(document.getElementById('total-users').value) || 0;
+      const totalCost = pointsPerUser * totalUsers;
+      const currentBalance = 24500;
+      const remaining = currentBalance - totalCost;
+
+      document.getElementById('summary-points').textContent = pointsPerUser > 0 ? `${pointsPerUser} pts` : '-';
+      document.getElementById('summary-users').textContent = totalUsers > 0 ? totalUsers.toLocaleString() : '-';
+      document.getElementById('summary-cost').textContent = totalCost > 0 ? `${totalCost.toLocaleString()} pts` : '0 pts';
+      document.getElementById('remaining-balance').textContent = `${remaining.toLocaleString()} pts`;
+      document.getElementById('remaining-balance').className = remaining >= 0 ? 'text-[#34d399] font-medium' : 'text-[#ef4444] font-medium';
+    }
+
+    // Toggle Proof
+    function toggleProof() {
+      proofRequired = !proofRequired;
+      document.getElementById('proof-toggle').classList.toggle('active');
+    }
+
+    // Create Task
+    function createTask() {
+      alert('Task created successfully!');
+    }
+
+    // Filter Tasks
+    function filterTasks(status, button) {
+      document.querySelectorAll('.task-filter').forEach(f => {
+        f.classList.remove('bg-[#fbbf24]', 'text-black');
+        f.classList.add('bg-[#1a1c24]', 'text-[#a8b2c1]');
+      });
+      button.classList.remove('bg-[#1a1c24]', 'text-[#a8b2c1]');
+      button.classList.add('bg-[#fbbf24]', 'text-black');
+      renderTasksTable(status);
+    }
+
+    // Render Functions
+    function renderRecentTasks() {
+      const tbody = document.getElementById('recent-tasks-table');
+      if (!tbody) return;
+      
+      tbody.innerHTML = tasks.slice(0, 4).map(task => `
+        <tr class="table-row">
+          <td class="py-4 text-white font-medium">${task.name}</td>
+          <td class="py-4 text-[#a8b2c1]">${task.type}</td>
+          <td class="py-4"><span class="badge badge-${task.status}">${task.status.charAt(0).toUpperCase() + task.status.slice(1)}</span></td>
+          <td class="py-4 text-[#a8b2c1]">${task.completions}</td>
+          <td class="py-4 text-[#fbbf24] font-medium">${task.pointsPerUser} pts</td>
+        </tr>
+      `).join('');
+    }
+
+    function renderTasksTable(filter = 'all') {
+      const tbody = document.getElementById('tasks-table-body');
+      if (!tbody) return;
+      
+      const filteredTasks = filter === 'all' ? tasks : tasks.filter(t => t.status === filter);
+      
+      tbody.innerHTML = filteredTasks.map(task => `
+        <tr class="table-row">
+          <td class="px-6 py-4">
+            <p class="text-white font-medium">${task.name}</p>
+            <p class="text-[#6b7280] text-sm">${task.platform}</p>
+          </td>
+          <td class="px-6 py-4 text-[#a8b2c1]">${task.type}</td>
+          <td class="px-6 py-4"><span class="badge badge-${task.status}">${task.status.charAt(0).toUpperCase() + task.status.slice(1)}</span></td>
+          <td class="px-6 py-4 text-[#a8b2c1]">${task.remaining.toLocaleString()} pts</td>
+          <td class="px-6 py-4 text-[#a8b2c1]">${task.completions}</td>
+          <td class="px-6 py-4">
+            <div class="flex gap-2">
+              ${task.status === 'active' ? '<button class="p-2 rounded-lg bg-[#1a1c24] hover:bg-[#262a36] text-[#a8b2c1]"><svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 9v6m4-6v6m7-3a9 9 0 11-18 0 9 9 0 0118 0z"/></svg></button>' : ''}
+              ${task.status === 'paused' ? '<button class="p-2 rounded-lg bg-[#1a1c24] hover:bg-[#262a36] text-[#a8b2c1]"><svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M14.752 11.168l-3.197-2.132A1 1 0 0010 9.87v4.263a1 1 0 001.555.832l3.197-2.132a1 1 0 000-1.664z"/><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/></svg></button>' : ''}
+              <button class="p-2 rounded-lg bg-[#1a1c24] hover:bg-[#262a36] text-[#a8b2c1]"><svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"/></svg></button>
+            </div>
+          </td>
+        </tr>
+      `).join('');
+    }
+
+    function renderTransactions() {
+      const tbody = document.getElementById('transactions-table-body');
+      if (!tbody) return;
+      
+      tbody.innerHTML = transactions.map(tx => `
+        <tr class="table-row">
+          <td class="px-6 py-4 text-[#a8b2c1]">${tx.date}</td>
+          <td class="px-6 py-4 text-white">${tx.desc}</td>
+          <td class="px-6 py-4"><span class="badge ${tx.type === 'credit' ? 'badge-active' : 'badge-paused'}">${tx.type}</span></td>
+          <td class="px-6 py-4 font-medium ${tx.amount > 0 ? 'text-[#34d399]' : 'text-[#ef4444]'}">${tx.amount > 0 ? '+' : ''}${tx.amount.toLocaleString()}</td>
+          <td class="px-6 py-4 text-[#a8b2c1]">${tx.balance.toLocaleString()} pts</td>
+        </tr>
+      `).join('');
+    }
+
+    function renderUsers() {
+      const tbody = document.getElementById('users-table-body');
+      if (!tbody) return;
+      
+      tbody.innerHTML = users.map(user => `
+        <tr class="table-row">
+          <td class="px-6 py-4">
+            <div class="flex items-center gap-3">
+              <div class="w-8 h-8 rounded-full bg-gradient-to-br from-[#8b5cf6] to-[#6366f1] flex items-center justify-center text-white text-xs font-semibold">${user.name.split(' ').map(n => n[0]).join('')}</div>
+              <div>
+                <p class="text-white font-medium">${user.name}</p>
+                <p class="text-[#6b7280] text-sm">${user.email}</p>
+              </div>
+            </div>
+          </td>
+          <td class="px-6 py-4 text-[#a8b2c1]">${user.joined}</td>
+          <td class="px-6 py-4 text-white">${user.completed}</td>
+          <td class="px-6 py-4 text-[#fbbf24]">${user.earned.toLocaleString()} pts</td>
+          <td class="px-6 py-4"><span class="badge ${user.status === 'active' ? 'badge-active' : 'badge-paused'}">${user.status}</span></td>
+          <td class="px-6 py-4">
+            <button class="p-2 rounded-lg bg-[#1a1c24] hover:bg-[#262a36] text-[#a8b2c1]">
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 5v.01M12 12v.01M12 19v.01M12 6a1 1 0 110-2 1 1 0 010 2zm0 7a1 1 0 110-2 1 1 0 010 2zm0 7a1 1 0 110-2 1 1 0 010 2z"/></svg>
+            </button>
+          </td>
+        </tr>
+      `).join('');
+    }
+
+    function renderAdvertisers() {
+      const tbody = document.getElementById('advertisers-table-body');
+      if (!tbody) return;
+      
+      tbody.innerHTML = advertisers.map(adv => `
+        <tr class="table-row">
+          <td class="px-6 py-4">
+            <div class="flex items-center gap-3">
+              <div class="w-8 h-8 rounded-full bg-gradient-to-br from-[#fbbf24] to-[#f59e0b] flex items-center justify-center text-black text-xs font-semibold">${adv.name.split(' ').map(n => n[0]).join('')}</div>
+              <div>
+                <p class="text-white font-medium">${adv.name}</p>
+                <p class="text-[#6b7280] text-sm">${adv.email}</p>
+              </div>
+            </div>
+          </td>
+          <td class="px-6 py-4 text-white">${adv.activeTasks}</td>
+          <td class="px-6 py-4 text-[#a8b2c1]">${adv.spent.toLocaleString()} pts</td>
+          <td class="px-6 py-4 text-[#34d399]">${adv.balance.toLocaleString()} pts</td>
+          <td class="px-6 py-4"><span class="badge ${adv.status === 'active' ? 'badge-active' : 'badge-paused'}">${adv.status}</span></td>
+          <td class="px-6 py-4">
+            <button class="p-2 rounded-lg bg-[#1a1c24] hover:bg-[#262a36] text-[#a8b2c1]">
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 5v.01M12 12v.01M12 19v.01M12 6a1 1 0 110-2 1 1 0 010 2zm0 7a1 1 0 110-2 1 1 0 010 2zm0 7a1 1 0 110-2 1 1 0 010 2z"/></svg>
+            </button>
+          </td>
+        </tr>
+      `).join('');
+    }
+
+    function renderWithdrawals() {
+      const tbody = document.getElementById('withdrawals-table-body');
+      if (!tbody) return;
+      
+      tbody.innerHTML = withdrawals.map(w => `
+        <tr class="table-row">
+          <td class="px-6 py-4 text-white font-medium">${w.user}</td>
+          <td class="px-6 py-4 text-[#fbbf24] font-medium">${w.amount.toLocaleString()} pts</td>
+          <td class="px-6 py-4 text-[#a8b2c1]">${w.method}</td>
+          <td class="px-6 py-4 text-[#a8b2c1]">${w.account}</td>
+          <td class="px-6 py-4"><span class="badge ${w.status === 'pending' ? 'badge-pending' : 'badge-active'}">${w.status}</span></td>
+          <td class="px-6 py-4">
+            <div class="flex gap-2">
+              <button class="px-3 py-1.5 rounded-lg bg-[#34d399]/10 text-[#34d399] text-sm font-medium hover:bg-[#34d399]/20">Approve</button>
+              <button class="px-3 py-1.5 rounded-lg bg-[#ef4444]/10 text-[#ef4444] text-sm font-medium hover:bg-[#ef4444]/20">Reject</button>
+            </div>
+          </td>
+        </tr>
+      `).join('');
+    }
+
+    function renderPayments() {
+      const tbody = document.getElementById('payments-table-body');
+      if (!tbody) return;
+      
+      const payments = [
+        { date: '2024-01-15', advertiser: 'Tech Solutions', package: '5,000 pts', amount: 'PKR 2,250', method: 'JazzCash', status: 'completed' },
+        { date: '2024-01-14', advertiser: 'Brand Market', package: '10,000 pts', amount: 'PKR 4,000', method: 'EasyPaisa', status: 'completed' },
+        { date: '2024-01-13', advertiser: 'Growth Inc', package: '1,000 pts', amount: 'PKR 500', method: 'Card', status: 'pending' },
+      ];
+      
+      tbody.innerHTML = payments.map(p => `
+        <tr class="table-row">
+          <td class="px-6 py-4 text-[#a8b2c1]">${p.date}</td>
+          <td class="px-6 py-4 text-white">${p.advertiser}</td>
+          <td class="px-6 py-4 text-[#a8b2c1]">${p.package}</td>
+          <td class="px-6 py-4 text-[#fbbf24] font-medium">${p.amount}</td>
+          <td class="px-6 py-4 text-[#a8b2c1]">${p.method}</td>
+          <td class="px-6 py-4"><span class="badge ${p.status === 'completed' ? 'badge-completed' : 'badge-pending'}">${p.status}</span></td>
+        </tr>
+      `).join('');
+    }
+
+    function renderPackages() {
+      const grid = document.getElementById('packages-grid');
+      if (!grid) return;
+      
+      grid.innerHTML = packages.map((pkg, i) => `
+        <div class="card p-5 relative">
+          ${pkg.popular ? '<div class="absolute top-3 right-3 bg-[#fbbf24] text-black text-xs font-semibold px-2 py-1 rounded">Popular</div>' : ''}
+          <p class="font-display text-2xl font-bold text-white mb-1">${pkg.points.toLocaleString()}</p>
+          <p class="text-[#a8b2c1] text-sm mb-4">Points</p>
+          <div class="flex justify-between items-center mb-4">
+            <span class="font-display text-xl font-bold text-[#fbbf24]">PKR ${pkg.price.toLocaleString()}</span>
+            ${pkg.discount > 0 ? `<span class="text-[#34d399] text-sm">${pkg.discount}% off</span>` : ''}
+          </div>
+          <div class="flex gap-2">
+            <button class="flex-1 btn-secondary px-3 py-2 rounded-lg text-sm">Edit</button>
+            <button class="p-2 rounded-lg bg-[#ef4444]/10 text-[#ef4444] hover:bg-[#ef4444]/20">
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"/></svg>
+            </button>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    function renderApprovals() {
+      const grid = document.getElementById('approvals-grid');
+      if (!grid) return;
+      
+      const approvals = [
+        { user: 'Ali Hassan', task: 'Follow Instagram Page', submitted: '2024-01-15', proof: 'screenshot1.jpg' },
+        { user: 'Sara Khan', task: 'Like YouTube Video', submitted: '2024-01-15', proof: 'screenshot2.jpg' },
+        { user: 'Bilal Ahmed', task: 'Share Facebook Post', submitted: '2024-01-14', proof: 'screenshot3.jpg' },
+      ];
+      
+      grid.innerHTML = approvals.map(a => `
+        <div class="card p-5">
+          <div class="flex items-start justify-between mb-4">
+            <div>
+              <p class="text-white font-medium">${a.user}</p>
+              <p class="text-[#6b7280] text-sm">${a.task}</p>
+            </div>
+            <span class="text-[#6b7280] text-xs">${a.submitted}</span>
+          </div>
+          <div class="bg-[#0f1014] rounded-lg p-4 mb-4 flex items-center justify-center h-32">
+            <div class="text-center">
+              <svg class="w-8 h-8 text-[#6b7280] mx-auto mb-2" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z"/></svg>
+              <p class="text-[#6b7280] text-sm">${a.proof}</p>
+            </div>
+          </div>
+          <div class="flex gap-2">
+            <button class="flex-1 px-4 py-2 rounded-lg bg-[#34d399] text-black font-medium hover:bg-[#2dd4a3] transition-colors">Approve</button>
+            <button class="flex-1 px-4 py-2 rounded-lg bg-[#ef4444] text-white font-medium hover:bg-[#dc2626] transition-colors">Reject</button>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    function renderTopTasks() {
+      const list = document.getElementById('top-tasks-list');
+      if (!list) return;
+      
+      const topTasks = tasks.slice(0, 4).map((t, i) => ({ ...t, completionRate: Math.floor(Math.random() * 30) + 70 }));
+      
+      list.innerHTML = topTasks.map((task, i) => `
+        <div class="flex items-center gap-4 p-3 rounded-lg bg-[#0f1014]">
+          <div class="w-8 h-8 rounded-lg bg-[#fbbf24]/10 flex items-center justify-center text-[#fbbf24] font-bold text-sm">${i + 1}</div>
+          <div class="flex-1">
+            <p class="text-white font-medium">${task.name}</p>
+            <p class="text-[#6b7280] text-sm">${task.completions} completions</p>
+          </div>
+          <div class="text-right">
+            <p class="text-[#34d399] font-medium">${task.completionRate}%</p>
+            <p class="text-[#6b7280] text-xs">completion rate</p>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    // Chart Functions
+    function initEngagementChart() {
+      const canvas = document.getElementById('engagement-chart');
+      if (!canvas) return;
+      
+      const ctx = canvas.getContext('2d');
+      const rect = canvas.parentElement.getBoundingClientRect();
+      canvas.width = rect.width;
+      canvas.height = 250;
+      
+      const data = [120, 190, 150, 280, 220, 350, 410];
+      const labels = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
+      
+      drawLineChart(ctx, canvas, data, labels, '#fbbf24');
+    }
+
+    function initAnalyticsCharts() {
+      const spendingCanvas = document.getElementById('spending-chart');
+      const completionCanvas = document.getElementById('completion-chart');
+      
+      if (spendingCanvas) {
+        const ctx = spendingCanvas.getContext('2d');
+        const rect = spendingCanvas.parentElement.getBoundingClientRect();
+        spendingCanvas.width = rect.width;
+        spendingCanvas.height = 250;
+        
+        const data = [2500, 3200, 2800, 4500, 3800, 5200, 4900];
+        const labels = ['Week 1', 'Week 2', 'Week 3', 'Week 4', 'Week 5', 'Week 6', 'Week 7'];
+        drawBarChart(ctx, spendingCanvas, data, labels, '#8b5cf6');
+      }
+      
+      if (completionCanvas) {
+        const ctx = completionCanvas.getContext('2d');
+        const rect = completionCanvas.parentElement.getBoundingClientRect();
+        completionCanvas.width = rect.width;
+        completionCanvas.height = 250;
+        
+        const data = [75, 82, 78, 88, 85, 92, 87];
+        const labels = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
+        drawLineChart(ctx, completionCanvas, data, labels, '#34d399');
+      }
+    }
+
+    function initAdminRevenueChart() {
+      const canvas = document.getElementById('admin-revenue-chart');
+      if (!canvas) return;
+      
+      const ctx = canvas.getContext('2d');
+      const rect = canvas.parentElement.getBoundingClientRect();
+      canvas.width = rect.width;
+      canvas.height = 250;
+      
+      const data = [45000, 52000, 48000, 71000, 65000, 82000, 95000];
+      const labels = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul'];
+      drawBarChart(ctx, canvas, data, labels, '#34d399');
+    }
+
+    function drawLineChart(ctx, canvas, data, labels, color) {
+      const width = canvas.width;
+      const height = canvas.height;
+      const padding = 40;
+      const chartWidth = width - padding * 2;
+      const chartHeight = height - padding * 2;
+      
+      ctx.clearRect(0, 0, width, height);
+      
+      const maxVal = Math.max(...data) * 1.1;
+      const minVal = 0;
+      
+      // Grid lines
+      ctx.strokeStyle = '#262a36';
+      ctx.lineWidth = 1;
+      for (let i = 0; i <= 4; i++) {
+        const y = padding + (chartHeight / 4) * i;
+        ctx.beginPath();
+        ctx.moveTo(padding, y);
+        ctx.lineTo(width - padding, y);
+        ctx.stroke();
+      }
+      
+      // Line
+      ctx.beginPath();
+      ctx.strokeStyle = color;
+      ctx.lineWidth = 2;
+      
+      data.forEach((val, i) => {
+        const x = padding + (chartWidth / (data.length - 1)) * i;
+        const y = padding + chartHeight - ((val - minVal) / (maxVal - minVal)) * chartHeight;
+        
+        if (i === 0) ctx.moveTo(x, y);
+        else ctx.lineTo(x, y);
+      });
+      ctx.stroke();
+      
+      // Fill gradient
+      const gradient = ctx.createLinearGradient(0, padding, 0, height - padding);
+      gradient.addColorStop(0, color + '40');
+      gradient.addColorStop(1, color + '00');
+      
+      ctx.lineTo(width - padding, height - padding);
+      ctx.lineTo(padding, height - padding);
+      ctx.closePath();
+      ctx.fillStyle = gradient;
+      ctx.fill();
+      
+      // Points
+      data.forEach((val, i) => {
+        const x = padding + (chartWidth / (data.length - 1)) * i;
+        const y = padding + chartHeight - ((val - minVal) / (maxVal - minVal)) * chartHeight;
+        
+        ctx.beginPath();
+        ctx.arc(x, y, 4, 0, Math.PI * 2);
+        ctx.fillStyle = color;
+        ctx.fill();
+      });
+      
+      // Labels
+      ctx.fillStyle = '#6b7280';
+      ctx.font = '11px Inter';
+      ctx.textAlign = 'center';
+      labels.forEach((label, i) => {
+        const x = padding + (chartWidth / (labels.length - 1)) * i;
+        ctx.fillText(label, x, height - 15);
+      });
+    }
+
+    function drawBarChart(ctx, canvas, data, labels, color) {
+      const width = canvas.width;
+      const height = canvas.height;
+      const padding = 40;
+      const chartWidth = width - padding * 2;
+      const chartHeight = height - padding * 2;
+      
+      ctx.clearRect(0, 0, width, height);
+      
+      const maxVal = Math.max(...data) * 1.1;
+      const barWidth = chartWidth / data.length - 10;
+      
+      // Grid lines
+      ctx.strokeStyle = '#262a36';
+      ctx.lineWidth = 1;
+      for (let i = 0; i <= 4; i++) {
+        const y = padding + (chartHeight / 4) * i;
+        ctx.beginPath();
+        ctx.moveTo(padding, y);
+        ctx.lineTo(width - padding, y);
+        ctx.stroke();
+      }
+      
+      // Bars
+      data.forEach((val, i) => {
+        const x = padding + (chartWidth / data.length) * i + 5;
+        const barHeight = (val / maxVal) * chartHeight;
+        const y = height - padding - barHeight;
+        
+        // Bar gradient
+        const gradient = ctx.createLinearGradient(x, y, x, height - padding);
+        gradient.addColorStop(0, color);
+        gradient.addColorStop(1, color + '60');
+        
+        ctx.fillStyle = gradient;
+        ctx.beginPath();
+        ctx.roundRect(x, y, barWidth, barHeight, [4, 4, 0, 0]);
+        ctx.fill();
+      });
+      
+      // Labels
+      ctx.fillStyle = '#6b7280';
+      ctx.font = '11px Inter';
+      ctx.textAlign = 'center';
+      labels.forEach((label, i) => {
+        const x = padding + (chartWidth / labels.length) * i + barWidth / 2 + 5;
+        ctx.fillText(label, x, height - 15);
+      });
+    }
+
+    // Initialize
+    document.addEventListener('DOMContentLoaded', function() {
+      renderRecentTasks();
+      renderTasksTable();
+      renderTransactions();
+      renderUsers();
+      renderAdvertisers();
+      renderWithdrawals();
+      renderPayments();
+      renderPackages();
+      renderApprovals();
+      renderTopTasks();
+      
+      setTimeout(() => {
+        initEngagementChart();
+      }, 100);
+    });
+
+    // Resize handler for charts
+    window.addEventListener('resize', function() {
+      initEngagementChart();
+      const analyticsPage = document.getElementById('page-analytics');
+      if (analyticsPage && analyticsPage.classList.contains('active')) {
+        initAnalyticsCharts();
+      }
+      const adminDashboard = document.getElementById('page-admin-dashboard');
+      if (adminDashboard && adminDashboard.classList.contains('active')) {
+        initAdminRevenueChart();
+      }
+    });
+  </script>
+</body>
+</html>

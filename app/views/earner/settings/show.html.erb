@@ -1,92 +1,62 @@
 <% content_for :page_title, 'Settings' %>
 
-<div class="form-container">
-    <!-- Profile Section -->
-    <div class="card" style="margin-bottom: var(--space-4);">
-        <div class="card-header">
-            <h3 class="card-title">Profile Information</h3>
-        </div>
-        <%= form_with model: @user, url: earner_settings_path, method: :patch, local: true, html: { class: 'form' } do |f| %>
-            <div class="form-group">
-                <%= f.label :email, 'Email Address', class: 'form-label' %>
-                <%= f.email_field :email, class: 'form-input', disabled: true %>
-                <span style="font-size: var(--text-xs); color: var(--color-text-muted);">Email cannot be changed</span>
-            </div>
-            <div class="form-group">
-                <%= f.label :phone, 'Phone Number', class: 'form-label' %>
-                <%= f.text_field :phone, class: 'form-input', placeholder: '+92 300 1234567' %>
-            </div>
-            <div class="form-actions">
-                <%= f.submit 'Save Changes', class: 'btn btn-primary' %>
-            </div>
-        <% end %>
-    </div>
-
-    <!-- Security Section -->
-    <div class="card" style="margin-bottom: var(--space-4);">
-        <div class="card-header">
-            <h3 class="card-title">Security</h3>
-        </div>
-        <div style="padding: var(--space-3);">
-            <div style="display: flex; justify-content: space-between; align-items: center; padding-bottom: var(--space-3); border-bottom: 1px solid var(--color-border);">
-                <div>
-                    <div style="font-weight: 500;">Password</div>
-                    <div style="font-size: var(--text-xs); color: var(--color-text-muted);">Last changed 30 days ago</div>
-                </div>
-                <%= link_to 'Change Password', '#', class: 'btn btn-outline', style: 'padding: var(--space-2) var(--space-3); font-size: var(--text-sm);' %>
-            </div>
-            <div style="display: flex; justify-content: space-between; align-items: center; padding-top: var(--space-3);">
-                <div>
-                    <div style="font-weight: 500;">Two-Factor Authentication</div>
-                    <div style="font-size: var(--text-xs); color: var(--color-text-muted);">Add an extra layer of security</div>
-                </div>
-                <span class="status-badge status-pending">Not Enabled</span>
-            </div>
-        </div>
-    </div>
-
-    <!-- Notification Settings -->
-    <div class="card" style="margin-bottom: var(--space-4);">
-        <div class="card-header">
-            <h3 class="card-title">Notifications</h3>
-        </div>
-        <div style="padding: var(--space-3);">
-            <div style="display: flex; justify-content: space-between; align-items: center; padding-bottom: var(--space-3); border-bottom: 1px solid var(--color-border);">
-                <div>
-                    <div style="font-weight: 500;">Email Notifications</div>
-                    <div style="font-size: var(--text-xs); color: var(--color-text-muted);">Receive updates about your earnings</div>
-                </div>
-                <label style="position: relative; display: inline-block; width: 48px; height: 24px;">
-                    <input type="checkbox" checked style="opacity: 0; width: 0; height: 0;">
-                    <span style="position: absolute; cursor: pointer; top: 0; left: 0; right: 0; bottom: 0; background-color: var(--color-accent); border-radius: 24px; transition: 0.4s;"></span>
-                </label>
-            </div>
-            <div style="display: flex; justify-content: space-between; align-items: center; padding-top: var(--space-3);">
-                <div>
-                    <div style="font-weight: 500;">Task Reminders</div>
-                    <div style="font-size: var(--text-xs); color: var(--color-text-muted);">Get notified about new high-paying tasks</div>
-                </div>
-                <label style="position: relative; display: inline-block; width: 48px; height: 24px;">
-                    <input type="checkbox" checked style="opacity: 0; width: 0; height: 0;">
-                    <span style="position: absolute; cursor: pointer; top: 0; left: 0; right: 0; bottom: 0; background-color: var(--color-accent); border-radius: 24px; transition: 0.4s;"></span>
-                </label>
-            </div>
-        </div>
-    </div>
-
-    <!-- Danger Zone -->
-    <div class="card" style="border: 1px solid var(--color-danger);">
-        <div class="card-header">
-            <h3 class="card-title" style="color: var(--color-danger);">Danger Zone</h3>
-        </div>
-        <div style="padding: var(--space-3);">
-            <div style="display: flex; justify-content: space-between; align-items: center;">
-                <div>
-                    <div style="font-weight: 500;">Delete Account</div>
-                    <div style="font-size: var(--text-xs); color: var(--color-text-muted);">Permanently delete your account and all data</div>
-                </div>
-                <button class="btn btn-danger" style="padding: var(--space-2) var(--space-3); font-size: var(--text-sm); background: transparent; border: 1px solid var(--color-danger); color: var(--color-danger);">Delete Account</button>
-            </div>
-        </div>
-    </div>
+<!-- Background Glows -->
+<div class="fixed inset-0 overflow-hidden pointer-events-none">
+  <div class="absolute top-0 left-1/4 w-[500px] h-[500px] bg-primary/5 rounded-full blur-[120px]"></div>
+  <div class="absolute bottom-0 right-1/4 w-[400px] h-[400px] bg-accent/5 rounded-full blur-[100px]"></div>
 </div>
+
+<!-- Main Layout - Full Width & Height -->
+<main class="relative z-10 py-6 px-4 sm:px-6 lg:px-8 min-h-screen">
+  <div class="w-full max-w-full">
+    <div class="grid lg:grid-cols-12 gap-8">
+      
+      <!-- Sidebar Navigation -->
+      <div class="lg:col-span-3">
+        <%= render 'sidebar' %>
+      </div>
+
+      <!-- Main Content Area - Full Width -->
+      <div class="lg:col-span-9">
+        <%= render 'profile_section' %>
+        <%= render 'security_section' %>
+        <%= render 'notifications_section' %>
+        <%= render 'connected_section' %>
+        <%= render 'verification_section' %>
+        <%= render 'payment_section' %>
+        <%= render 'preferences_section' %>
+        <%= render 'privacy_section' %>
+        <%= render 'danger_section' %>
+      </div>
+    </div>
+  </div>
+</main>
+
+<script>
+  // Initialize Lucide Icons
+  lucide.createIcons();
+
+  // Section Switching Logic
+  function switchSection(sectionId) {
+    // Hide all sections
+    document.querySelectorAll('.settings-section').forEach(section => {
+      section.classList.remove('active');
+    });
+
+    // Show target section
+    const targetSection = document.getElementById('section-' + sectionId);
+    if (targetSection) {
+      targetSection.classList.add('active');
+    }
+
+    // Update navigation styles
+    document.querySelectorAll('.nav-item').forEach(item => {
+      item.classList.remove('active');
+      if (item.getAttribute('data-section') === sectionId) {
+        item.classList.add('active');
+      }
+    });
+  }
+</script>
+</task_progress>
+</write_to_file>

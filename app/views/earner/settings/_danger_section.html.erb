@@ -1,0 +1,60 @@
+<%# Danger Zone Section %>
+<div id="section-danger" class="settings-section animate-fade-in">
+  <div class="glass-panel rounded-2xl overflow-hidden border-danger/20">
+    <div class="p-6 border-b border-border">
+      <h2 class="text-lg font-semibold text-danger">Danger Zone</h2>
+      <p class="text-sm text-muted">Irreversible and destructive actions.</p>
+    </div>
+    
+    <div class="p-6 space-y-6">
+      <!-- Deactivate Account -->
+      <div class="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 p-4 rounded-xl border border-danger/20 bg-danger/5">
+        <div>
+          <h4 class="text-sm font-medium text-main">Deactivate Account</h4>
+          <p class="text-xs text-muted mt-1">Temporarily disable your account. You can come back anytime.</p>
+        </div>
+        <%= button_to "Deactivate", deactivate_account_earner_settings_path, method: :patch, class: "text-xs font-medium text-white bg-danger/20 px-4 py-2 rounded-lg hover:bg-danger/30 transition-colors border border-danger/20 cursor-pointer", data: { confirm: "Are you sure you want to deactivate your account?" } %>
+      </div>
+
+      <!-- Delete Account -->
+      <div class="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 p-4 rounded-xl border border-danger/20 bg-danger/5">
+        <div>
+          <h4 class="text-sm font-medium text-main">Delete Account</h4>
+          <p class="text-xs text-muted mt-1">Permanently delete your account and all data associated with it.</p>
+        </div>
+        <button type="button" onclick="document.getElementById('delete-modal').classList.remove('hidden')" class="text-xs font-medium text-danger bg-transparent px-4 py-2 rounded-lg hover:bg-danger hover:text-white transition-colors border border-danger cursor-pointer">
+          Delete Account
+        </button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Delete Confirmation Modal -->
+<div id="delete-modal" class="hidden fixed inset-0 z-50 flex items-center justify-center">
+  <div class="absolute inset-0 bg-black/60 backdrop-blur-sm" onclick="document.getElementById('delete-modal').classList.add('hidden')"></div>
+  <div class="relative glass-panel rounded-2xl p-6 w-full max-w-md mx-4 animate-fade-in border-danger/20">
+    <div class="flex items-center gap-3 mb-4">
+      <div class="w-10 h-10 rounded-full bg-danger/20 flex items-center justify-center">
+        <i data-lucide="alert-triangle" class="w-5 h-5 text-danger"></i>
+      </div>
+      <h3 class="text-lg font-semibold text-main">Delete Account</h3>
+    </div>
+    
+    <p class="text-sm text-muted mb-4">This action is <strong class="text-danger">permanent and irreversible</strong>. All your data, earnings, and history will be permanently deleted.</p>
+    
+    <%= form_with url: delete_account_earner_settings_path, method: :delete, local: true do |f| %>
+      <div class="mb-4">
+        <label class="block text-sm font-medium text-secondary mb-2">Type <span class="text-danger font-bold">DELETE</span> to confirm:</label>
+        <%= f.text_field :confirmation, class: "input-field w-full px-4 py-3 rounded-xl text-main", placeholder: "Type DELETE", required: true %>
+      </div>
+      
+      <div class="flex gap-3">
+        <button type="button" onclick="document.getElementById('delete-modal').classList.add('hidden')" class="flex-1 px-4 py-2.5 rounded-xl text-sm font-medium border border-border">Cancel</button>
+        <%= f.submit "Delete My Account", class: "flex-1 bg-danger text-white px-4 py-2.5 rounded-xl text-sm font-medium hover:bg-danger/80 transition-colors cursor-pointer" %>
+      </div>
+    <% end %>
+  </div>
+</div>
+</task_progress>
+</write_to_file>

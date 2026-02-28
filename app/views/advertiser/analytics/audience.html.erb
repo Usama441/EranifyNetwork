@@ -1,0 +1,248 @@
+<!-- Audience Insights Page Content -->
+<div class="audience-page-content" data-controller="page-subscription" data-page-subscription-page-value="audience">
+  <!-- Page Header -->
+  <div class="mb-6 animate-fade-in">
+    <div class="flex flex-col md:flex-row md:items-center md:justify-between gap-4 mb-6">
+      <div class="flex items-center gap-4">
+        <div>
+          <h1 class="font-display text-2xl font-bold text-white mb-1">Audience Insights</h1>
+          <p class="text-[#6b7280] text-sm">Understand your audience demographics and behavior.</p>
+        </div>
+        <%= render 'shared/live_indicator', page: 'audience' %>
+      </div>
+    </div>
+  </div>
+
+  <!-- Audience Content -->
+  <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+    <!-- Best Time Heatmap -->
+    <div class="card p-6">
+      <h3 class="font-display text-lg font-semibold text-white mb-4">Best Time to Post</h3>
+      <p class="text-[#6b7280] text-sm mb-4">User activity density throughout the week</p>
+      <div class="grid grid-cols-4 gap-1 text-xs text-center text-[#6b7280] mb-2">
+        <div>Morning</div><div>Afternoon</div><div>Evening</div><div>Night</div>
+      </div>
+      <div class="space-y-1">
+        <!-- Mon -->
+        <div class="grid grid-cols-7 gap-1">
+          <div class="text-[#6b7280] text-xs flex items-center">Mon</div>
+          <div class="heatmap-cell h-6 rounded bg-[#34d399]/20"></div>
+          <div class="heatmap-cell h-6 rounded bg-[#34d399]/40"></div>
+          <div class="heatmap-cell h-6 rounded bg-[#34d399]/80"></div>
+          <div class="heatmap-cell h-6 rounded bg-[#34d399]/10"></div>
+        </div>
+        <!-- Tue -->
+        <div class="grid grid-cols-7 gap-1">
+          <div class="text-[#6b7280] text-xs flex items-center">Tue</div>
+          <div class="heatmap-cell h-6 rounded bg-[#34d399]/30"></div>
+          <div class="heatmap-cell h-6 rounded bg-[#34d399]/60"></div>
+          <div class="heatmap-cell h-6 rounded bg-[#34d399]/90"></div>
+          <div class="heatmap-cell h-6 rounded bg-[#34d399]/20"></div>
+        </div>
+        <!-- Wed -->
+        <div class="grid grid-cols-7 gap-1">
+          <div class="text-[#6b7280] text-xs flex items-center">Wed</div>
+          <div class="heatmap-cell h-6 rounded bg-[#34d399]/50"></div>
+          <div class="heatmap-cell h-6 rounded bg-[#34d399]/70"></div>
+          <div class="heatmap-cell h-6 rounded bg-[#34d399]/60"></div>
+          <div class="heatmap-cell h-6 rounded bg-[#34d399]/10"></div>
+        </div>
+        <!-- Thu -->
+        <div class="grid grid-cols-7 gap-1">
+          <div class="text-[#6b7280] text-xs flex items-center">Thu</div>
+          <div class="heatmap-cell h-6 rounded bg-[#34d399]/40"></div>
+          <div class="heatmap-cell h-6 rounded bg-[#34d399]/80"></div>
+          <div class="heatmap-cell h-6 rounded bg-[#34d399]/100"></div>
+          <div class="heatmap-cell h-6 rounded bg-[#34d399]/30"></div>
+        </div>
+        <!-- Fri -->
+        <div class="grid grid-cols-7 gap-1">
+          <div class="text-[#6b7280] text-xs flex items-center">Fri</div>
+          <div class="heatmap-cell h-6 rounded bg-[#34d399]/20"></div>
+          <div class="heatmap-cell h-6 rounded bg-[#34d399]/50"></div>
+          <div class="heatmap-cell h-6 rounded bg-[#34d399]/70"></div>
+          <div class="heatmap-cell h-6 rounded bg-[#34d399]/40"></div>
+        </div>
+        <!-- Sat -->
+        <div class="grid grid-cols-7 gap-1">
+          <div class="text-[#6b7280] text-xs flex items-center">Sat</div>
+          <div class="heatmap-cell h-6 rounded bg-[#34d399]/30"></div>
+          <div class="heatmap-cell h-6 rounded bg-[#34d399]/60"></div>
+          <div class="heatmap-cell h-6 rounded bg-[#34d399]/90"></div>
+          <div class="heatmap-cell h-6 rounded bg-[#34d399]/25"></div>
+        </div>
+        <!-- Sun -->
+        <div class="grid grid-cols-7 gap-1">
+          <div class="text-[#6b7280] text-xs flex items-center">Sun</div>
+          <div class="heatmap-cell h-6 rounded bg-[#34d399]/45"></div>
+          <div class="heatmap-cell h-6 rounded bg-[#34d399]/75"></div>
+          <div class="heatmap-cell h-6 rounded bg-[#34d399]/95"></div>
+          <div class="heatmap-cell h-6 rounded bg-[#34d399]/15"></div>
+        </div>
+      </div>
+      <div class="flex items-center justify-end gap-2 mt-4 text-xs text-[#6b7280]">
+        <span>Less</span> <div class="w-16 h-2 rounded bg-gradient-to-r from-[#34d399]/10 to-[#34d399]"></div> <span>More</span>
+      </div>
+    </div>
+
+    <!-- Demographics Radial -->
+    <div class="card p-6">
+      <h3 class="font-display text-lg font-semibold text-white mb-4">Demographics Split</h3>
+      <div class="flex justify-around items-center h-48">
+        <!-- CSS Radial Chart - Male -->
+        <div class="relative w-32 h-32">
+          <svg class="w-full h-full transform -rotate-90" viewBox="0 0 36 36">
+            <path class="text-[#1a1c24]" stroke="currentColor" stroke-width="4" fill="none" d="M18 2.0845 a 15.9155 15.9155 0 0 1 0 31.831 a 15.9155 15.9155 0 0 1 0 -31.831"/>
+            <path class="text-[#8b5cf6]" stroke="currentColor" stroke-width="4" fill="none" stroke-dasharray="60, 100" d="M18 2.0845 a 15.9155 15.9155 0 0 1 0 31.831 a 15.9155 15.9155 0 0 1 0 -31.831"/>
+          </svg>
+          <div class="absolute inset-0 flex flex-col items-center justify-center">
+            <span class="text-white font-bold text-xl">60%</span>
+            <span class="text-[#6b7280] text-xs">Male</span>
+          </div>
+        </div>
+        <!-- CSS Radial Chart - Female -->
+        <div class="relative w-32 h-32">
+          <svg class="w-full h-full transform -rotate-90" viewBox="0 0 36 36">
+            <path class="text-[#1a1c24]" stroke="currentColor" stroke-width="4" fill="none" d="M18 2.0845 a 15.9155 15.9155 0 0 1 0 31.831 a 15.9155 15.9155 0 0 1 0 -31.831"/>
+            <path class="text-[#ec4899]" stroke="currentColor" stroke-width="4" fill="none" stroke-dasharray="40, 100" d="M18 2.0845 a 15.9155 15.9155 0 0 1 0 31.831 a 15.9155 15.9155 0 0 1 0 -31.831"/>
+          </svg>
+          <div class="absolute inset-0 flex flex-col items-center justify-center">
+            <span class="text-white font-bold text-xl">40%</span>
+            <span class="text-[#6b7280] text-xs">Female</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Age Distribution -->
+  <div class="grid grid-cols-1 lg:grid-cols-2 gap-6 mt-6">
+    <!-- Age Groups -->
+    <div class="card p-6">
+      <h3 class="font-display text-lg font-semibold text-white mb-4">Age Distribution</h3>
+      <div class="space-y-4">
+        <div>
+          <div class="flex justify-between mb-2">
+            <span class="text-sm text-white">18-24 years</span>
+            <span class="text-sm text-[#fbbf24] font-medium">35%</span>
+          </div>
+          <div class="progress-bar h-2.5">
+            <div class="progress-fill bg-[#3b82f6]" style="width: 35%"></div>
+          </div>
+        </div>
+        <div>
+          <div class="flex justify-between mb-2">
+            <span class="text-sm text-white">25-34 years</span>
+            <span class="text-sm text-[#fbbf24] font-medium">40%</span>
+          </div>
+          <div class="progress-bar h-2.5">
+            <div class="progress-fill bg-[#8b5cf6]" style="width: 40%"></div>
+          </div>
+        </div>
+        <div>
+          <div class="flex justify-between mb-2">
+            <span class="text-sm text-white">35-44 years</span>
+            <span class="text-sm text-[#a8b2c1] font-medium">15%</span>
+          </div>
+          <div class="progress-bar h-2.5">
+            <div class="progress-fill bg-[#34d399]" style="width: 15%"></div>
+          </div>
+        </div>
+        <div>
+          <div class="flex justify-between mb-2">
+            <span class="text-sm text-white">45+ years</span>
+            <span class="text-sm text-[#a8b2c1] font-medium">10%</span>
+          </div>
+          <div class="progress-bar h-2.5">
+            <div class="progress-fill bg-[#fbbf24]" style="width: 10%"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Device Types -->
+    <div class="card p-6">
+      <h3 class="font-display text-lg font-semibold text-white mb-4">Device Types</h3>
+      <div class="grid grid-cols-3 gap-4">
+        <div class="text-center p-4 bg-[#0f1014] rounded-xl">
+          <div class="text-2xl font-bold text-[#3b82f6]">75%</div>
+          <div class="text-[#6b7280] text-sm mt-1">Mobile</div>
+        </div>
+        <div class="text-center p-4 bg-[#0f1014] rounded-xl">
+          <div class="text-2xl font-bold text-[#8b5cf6]">20%</div>
+          <div class="text-[#6b7280] text-sm mt-1">Desktop</div>
+        </div>
+        <div class="text-center p-4 bg-[#0f1014] rounded-xl">
+          <div class="text-2xl font-bold text-[#34d399]">5%</div>
+          <div class="text-[#6b7280] text-sm mt-1">Tablet</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Top Locations -->
+  <div class="card p-6 mt-6">
+    <h3 class="font-display text-lg font-semibold text-white mb-4">Top Locations</h3>
+    <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
+      <div class="flex items-center justify-between p-4 bg-[#0f1014] rounded-xl">
+        <div class="flex items-center gap-3">
+          <div class="w-8 h-8 rounded bg-[#34d399]/20 flex items-center justify-center text-[#34d399] text-sm font-bold">PK</div>
+          <span class="text-white font-medium">Pakistan</span>
+        </div>
+        <div class="text-right">
+          <span class="text-[#34d399] font-bold">70%</span>
+          <p class="text-[#6b7280] text-xs">70K users</p>
+        </div>
+      </div>
+      <div class="flex items-center justify-between p-4 bg-[#0f1014] rounded-xl">
+        <div class="flex items-center gap-3">
+          <div class="w-8 h-8 rounded bg-[#fbbf24]/20 flex items-center justify-center text-[#fbbf24] text-sm font-bold">IN</div>
+          <span class="text-white font-medium">India</span>
+        </div>
+        <div class="text-right">
+          <span class="text-[#fbbf24] font-bold">15%</span>
+          <p class="text-[#6b7280] text-xs">15K users</p>
+        </div>
+      </div>
+      <div class="flex items-center justify-between p-4 bg-[#0f1014] rounded-xl">
+        <div class="flex items-center gap-3">
+          <div class="w-8 h-8 rounded bg-[#3b82f6]/20 flex items-center justify-center text-[#3b82f6] text-sm font-bold">AE</div>
+          <span class="text-white font-medium">UAE</span>
+        </div>
+        <div class="text-right">
+          <span class="text-[#3b82f6] font-bold">8%</span>
+          <p class="text-[#6b7280] text-xs">8K users</p>
+        </div>
+      </div>
+      <div class="flex items-center justify-between p-4 bg-[#0f1014] rounded-xl">
+        <div class="flex items-center gap-3">
+          <div class="w-8 h-8 rounded bg-[#8b5cf6]/20 flex items-center justify-center text-[#8b5cf6] text-sm font-bold">OT</div>
+          <span class="text-white font-medium">Others</span>
+        </div>
+        <div class="text-right">
+          <span class="text-[#8b5cf6] font-bold">7%</span>
+          <p class="text-[#6b7280] text-xs">7K users</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+  // Animations
+  document.addEventListener('DOMContentLoaded', function() {
+    const cards = document.querySelectorAll('.audience-page-content .card');
+    cards.forEach((card, index) => {
+      card.style.opacity = '0';
+      card.style.animation = `fadeInUp 0.5s ease forwards ${index * 0.1}s`;
+    });
+  });
+
+  document.addEventListener('turbo:load', function() {
+    const cards = document.querySelectorAll('.audience-page-content .card');
+    cards.forEach((card, index) => {
+      card.style.opacity = '0';
+      card.style.animation = `fadeInUp 0.5s ease forwards ${index * 0.1}s`;
+    });
+  });
+</script>

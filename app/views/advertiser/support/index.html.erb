@@ -1,0 +1,58 @@
+<% content_for :page_title, 'Support' %>
+
+<div class="page-header" style="display: flex; justify-content: space-between; align-items: center; margin-bottom: var(--space-6);">
+    <div>
+        <h1 style="font-size: 1.5rem; font-weight: 700; color: var(--color-text-main); margin: 0;">Support Center</h1>
+        <p style="color: var(--color-text-muted); font-size: 0.875rem; margin-top: 4px;">Get help with your account and campaigns</p>
+    </div>
+    <%= link_to new_advertiser_support_path, data: { turbo_frame: 'dashboard_content' }, class: "btn btn-primary" do %>
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="16"/><line x1="8" y1="12" x2="16" y2="12"/>
+        </svg>
+        New Ticket
+    <% end %>
+</div>
+
+<div class="bento-grid">
+    <!-- Support Tickets -->
+    <div class="card col-span-2">
+        <h3 style="font-size: 1rem; font-weight: 600; color: var(--color-text-main); margin-bottom: var(--space-4);">Your Tickets</h3>
+        <div style="display: flex; flex-direction: column; gap: 12px;">
+            <% @tickets.each do |ticket| %>
+                <div style="display: flex; align-items: center; justify-content: space-between; padding: 12px; background: rgba(255,255,255,0.02); border-radius: 8px;">
+                    <div>
+                        <div style="font-weight: 500; color: var(--color-text-main);"><%= ticket[:subject] %></div>
+                        <div style="font-size: 0.75rem; color: var(--color-text-muted);"><%= ticket[:created_at] %></div>
+                    </div>
+                    <div style="display: flex; align-items: center; gap: 8px;">
+                        <span class="status-badge status-<%= ticket[:status] %>"><%= ticket[:status].capitalize %></span>
+                        <span style="font-size: 0.7rem; padding: 2px 8px; background: <%= ticket[:priority] == 'high' ? 'rgba(239, 68, 68, 0.1)' : ticket[:priority] == 'medium' ? 'rgba(251, 191, 36, 0.1)' : 'rgba(107, 114, 128, 0.1)' %>; color: <%= ticket[:priority] == 'high' ? '#ef4444' : ticket[:priority] == 'medium' ? '#fbbf24' : '#6b7280' %>; border-radius: 10px;"><%= ticket[:priority].capitalize %></span>
+                    </div>
+                </div>
+            <% end %>
+        </div>
+    </div>
+
+    <!-- FAQs -->
+    <div class="card col-span-2">
+        <h3 style="font-size: 1rem; font-weight: 600; color: var(--color-text-main); margin-bottom: var(--space-4);">Frequently Asked Questions</h3>
+        <div style="display: flex; flex-direction: column; gap: 12px;">
+            <% @faqs.each do |faq| %>
+                <details style="padding: 12px; background: rgba(255,255,255,0.02); border-radius: 8px; border: 1px solid var(--color-border);">
+                    <summary style="cursor: pointer; font-weight: 500; color: var(--color-text-main); list-style: none; display: flex; justify-content: space-between; align-items: center;">
+                        <%= faq[:question] %>
+                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="flex-shrink: 0;"><polyline points="6 9 12 15 18 9"/></svg>
+                    </summary>
+                    <p style="margin-top: 12px; font-size: 0.85rem; color: var(--color-text-muted);"><%= faq[:answer] %></p>
+                </details>
+            <% end %>
+        </div>
+    </div>
+</div>
+
+<style>
+    .status-open { background: rgba(52, 211, 153, 0.1); color: #34d399; }
+    .status-pending { background: rgba(251, 191, 36, 0.1); color: #fbbf24; }
+    .status-resolved { background: rgba(139, 92, 246, 0.1); color: #8b5cf6; }
+    details[open] summary svg { transform: rotate(180deg); }
+</style>

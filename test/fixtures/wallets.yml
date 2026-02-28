@@ -1,0 +1,27 @@
+# Read about fixtures at https://api.rubyonrails.org/classes/ActiveRecord/FixtureSet.html
+
+one:
+  user: one
+  balance: 9.99
+  pending_balance: 9.99
+  locked_balance: 9.99
+  total_earned: 9.99
+  total_withdrawn: 9.99
+  total_referral_earned: 9.99
+  total_points: 1
+  card_number: MyString
+  card_expiry: MyString
+  card_cvv: MyString
+
+two:
+  user: two
+  balance: 9.99
+  pending_balance: 9.99
+  locked_balance: 9.99
+  total_earned: 9.99
+  total_withdrawn: 9.99
+  total_referral_earned: 9.99
+  total_points: 1
+  card_number: MyString
+  card_expiry: MyString
+  card_cvv: MyString

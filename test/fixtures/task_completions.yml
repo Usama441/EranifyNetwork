@@ -1,0 +1,29 @@
+# Read about fixtures at https://api.rubyonrails.org/classes/ActiveRecord/FixtureSet.html
+
+one:
+  user: one
+  task: one
+  status: MyString
+  proof_url: MyString
+  submission_data: MyText
+  points_awarded: 1
+  amount_awarded: 9.99
+  completed_at: 2026-02-20 22:22:53
+  reviewed_at: 2026-02-20 22:22:53
+  reviewer: one
+  rejection_reason: MyText
+  ip_address: MyString
+
+two:
+  user: two
+  task: two
+  status: MyString
+  proof_url: MyString
+  submission_data: MyText
+  points_awarded: 1
+  amount_awarded: 9.99
+  completed_at: 2026-02-20 22:22:53
+  reviewed_at: 2026-02-20 22:22:53
+  reviewer: two
+  rejection_reason: MyText
+  ip_address: MyString

@@ -1,0 +1,72 @@
+<%# Target Location Section %>
+<div id="section-targeting" class="settings-section animate-fade-in">
+  <div class="glass-panel rounded-2xl overflow-hidden">
+    <div class="p-6 border-b border-border">
+      <h2 class="text-lg font-semibold text-main">Target Location</h2>
+      <p class="text-sm text-muted">Set default targeting for your campaigns.</p>
+    </div>
+    
+    <div class="p-6">
+      <!-- Country -->
+      <div class="flex items-center justify-between gap-4 pb-6 border-b border-border">
+        <div>
+          <h4 class="text-sm font-medium text-main">Target Country</h4>
+          <p class="text-xs text-muted">Currently only Pakistan is supported.</p>
+        </div>
+        <span class="text-sm text-main flex items-center gap-2">
+          <span>🇵🇰</span> Pakistan
+        </span>
+      </div>
+
+      <!-- Preferred Cities -->
+      <div class="pt-6">
+        <h4 class="text-sm font-medium text-main mb-4">Preferred Cities</h4>
+        <p class="text-xs text-muted mb-4">Select cities where you want to target your campaigns.</p>
+        
+        <div class="grid grid-cols-2 gap-3">
+          <label class="flex items-center gap-3 p-3 rounded-lg border border-accent/20 bg-surface-alt cursor-pointer">
+            <input type="checkbox" checked class="w-4 h-4 accent-primary">
+            <span class="text-sm text-main">Karachi</span>
+          </label>
+          <label class="flex items-center gap-3 p-3 rounded-lg border border-accent/20 bg-surface-alt cursor-pointer">
+            <input type="checkbox" checked class="w-4 h-4 accent-primary">
+            <span class="text-sm text-main">Lahore</span>
+          </label>
+          <label class="flex items-center gap-3 p-3 rounded-lg border border-accent/20 bg-surface-alt cursor-pointer">
+            <input type="checkbox" checked class="w-4 h-4 accent-primary">
+            <span class="text-sm text-main">Islamabad</span>
+          </label>
+          <label class="flex items-center gap-3 p-3 rounded-lg border border-border cursor-pointer">
+            <input type="checkbox" class="w-4 h-4 accent-primary">
+            <span class="text-sm text-main">Faisalabad</span>
+          </label>
+          <label class="flex items-center gap-3 p-3 rounded-lg border border-border cursor-pointer">
+            <input type="checkbox" class="w-4 h-4 accent-primary">
+            <span class="text-sm text-main">Rawalpindi</span>
+          </label>
+          <label class="flex items-center gap-3 p-3 rounded-lg border border-border cursor-pointer">
+            <input type="checkbox" class="w-4 h-4 accent-primary">
+            <span class="text-sm text-main">Multan</span>
+          </label>
+          <label class="flex items-center gap-3 p-3 rounded-lg border border-border cursor-pointer">
+            <input type="checkbox" class="w-4 h-4 accent-primary">
+            <span class="text-sm text-main">Peshawar</span>
+          </label>
+          <label class="flex items-center gap-3 p-3 rounded-lg border border-border cursor-pointer">
+            <input type="checkbox" class="w-4 h-4 accent-primary">
+            <span class="text-sm text-main">Quetta</span>
+          </label>
+        </div>
+
+        <!-- Target All -->
+        <div class="flex items-center justify-between gap-4 mt-6 pt-6 border-t border-border">
+          <div>
+            <h4 class="text-sm font-medium text-main">Target All Pakistan</h4>
+            <p class="text-xs text-muted">Show campaigns to users in all cities.</p>
+          </div>
+          <%= render 'shared/toggle_switch', checked: false, name: 'targeting[all_pakistan]' %>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>

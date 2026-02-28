@@ -1,0 +1,115 @@
+<%= render layout: 'wizard_layout' do %>
+<h2 style="font-size: 1.25rem; font-weight: 600; color: var(--color-text-main); margin: 0 0 var(--space-6) 0;">Verification Settings</h2>
+
+<%# Check if this is a video_view task (auto-verified) %>
+<% is_video_view_task = @task_types&.any? { |t| t.to_s == 'video_view' } %>
+<% is_youtube_platform = @platform == 'youtube' %>
+<% auto_verified = is_youtube_platform && is_video_view_task %>
+
+<%= form_with url: wizard_path, method: :patch, data: { turbo_frame: 'dashboard_content' } do |f| %>
+  <% if auto_verified %>
+    <!-- Auto-Verification Mode for YouTube Video View -->
+    <div style="padding: var(--space-6); background: linear-gradient(135deg, rgba(239, 68, 68, 0.1), rgba(239, 68, 68, 0.05)); border: 1px solid rgba(239, 68, 68, 0.2); border-radius: var(--radius-xl); margin-bottom: var(--space-6);">
+      <div style="display: flex; align-items: center; gap: 12px; margin-bottom: 16px;">
+        <div style="width: 48px; height: 48px; border-radius: 12px; background: #ef4444; display: flex; align-items: center; justify-content: center;">
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="white">
+            <polygon points="5 3 19 12 5 21 5 3"/>
+          </svg>
+        </div>
+        <div>
+          <h3 style="color: #ef4444; font-weight: 600; margin: 0; font-size: 1rem;">Auto Video Verification</h3>
+          <p style="color: var(--color-text-muted); font-size: 0.8rem; margin: 4px 0 0 0;">YouTube video view tasks are automatically verified</p>
+        </div>
+      </div>
+      
+      <div style="background: rgba(0,0,0,0.2); border-radius: var(--radius-lg); padding: 16px;">
+        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-bottom: 12px;">
+          <div style="background: rgba(255,255,255,0.05); padding: 12px; border-radius: 8px;">
+            <p style="color: var(--color-text-muted); font-size: 0.7rem; margin: 0 0 4px 0; text-transform: uppercase;">Proof Required</p>
+            <p style="color: #34d399; font-weight: 600; margin: 0; display: flex; align-items: center; gap: 6px;">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="20 6 9 17 4 12"/></svg>
+              Not Required
+            </p>
+          </div>
+          <div style="background: rgba(255,255,255,0.05); padding: 12px; border-radius: 8px;">
+            <p style="color: var(--color-text-muted); font-size: 0.7rem; margin: 0 0 4px 0; text-transform: uppercase;">Verification</p>
+            <p style="color: #34d399; font-weight: 600; margin: 0; display: flex; align-items: center; gap: 6px;">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="20 6 9 17 4 12"/></svg>
+              Automatic
+            </p>
+          </div>
+        </div>
+        
+        <div style="padding: 12px; background: rgba(52, 211, 153, 0.1); border-radius: 8px; border: 1px solid rgba(52, 211, 153, 0.2);">
+          <p style="color: #34d399; font-size: 0.8rem; margin: 0;">
+            <strong>✓ How it works:</strong> Users must watch the video for the required duration. Our system automatically tracks watch time and verifies completion. No manual review needed.
+          </p>
+        </div>
+      </div>
+      
+      <!-- Hidden fields for auto-verification -->
+      <%= f.hidden_field :proof_required, value: false %>
+      <%= f.hidden_field :manual_approval, value: false %>
+      <%= f.hidden_field :verification_method, value: 'auto_video' %>
+    </div>
+    
+  <% else %>
+    <!-- Manual Verification Options for Other Task Types -->
+    <div class="form-group">
+      <label class="form-label">Proof Required</label>
+      <div style="display: flex; gap: var(--space-3); margin-top: var(--space-2);">
+        <label class="toggle-card <%= 'selected' if @proof_required != false %>">
+          <input type="radio" name="proof_required" value="true" <%= 'checked' if @proof_required != false %> onchange="document.getElementById('proof_type_section').style.display='block'">
+          <div class="toggle-card-content"><span>Yes</span></div>
+        </label>
+        <label class="toggle-card <%= 'selected' if @proof_required == false %>">
+          <input type="radio" name="proof_required" value="false" <%= 'checked' if @proof_required == false %> onchange="document.getElementById('proof_type_section').style.display='none'">
+          <div class="toggle-card-content"><span>No</span></div>
+        </label>
+      </div>
+    </div>
+    <div id="proof_type_section" class="form-group" style="<%= 'display:none;' if @proof_required == false %>">
+      <label class="form-label">Proof Type</label>
+      <select name="proof_type" class="form-input">
+        <option value="screenshot" <%= 'selected' if @proof_type == 'screenshot' %>>Screenshot</option>
+        <option value="username" <%= 'selected' if @proof_type == 'username' %>>Username / Profile Link</option>
+        <option value="link" <%= 'selected' if @proof_type == 'link' %>>Share/Comment Link</option>
+      </select>
+    </div>
+    <div class="form-group">
+      <div style="display: flex; justify-content: space-between; align-items: center; padding: var(--space-4); background: var(--color-bg-alt); border-radius: var(--radius-lg);">
+        <div>
+          <p style="color: var(--color-text-main); font-weight: 500; margin: 0;">Manual Approval</p>
+          <p style="color: var(--color-text-muted); font-size: 0.8rem; margin: 4px 0 0 0;">Review each submission manually</p>
+        </div>
+        <label class="toggle-switch">
+          <input type="checkbox" name="manual_approval" value="true" <%= 'checked' if @manual_approval %>>
+          <span class="toggle-slider"></span>
+        </label>
+      </div>
+    </div>
+  <% end %>
+  
+  <div style="margin-top: var(--space-6); padding: var(--space-4); background: linear-gradient(135deg, rgba(52, 211, 153, 0.1), rgba(59, 130, 246, 0.1)); border-radius: var(--radius-lg); text-align: center;">
+    <p style="color: #34d399; font-weight: 600; margin: 0;">✓ Campaign Ready!</p>
+    <p style="color: var(--color-text-muted); font-size: 0.85rem; margin: 4px 0 0 0;">Click "Create Campaign" to launch</p>
+  </div>
+  
+  <div style="margin-top: var(--space-6); display: flex; justify-content: space-between;">
+    <%= link_to previous_wizard_path, class: "btn btn-outline" do %><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M19 12H5M12 19l-7-7 7-7"/></svg> Back<% end %>
+    <button type="submit" class="btn btn-primary" style="background: #34d399; border-color: #34d399;"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="20 6 9 17 4 12"/></svg> Create Campaign</button>
+  </div>
+<% end %>
+
+<style>
+  .toggle-card { flex: 1; padding: var(--space-3); background: var(--color-surface); border: 2px solid var(--color-border); border-radius: var(--radius-lg); cursor: pointer; text-align: center; }
+  .toggle-card input { display: none; }
+  .toggle-card.selected { border-color: var(--color-primary); background: rgba(59, 130, 246, 0.1); }
+  .toggle-switch { position: relative; width: 48px; height: 26px; }
+  .toggle-switch input { opacity: 0; width: 0; height: 0; }
+  .toggle-slider { position: absolute; cursor: pointer; inset: 0; background: var(--color-border); border-radius: 26px; transition: 0.3s; }
+  .toggle-slider:before { position: absolute; content: ""; height: 20px; width: 20px; left: 3px; bottom: 3px; background: white; border-radius: 50%; transition: 0.3s; }
+  .toggle-switch input:checked + .toggle-slider { background: var(--color-primary); }
+  .toggle-switch input:checked + .toggle-slider:before { transform: translateX(22px); }
+</style>
+<% end %>

@@ -1,0 +1,14 @@
+<!-- Age Distribution - Live Update Target -->
+<div id="age_distribution" class="space-y-4">
+  <% age_data.each do |age| %>
+    <div>
+      <div class="flex justify-between mb-2">
+        <span class="text-sm text-white"><%= age[:range] %></span>
+        <span class="text-sm text-[#fbbf24] font-medium"><%= age[:percentage] %>%</span>
+      </div>
+      <div class="progress-bar h-2.5">
+        <div class="progress-fill" style="width: <%= age[:percentage] %>%; background: <%= age[:color] %>;"></div>
+      </div>
+    </div>
+  <% end %>
+</div>

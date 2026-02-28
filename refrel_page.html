@@ -1,0 +1,135 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Referral Program - Invite & Earn</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    
+  
+</head>
+<body class="min-h-screen text-white antialiased">
+    <div class="noise-overlay"></div>
+    
+    <!-- Background Glows -->
+   
+
+    <!-- Navigation -->
+  
+
+    <!-- Main Content -->
+    <main class="relative z-10 pt-32 pb-20 px-6">
+        <div class="max-w-7xl mx-auto">
+            
+            <!-- Hero Section -->
+            <div class="text-center mb-16">
+                <div class="inline-flex items-center gap-2 bg-primary/10 border border-primary/20 rounded-full px-4 py-1.5 mb-6">
+                    <i data-lucide="sparkles" class="w-4 h-4 text-primary"></i>
+                    <span class="text-xs font-bold text-primary uppercase tracking-wider">Level 2 Referrer</span>
+                </div>
+                
+                <h1 class="text-4xl md:text-6xl font-bold tracking-tight mb-4">
+                    Invite Friends.<br>
+                    <span class="gradient-text">Earn Unlimited.</span>
+                </h1>
+                
+                <p class="text-secondary text-lg max-w-xl mx-auto">
+                    Get <span class="text-main font-semibold">PKR 1,000</span> for every friend who completes their KYC verification.
+                </p>
+            </div>
+
+            <!-- Referral Code & Stats Section -->
+            <div class="grid lg:grid-cols-12 gap-8 mb-12">
+                
+                <!-- Code Section (Left) -->
+                <div class="lg:col-span-5">
+                    <div class="code-display rounded-2xl p-8 h-full flex flex-col justify-between glow-primary relative overflow-hidden">
+                        <!-- Decorative Element -->
+                        <div class="absolute top-0 right-0 w-32 h-32 bg-primary/10 rounded-full blur-2xl"></div>
+                        
+                        <div>
+                            <div class="flex items-center gap-2 mb-6">
+                                <div class="w-8 h-8 rounded-full bg-primary/20 flex items-center justify-center">
+                                    <i data-lucide="link" class="w-4 h-4 text-primary"></i>
+                                </div>
+                                <span class="text-sm font-medium text-secondary">Your Unique Link</span>
+                            </div>
+                            
+                            <div class="bg-bg/50 rounded-xl p-4 border border-white/5 mb-4">
+                                <p class="text-xs text-muted mb-1 truncate">https://app.domain.com/ref/KING1245</p>
+                            </div>
+                        </div>
+
+                        <div class="mt-6">
+                            <div class="flex items-center justify-between mb-3">
+                                <span class="text-xs text-muted uppercase tracking-wide">Referral Code</span>
+                                <span class="text-xs text-accent">PKR 1,000 per invite</span>
+                            </div>
+                            <div class="flex items-center gap-3">
+                                <div class="flex-1 bg-black/30 rounded-lg px-5 py-3.5 border border-white/5 flex items-center justify-center">
+                                    <h2 class="text-2xl font-bold tracking-[0.2em] text-main" id="referralCode">KING1245</h2>
+                                </div>
+                                <button onclick="copyCode()" class="btn-primary p-3.5 rounded-lg hover:scale-105 transition-transform">
+                                    <i data-lucide="copy" class="w-5 h-5" id="copyIcon"></i>
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Stats Section (Right) -->
+                <div class="lg:col-span-7 grid sm:grid-cols-3 gap-4">
+                    <!-- Stat 1 -->
+                 
+                    <!-- Stat 2 -->
+                 
+                    
+                    <!-- Stat 3 -->
+                 
+                </div>
+            </div>
+
+            <!-- How It Works -->
+            <div class="glass-panel rounded-2xl p-6 mb-8">
+                <div class="flex items-center gap-3 mb-6 px-2">
+                    <i data-lucide="rocket" class="w-5 h-5 text-primary"></i>
+                    <h3 class="text-sm font-semibold text-main uppercase tracking-wide">How It Works</h3>
+                </div>
+                
+                <div class="grid md:grid-cols-3 gap-px bg-border rounded-xl overflow-hidden">
+                    <!-- Step 1 -->
+                    <div class="bg-surface-alt p-6 flex items-start gap-4 hover:bg-surface transition-colors">
+                        <div class="w-8 h-8 rounded-full bg-primary/20 flex items-center justify-center flex-shrink-0 text-sm font-bold text-primary">1</div>
+                        <div>
+                            <h4 class="text-main font-medium mb-1">Share Your Link</h4>
+                            <p class="text-xs text-secondary">Send your unique link to friends via social media or direct message.</p>
+                        </div>
+                    </div>
+                    
+                    <!-- Step 2 -->
+                    <div class="bg-surface-alt p-6 flex items-start gap-4 hover:bg-surface transition-colors">
+                        <div class="w-8 h-8 rounded-full bg-accent/20 flex items-center justify-center flex-shrink-0 text-sm font-bold text-accent">2</div>
+                        <div>
+                            <h4 class="text-main font-medium mb-1">Friend Verifies</h4>
+                            <p class="text-xs text-secondary">They sign up and complete the full KYC verification process.</p>
+                        </div>
+                    </div>
+                    
+                    <!-- Step 3 -->
+                    <div class="bg-surface-alt p-6 flex items-start gap-4 hover:bg-surface transition-colors">
+                        <div class="w-8 h-8 rounded-full bg-info/20 flex items-center justify-center flex-shrink-0 text-sm font-bold text-info">3</div>
+                        <div>
+                            <h4 class="text-main font-medium mb-1">Get Rewarded</h4>
+                            <p class="text-xs text-secondary">You both receive PKR 1,000 directly to your wallet balance.</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+    </main>
+
+   
+</body>
+</html>

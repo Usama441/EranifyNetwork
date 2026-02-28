@@ -1,0 +1,237 @@
+<%= render layout: 'wizard_layout' do %>
+<h2 style="font-size: 1.25rem; font-weight: 600; color: var(--color-text-main); margin: 0 0 var(--space-2) 0;">Select Platform</h2>
+<p style="color: var(--color-text-muted); font-size: 0.875rem; margin: 0 0 var(--space-6) 0;">Choose the platform where you want users to engage with your content.</p>
+
+<%= form_with url: wizard_path, method: :patch do |f| %>
+    <div class="platform-grid">
+        <label class="platform-card <%= 'selected' if @platform == 'instagram' %>">
+            <input type="radio" name="platform" value="instagram" <%= 'checked' if @platform == 'instagram' %> required>
+            <div class="platform-icon" style="background: linear-gradient(45deg, #f09433, #e6683c, #dc2743, #cc2366, #bc1888);">
+                <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2"><rect x="2" y="2" width="20" height="20" rx="5"/><path d="M16 11.37A4 4 0 1112.63 8a4 4 0 013.37 3.37z"/><line x1="17.5" y1="6.5" x2="17.51" y2="6.5"/></svg>
+            </div>
+            <span class="platform-name">Instagram</span>
+            <span class="platform-desc">Photos, Reels, Stories</span>
+        </label>
+        <label class="platform-card <%= 'selected' if @platform == 'tiktok' %>">
+            <input type="radio" name="platform" value="tiktok" <%= 'checked' if @platform == 'tiktok' %>>
+            <div class="platform-icon" style="background: #000;">
+                <svg width="24" height="24" viewBox="0 0 24 24" fill="white"><path d="M19.59 6.69a4.83 4.83 0 01-3.77-4.25V2h-3.45v13.67a2.89 2.89 0 01-5.2 1.74 2.89 2.89 0 012.31-4.64 2.93 2.93 0 01.88.13V9.4a6.84 6.84 0 00-1-.05A6.33 6.33 0 005 20.1a6.34 6.34 0 0010.86-4.43v-7a8.16 8.16 0 004.77 1.52v-3.4a4.85 4.85 0 01-1-.1z"/></svg>
+            </div>
+            <span class="platform-name">TikTok</span>
+            <span class="platform-desc">Short-form videos</span>
+        </label>
+        <label class="platform-card <%= 'selected' if @platform == 'youtube' %>">
+            <input type="radio" name="platform" value="youtube" <%= 'checked' if @platform == 'youtube' %>>
+            <div class="platform-icon" style="background: #FF0000;">
+                <svg width="24" height="24" viewBox="0 0 24 24" fill="white"><path d="M23.498 6.186a3.016 3.016 0 00-2.122-2.136C19.505 3.545 12 3.545 12 3.545s-7.505 0-9.377.505A3.017 3.017 0 00.502 6.186C0 8.07 0 12 0 12s0 3.93.502 5.814a3.016 3.016 0 002.122 2.136c1.871.505 9.376.505 9.376.505s7.505 0 9.377-.505a3.015 3.015 0 002.122-2.136C24 15.93 24 12 24 12s0-3.93-.502-5.814zM9.545 15.568V8.432L15.818 12l-6.273 3.568z"/></svg>
+            </div>
+            <span class="platform-name">YouTube</span>
+            <span class="platform-desc">Videos, Shorts</span>
+        </label>
+        <label class="platform-card <%= 'selected' if @platform == 'facebook' %>">
+            <input type="radio" name="platform" value="facebook" <%= 'checked' if @platform == 'facebook' %>>
+            <div class="platform-icon" style="background: #1877F2;">
+                <svg width="24" height="24" viewBox="0 0 24 24" fill="white"><path d="M24 12.073c0-6.627-5.373-12-12-12s-12 5.373-12 12c0 5.99 4.388 10.954 10.125 11.854v-8.385H7.078v-3.47h3.047V9.43c0-3.007 1.792-4.669 4.533-4.669 1.312 0 2.686.235 2.686.235v2.953H15.83c-1.491 0-1.956.925-1.956 1.874v2.25h3.328l-.532 3.47h-2.796v8.385C19.612 23.027 24 18.062 24 12.073z"/></svg>
+            </div>
+            <span class="platform-name">Facebook</span>
+            <span class="platform-desc">Posts, Pages</span>
+        </label>
+        <label class="platform-card <%= 'selected' if @platform == 'twitter' %>">
+            <input type="radio" name="platform" value="twitter" <%= 'checked' if @platform == 'twitter' %>>
+            <div class="platform-icon" style="background: #000;">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="white"><path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z"/></svg>
+            </div>
+            <span class="platform-name">X (Twitter)</span>
+            <span class="platform-desc">Posts, Retweets</span>
+        </label>
+        <label class="platform-card <%= 'selected' if @platform == 'linkedin' %>">
+            <input type="radio" name="platform" value="linkedin" <%= 'checked' if @platform == 'linkedin' %>>
+            <div class="platform-icon" style="background: #0A66C2;">
+                <svg width="24" height="24" viewBox="0 0 24 24" fill="white"><path d="M20.447 20.452h-3.554v-5.569c0-1.328-.027-3.037-1.852-3.037-1.853 0-2.136 1.445-2.136 2.939v5.667H9.351V9h3.414v1.561h.046c.477-.9 1.637-1.85 3.37-1.85 3.601 0 4.267 2.37 4.267 5.455v6.286zM5.337 7.433c-1.144 0-2.063-.926-2.063-2.065 0-1.138.92-2.063 2.063-2.063 1.14 0 2.064.925 2.064 2.063 0 1.139-.925 2.065-2.064 2.065zm1.782 13.019H3.555V9h3.564v11.452zM22.225 0H1.771C.792 0 0 .774 0 1.729v20.542C0 23.227.792 24 1.771 24h20.451C23.2 24 24 23.227 24 22.271V1.729C24 .774 23.2 0 22.222 0h.003z"/></svg>
+            </div>
+            <span class="platform-name">LinkedIn</span>
+            <span class="platform-desc">Professional</span>
+        </label>
+        <label class="platform-card <%= 'selected' if @platform == 'website' %>">
+            <input type="radio" name="platform" value="website" <%= 'checked' if @platform == 'website' %>>
+            <div class="platform-icon" style="background: linear-gradient(135deg, #3b82f6, #8b5cf6);">
+                <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2"><circle cx="12" cy="12" r="10"/><line x1="2" y1="12" x2="22" y2="12"/><path d="M12 2a15.3 15.3 0 014 10 15.3 15.3 0 01-4 10 15.3 15.3 0 01-4-10 15.3 15.3 0 014-10z"/></svg>
+            </div>
+            <span class="platform-name">Website</span>
+            <span class="platform-desc">Your website</span>
+        </label>
+        <label class="platform-card <%= 'selected' if @platform == 'android' %>">
+            <input type="radio" name="platform" value="android" <%= 'checked' if @platform == 'android' %>>
+            <div class="platform-icon" style="background: #3DDC84;">
+                <svg width="24" height="24" viewBox="0 0 24 24" fill="white"><path d="M17.523 15.341a.857.857 0 01-.857.857h-.341a.857.857 0 01-.857-.857v-5.143a.857.857 0 01.857-.857h.341a.857.857 0 01.857.857v5.143zm-9.791 0a.857.857 0 01-.857.857h-.341a.857.857 0 01-.857-.857v-5.143a.857.857 0 01.857-.857h.341a.857.857 0 01.857.857v5.143zm9.058-9.09l1.513-2.626a.341.341 0 00-.592-.34l-1.534 2.66a9.257 9.257 0 00-7.677 0L6.966 3.285a.341.341 0 00-.592.34l1.513 2.626A8.571 8.571 0 003 13.713h18a8.571 8.571 0 00-5.21-7.462z"/></svg>
+            </div>
+            <span class="platform-name">Android</span>
+            <span class="platform-desc">Play Store</span>
+        </label>
+        <label class="platform-card <%= 'selected' if @platform == 'ios' %>">
+            <input type="radio" name="platform" value="ios" <%= 'checked' if @platform == 'ios' %>>
+            <div class="platform-icon" style="background: linear-gradient(135deg, #555, #000);">
+                <svg width="24" height="24" viewBox="0 0 24 24" fill="white"><path d="M18.71 19.5c-.83 1.24-1.71 2.45-3.05 2.47-1.34.03-1.77-.79-3.29-.79-1.53 0-2 .77-3.27.82-1.31.05-2.3-1.32-3.14-2.53C4.25 17 2.94 12.45 4.7 9.39c.87-1.52 2.43-2.48 4.12-2.51 1.28-.02 2.5.87 3.29.87.78 0 2.26-1.07 3.81-.91.65.03 2.47.26 3.64 1.98-.09.06-2.17 1.28-2.15 3.81.03 3.02 2.65 4.03 2.68 4.04-.03.07-.42 1.44-1.38 2.83M13 3.5c.73-.83 1.94-1.46 2.94-1.5.13 1.17-.34 2.35-1.04 3.19-.69.85-1.83 1.51-2.95 1.42-.15-1.15.41-2.35 1.05-3.11z"/></svg>
+            </div>
+            <span class="platform-name">iOS</span>
+            <span class="platform-desc">App Store</span>
+        </label>
+        <label class="platform-card <%= 'selected' if @platform == 'google_maps' %>">
+            <input type="radio" name="platform" value="google_maps" <%= 'checked' if @platform == 'google_maps' %>>
+            <div class="platform-icon" style="background: #34A853;">
+                <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0118 0z"/><circle cx="12" cy="10" r="3"/></svg>
+            </div>
+            <span class="platform-name">Google Maps</span>
+            <span class="platform-desc">Reviews</span>
+        </label>
+    </div>
+    <div style="margin-top: var(--space-6); display: flex; justify-content: flex-end;">
+        <button type="submit" class="btn btn-primary">Continue <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12h14M12 5l7 7-7 7"/></svg></button>
+    </div>
+<% end %>
+
+<!-- Help Section - Task Guide & Rate List -->
+<div style="margin-top: var(--space-8); display: grid; grid-template-columns: 1fr 1fr; gap: var(--space-6);">
+    <%= render 'task_guide' %>
+    <%= render 'points_rate_list' %>
+</div>
+
+<style>
+    .platform-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(160px, 1fr)); gap: var(--space-4); }
+    .platform-card { display: flex; flex-direction: column; align-items: center; padding: var(--space-4); background: rgba(255,255,255,0.02); border: 2px solid var(--color-border); border-radius: var(--radius-xl); cursor: pointer; transition: all 0.2s ease; }
+    .platform-card input { display: none; }
+    .platform-card:hover { border-color: var(--color-primary); background: rgba(59,130,246,0.05); }
+    .platform-card.selected { border-color: var(--color-primary); background: rgba(59,130,246,0.1); }
+    .platform-icon { width: 56px; height: 56px; border-radius: 14px; display: flex; align-items: center; justify-content: center; margin-bottom: var(--space-3); }
+    .platform-name { font-size: 0.95rem; font-weight: 600; color: var(--color-text-main); margin-bottom: 2px; }
+    .platform-desc { font-size: 0.75rem; color: var(--color-text-muted); }
+</style>
+
+<script>
+(function() {
+    // Platform data for preview updates
+    const PLATFORM_DATA = {
+        youtube: { name: 'YouTube', gradient: '#FF0000', icon: '<svg width="18" height="18" viewBox="0 0 24 24" fill="white"><path d="M23.498 6.186a3.016 3.016 0 0 0-2.122-2.136C19.505 3.545 12 3.545 12 3.545s-7.505 0-9.377.505A3.017 3.017 0 0 0 .502 6.186C0 8.07 0 12 0 12s0 3.93.502 5.814a3.016 3.016 0 0 0 2.122 2.136c1.871.505 9.376.505 9.376.505s7.505 0 9.377-.505a3.015 3.015 0 0 0 2.122-2.136C24 15.93 24 12 24 12s0-3.93-.502-5.814zM9.545 15.568V8.432L15.818 12l-6.273 3.568z"/></svg>' },
+        instagram: { name: 'Instagram', gradient: 'linear-gradient(45deg, #f09433, #e6683c, #dc2743, #cc2366, #bc1888)', icon: '<svg width="18" height="18" viewBox="0 0 24 24" fill="white"><path d="M12 2.163c3.204 0 3.584.012 4.85.07 3.252.148 4.771 1.691 4.919 4.919.058 1.265.069 1.645.069 4.849 0 3.205-.012 3.584-.069 4.849-.149 3.225-1.664 4.771-4.919 4.919-1.266.058-1.644.07-4.85.07-3.204 0-3.584-.012-4.849-.07-3.26-.149-4.771-1.699-4.919-4.92-.058-1.265-.07-1.644-.07-4.849 0-3.204.013-3.583.07-4.849.149-3.227 1.664-4.771 4.919-4.919 1.266-.057 1.645-.069 4.849-.069zm0-2.163c-3.259 0-3.667.014-4.947.072-4.358.2-6.78 2.618-6.98 6.98-.059 1.281-.073 1.689-.073 4.948 0 3.259.014 3.668.072 4.948.2 4.358 2.618 6.78 6.98 6.98 1.281.058 1.689.072 4.948.072 3.259 0 3.668-.014 4.948-.072 4.354-.2 6.782-2.618 6.979-6.98.059-1.28.073-1.689.073-4.948 0-3.259-.014-3.667-.072-4.947-.196-4.354-2.617-6.78-6.979-6.98-1.281-.059-1.69-.073-4.949-.073zm0 5.838c-3.403 0-6.162 2.759-6.162 6.162s2.759 6.163 6.162 6.163 6.162-2.759 6.162-6.163c0-3.403-2.759-6.162-6.162-6.162zm0 10.162c-2.209 0-4-1.79-4-4 0-2.209 1.791-4 4-4s4 1.791 4 4c0 2.21-1.791 4-4 4zm6.406-11.845c-.796 0-1.441.645-1.441 1.44s.645 1.44 1.441 1.44c.795 0 1.439-.645 1.439-1.44s-.644-1.44-1.439-1.44z"/></svg>' },
+        tiktok: { name: 'TikTok', gradient: 'linear-gradient(135deg, #69C9D0, #EE1D52)', icon: '<svg width="18" height="18" viewBox="0 0 24 24" fill="white"><path d="M19.59 6.69a4.83 4.83 0 0 1-3.77-4.25V2h-3.45v13.67a2.89 2.89 0 0 1-5.2 1.74 2.89 2.89 0 0 1 2.31-4.64 2.93 2.93 0 0 1 .88.13V9.4a6.84 6.84 0 0 0-1-.05A6.33 6.33 0 0 0 5 20.1a6.34 6.34 0 0 0 10.86-4.43v-7a8.16 8.16 0 0 0 4.77 1.52v-3.4a4.85 4.85 0 0 1-1-.1z"/></svg>' },
+        facebook: { name: 'Facebook', gradient: '#1877F2', icon: '<svg width="18" height="18" viewBox="0 0 24 24" fill="white"><path d="M24 12.073c0-6.627-5.373-12-12-12s-12 5.373-12 12c0 5.99 4.388 10.954 10.125 11.854v-8.385H7.078v-3.47h3.047V9.43c0-3.007 1.792-4.669 4.533-4.669 1.312 0 2.686.235 2.686.235v2.953H15.83c-1.491 0-1.956.925-1.956 1.874v2.25h3.328l-.532 3.47h-2.796v8.385C19.612 23.027 24 18.062 24 12.073z"/></svg>' },
+        twitter: { name: 'X (Twitter)', gradient: '#000', icon: '<svg width="16" height="16" viewBox="0 0 24 24" fill="white"><path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z"/></svg>' },
+        linkedin: { name: 'LinkedIn', gradient: '#0A66C2', icon: '<svg width="18" height="18" viewBox="0 0 24 24" fill="white"><path d="M20.447 20.452h-3.554v-5.569c0-1.328-.027-3.037-1.852-3.037-1.853 0-2.136 1.445-2.136 2.939v5.667H9.351V9h3.414v1.561h.046c.477-.9 1.637-1.85 3.37-1.85 3.601 0 4.267 2.37 4.267 5.455v6.286zM5.337 7.433c-1.144 0-2.063-.926-2.063-2.065 0-1.138.92-2.063 2.063-2.063 1.14 0 2.064.925 2.064 2.063 0 1.139-.925 2.065-2.064 2.065zm1.782 13.019H3.555V9h3.564v11.452zM22.225 0H1.771C.792 0 0 .774 0 1.729v20.542C0 23.227.792 24 1.771 24h20.451C23.2 24 24 23.227 24 22.271V1.729C24 .774 23.2 0 22.222 0h.003z"/></svg>' },
+        website: { name: 'Website', gradient: 'linear-gradient(135deg, #6366F1, #4F46E5)', icon: '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2"><circle cx="12" cy="12" r="10"/><line x1="2" y1="12" x2="22" y2="12"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></svg>' },
+        android: { name: 'Android', gradient: '#3DDC84', icon: '<svg width="18" height="18" viewBox="0 0 24 24" fill="white"><path d="M17.523 15.341a.857.857 0 0 1-.857.857h-.341a.857.857 0 0 1-.857-.857v-5.143a.857.857 0 0 1 .857-.857h.341a.857.857 0 0 1 .857.857v5.143zm-9.791 0a.857.857 0 0 1-.857.857h-.341a.857.857 0 0 1-.857-.857v-5.143a.857.857 0 0 1 .857-.857h.341a.857.857 0 0 1 .857.857v5.143zm9.058-9.09l1.513-2.626a.341.341 0 0 0-.592-.34l-1.534 2.66a9.257 9.257 0 0 0-7.677 0L6.966 3.285a.341.341 0 0 0-.592.34l1.513 2.626A8.571 8.571 0 0 0 3 13.713h18a8.571 8.571 0 0 0-5.21-7.462z"/></svg>' },
+        ios: { name: 'iOS', gradient: 'linear-gradient(135deg, #555, #000)', icon: '<svg width="18" height="18" viewBox="0 0 24 24" fill="white"><path d="M18.71 19.5c-.83 1.24-1.71 2.45-3.05 2.47-1.34.03-1.77-.79-3.29-.79-1.53 0-2 .77-3.27.82-1.31.05-2.3-1.32-3.14-2.53C4.25 17 2.94 12.45 4.7 9.39c.87-1.52 2.43-2.48 4.12-2.51 1.28-.02 2.5.87 3.29.87.78 0 2.26-1.07 3.81-.91.65.03 2.47.26 3.64 1.98-.09.06-2.17 1.28-2.15 3.81.03 3.02 2.65 4.03 2.68 4.04-.03.07-.42 1.44-1.38 2.83M13 3.5c.73-.83 1.94-1.46 2.94-1.5.13 1.17-.34 2.35-1.04 3.19-.69.85-1.83 1.51-2.95 1.42-.15-1.15.41-2.35 1.05-3.11z"/></svg>' },
+        google_maps: { name: 'Google Maps', gradient: '#34A853', icon: '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg>' }
+    };
+    
+    // Function to update preview card immediately
+    function updatePreviewIcon(platform) {
+        console.log('Updating preview for platform:', platform);
+        const data = PLATFORM_DATA[platform];
+        if (!data) return;
+        
+        // Update platform icon container
+        const iconContainer = document.getElementById('summary_platform_icon');
+        if (iconContainer) {
+            const innerDiv = iconContainer.querySelector('div');
+            if (innerDiv) {
+                innerDiv.style.background = data.gradient;
+                const span = innerDiv.querySelector('span');
+                if (span) {
+                    span.innerHTML = data.icon;
+                }
+            }
+        }
+        
+        // Update platform name
+        const platformNameEl = document.getElementById('summary_platform');
+        if (platformNameEl) {
+            // Find the text node after the dot
+            platformNameEl.childNodes.forEach(node => {
+                if (node.nodeType === Node.TEXT_NODE) {
+                    node.textContent = data.name;
+                }
+            });
+        }
+        
+        // Also update the category tag in the banner
+        const categoryTag = document.querySelector('.summary-banner > div:last-child');
+        if (categoryTag) {
+            categoryTag.textContent = data.name;
+        }
+    }
+    
+    // Function to mark form as changed for exit confirmation
+    function markFormAsChanged() {
+        // Find the exit confirmation controller and set hasUnsavedChanges
+        const exitControllerEl = document.querySelector('[data-controller="exit-confirmation"]');
+        if (exitControllerEl) {
+            // Dispatch a custom event that the controller can listen to
+            document.dispatchEvent(new CustomEvent('form:changed'));
+        }
+        
+        // Also trigger input event on the radio button for the exit controller
+        const radios = document.querySelectorAll('input[name="platform"]');
+        radios.forEach(radio => {
+            radio.dispatchEvent(new Event('change', { bubbles: true }));
+        });
+    }
+    
+    function initPlatformCards() {
+        const platformCards = document.querySelectorAll('.platform-card');
+        
+        if (platformCards.length === 0) {
+            console.log('No platform cards found');
+            return;
+        }
+        
+        console.log('Found', platformCards.length, 'platform cards');
+        
+        platformCards.forEach(card => {
+            // Set initial state
+            const radio = card.querySelector('input[type="radio"]');
+            if (radio && radio.checked) {
+                card.classList.add('selected');
+                updatePreviewIcon(radio.value);
+            }
+        });
+        
+        // Add click handlers
+        platformCards.forEach(card => {
+            card.addEventListener('click', function(e) {
+                // Prevent default label behavior
+                e.preventDefault();
+                
+                const radio = this.querySelector('input[type="radio"]');
+                if (!radio) return;
+                
+                // Remove selected from all
+                platformCards.forEach(c => c.classList.remove('selected'));
+                
+                // Add selected to clicked
+                this.classList.add('selected');
+                
+                // Check the radio
+                radio.checked = true;
+                
+                // Update preview icon IMMEDIATELY
+                updatePreviewIcon(radio.value);
+                
+                // Mark form as changed for exit confirmation
+                markFormAsChanged();
+                
+                console.log('Platform selected:', radio.value);
+            });
+        });
+    }
+    
+    // Run on various load events
+    if (document.readyState === 'loading') {
+        document.addEventListener('DOMContentLoaded', initPlatformCards);
+    } else {
+        initPlatformCards();
+    }
+    document.addEventListener('turbo:load', initPlatformCards);
+    document.addEventListener('turbo:frame-load', initPlatformCards);
+})();
+</script>
+<% end %>

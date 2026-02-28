@@ -1,137 +1,64 @@
-<div class="dashboard-container">
-  <div class="dashboard-header">
-    <h1>Advertiser Dashboard</h1>
-    <p>Welcome back, <%= current_user.email %>!</p>
-  </div>
+<% content_for :page_title, 'Dashboard' %>
 
-  <div class="dashboard-stats">
-    <div class="stat-card">
-      <div class="stat-icon">📊</div>
-      <div class="stat-info">
-        <span class="stat-label">Total Campaigns</span>
-        <span class="stat-value">0</span>
-      </div>
-    </div>
-    <div class="stat-card">
-      <div class="stat-icon">👁️</div>
-      <div class="stat-info">
-        <span class="stat-label">Total Views</span>
-        <span class="stat-value">0</span>
-      </div>
-    </div>
-    <div class="stat-card">
-      <div class="stat-icon">💳</div>
-      <div class="stat-info">
-        <span class="stat-label">Points Balance</span>
-        <span class="stat-value">0</span>
-      </div>
-    </div>
-    <div class="stat-card">
-      <div class="stat-icon">✅</div>
-      <div class="stat-info">
-        <span class="stat-label">Completed Tasks</span>
-        <span class="stat-value">0</span>
-      </div>
-    </div>
-  </div>
+<!-- Real-time status indicator - works with turbo_stream_from -->
+<style>
+  .live-indicator {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 4px 12px;
+    background: rgba(52, 211, 153, 0.1);
+    border-radius: 20px;
+    font-size: 12px;
+    font-weight: 500;
+    color: #34d399;
+  }
+  .live-indicator::before {
+    content: '';
+    width: 8px;
+    height: 8px;
+    background: #34d399;
+    border-radius: 50%;
+    animation: pulse 2s infinite;
+  }
+  @keyframes pulse {
+    0%, 100% { opacity: 1; transform: scale(1); }
+    50% { opacity: 0.5; transform: scale(1.2); }
+  }
+</style>
 
-  <div class="dashboard-section">
-    <h2>Your Campaigns</h2>
-    <div class="campaigns-grid">
-      <div class="campaign-card">
-        <div class="campaign-info">
-          <h3>No campaigns yet</h3>
-          <p>Create your first campaign to start promoting</p>
-          <button class="btn btn-primary">Create Campaign</button>
-        </div>
-      </div>
-    </div>
-  </div>
-
-  <div class="dashboard-actions">
-    <%= button_to "Logout", destroy_user_session_path, method: :delete, class: "btn btn-outline" %>
+<div style="position: absolute; top: 16px; right: 16px; z-index: 100;">
+  <div class="live-indicator">
+    Live
   </div>
 </div>
 
-<style>
-  .dashboard-container {
-    min-height: 100vh;
-    background: var(--bg-body);
-    padding: 100px 20px 40px;
-  }
-  .dashboard-header {
-    max-width: 1200px;
-    margin: 0 auto 40px;
-    text-align: center;
-  }
-  .dashboard-header h1 {
-    font-size: 2rem;
-    margin-bottom: 8px;
-  }
-  .dashboard-header p {
-    color: var(--color-text-muted);
-  }
-  .dashboard-stats {
-    display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
-    gap: 20px;
-    max-width: 1200px;
-    margin: 0 auto 40px;
-  }
-  .stat-card {
-    background: var(--bg-card);
-    border: 1px solid var(--border-color);
-    border-radius: 16px;
-    padding: 24px;
-    display: flex;
-    align-items: center;
-    gap: 16px;
-  }
-  .stat-icon {
-    font-size: 2.5rem;
-  }
-  .stat-info {
-    display: flex;
-    flex-direction: column;
-  }
-  .stat-label {
-    font-size: 0.85rem;
-    color: var(--color-text-muted);
-  }
-  .stat-value {
-    font-size: 1.5rem;
-    font-weight: 700;
-    color: var(--color-accent);
-  }
-  .dashboard-section {
-    max-width: 1200px;
-    margin: 0 auto 40px;
-  }
-  .dashboard-section h2 {
-    margin-bottom: 20px;
-  }
-  .campaigns-grid {
-    display: grid;
-    gap: 16px;
-  }
-  .campaign-card {
-    background: var(--bg-card);
-    border: 1px solid var(--border-color);
-    border-radius: 12px;
-    padding: 20px;
-  }
-  .campaign-info h3 {
-    font-size: 1rem;
-    margin-bottom: 8px;
-  }
-  .campaign-info p {
-    color: var(--color-text-muted);
-    font-size: 0.9rem;
-    margin-bottom: 16px;
-  }
-  .dashboard-actions {
-    text-align: center;
-    max-width: 1200px;
-    margin: 0 auto;
-  }
-</style>
+<!-- Announcement Banner -->
+<div class="announcement" style="background: rgba(59, 130, 246, 0.1); border-color: #3b82f6;">
+    🚀 <strong style="color: var(--color-text-main)">New:</strong> Launch your first campaign and reach thousands of users today!
+</div>
+
+<!-- Stats Cards -->
+<%= render 'advertiser/shared/stats_cards', stats: @dashboard.stats %>
+
+<!-- Additional Dashboard Content -->
+<div class="bento-grid" style="margin-top: var(--space-4);">
+    <!-- Row 1: Large cards -->
+    <%= render partial: 'campaign_overview_card', locals: { campaign_stats: @dashboard.campaign_stats } %>
+    <%= render partial: 'performance_chart_card', locals: { performance: @dashboard.performance } %>
+    
+    <!-- Row 2: Small cards -->
+    <%= render partial: 'budget_card', locals: { budget: @dashboard.budget } %>
+    <%= render partial: 'quick_actions_card' %>
+    <%= render partial: 'audience_reach_card', locals: { audience: @dashboard.audience } %>
+    <%= render partial: 'conversion_rate_card', locals: { conversion: @dashboard.conversion } %>
+    
+    <!-- Row 3: Medium/Large cards -->
+    <%= render partial: 'recent_tasks_card', locals: { tasks: @dashboard.recent_tasks } %>
+    <%= render partial: 'top_campaigns_card', locals: { campaigns: @dashboard.top_campaigns } %>
+    
+    <!-- Row 4: Small cards -->
+    <%= render partial: 'pending_approvals_card', locals: { pending: @dashboard.pending } %>
+    <%= render partial: 'account_status_card', locals: { status: @dashboard.account_status } %>
+    <%= render partial: 'support_card', locals: { support: @dashboard.support } %>
+</div>

@@ -1,0 +1,344 @@
+<!-- Reports Page Content - Overview Only -->
+<div class="reports-page-content" data-controller="page-subscription" data-page-subscription-page-value="reports">
+  <!-- Page Header -->
+  <div class="mb-6 animate-fade-in">
+    <div class="flex flex-col md:flex-row md:items-center md:justify-between gap-4 mb-6">
+      <div class="flex items-center gap-4">
+        <div>
+          <h1 class="font-display text-2xl font-bold text-white mb-1">Performance Reports</h1>
+          <p class="text-[#6b7280] text-sm">Deep dive into your campaign analytics and insights.</p>
+        </div>
+        <%= render 'shared/live_indicator', page: 'reports' %>
+      </div>
+    </div>
+  </div>
+
+  <!-- Key Metrics Row -->
+  <div class="grid grid-cols-2 lg:grid-cols-4 gap-4 mb-6">
+    <div class="card p-5 animate-fade-in delay-100">
+      <div class="flex justify-between items-start mb-2">
+        <span class="text-[#6b7280] text-xs uppercase tracking-wider">Total Conversions</span>
+        <span class="text-[#34d399] text-xs font-medium bg-[#34d399]/10 px-2 py-0.5 rounded">+18.2%</span>
+      </div>
+      <p class="font-display text-2xl font-bold text-white mb-1">2,847</p>
+      <div class="sparkline">
+        <div class="sparkline-bar" style="height: 40%"></div>
+        <div class="sparkline-bar" style="height: 70%"></div>
+        <div class="sparkline-bar" style="height: 50%"></div>
+        <div class="sparkline-bar" style="height: 90%"></div>
+        <div class="sparkline-bar" style="height: 60%"></div>
+        <div class="sparkline-bar" style="height: 80%"></div>
+        <div class="sparkline-bar" style="height: 100%"></div>
+      </div>
+    </div>
+    <div class="card p-5 animate-fade-in delay-200">
+      <div class="flex justify-between items-start mb-2">
+        <span class="text-[#6b7280] text-xs uppercase tracking-wider">Cost Per Action</span>
+        <span class="text-[#ef4444] text-xs font-medium bg-[#ef4444]/10 px-2 py-0.5 rounded">+5.1%</span>
+      </div>
+      <p class="font-display text-2xl font-bold text-white mb-1">Rs. 12.50</p>
+      <div class="sparkline">
+        <div class="sparkline-bar bg-[#ef4444]" style="height: 80%"></div>
+        <div class="sparkline-bar bg-[#ef4444]" style="height: 60%"></div>
+        <div class="sparkline-bar bg-[#ef4444]" style="height: 70%"></div>
+        <div class="sparkline-bar bg-[#ef4444]" style="height: 50%"></div>
+        <div class="sparkline-bar bg-[#ef4444]" style="height: 90%"></div>
+        <div class="sparkline-bar bg-[#ef4444]" style="height: 65%"></div>
+        <div class="sparkline-bar bg-[#ef4444]" style="height: 75%"></div>
+      </div>
+    </div>
+    <div class="card p-5 animate-fade-in delay-300">
+      <div class="flex justify-between items-start mb-2">
+        <span class="text-[#6b7280] text-xs uppercase tracking-wider">Click Rate (CTR)</span>
+        <span class="text-[#34d399] text-xs font-medium bg-[#34d399]/10 px-2 py-0.5 rounded">+2.4%</span>
+      </div>
+      <p class="font-display text-2xl font-bold text-white mb-1">4.8%</p>
+      <div class="sparkline">
+        <div class="sparkline-bar bg-[#3b82f6]" style="height: 50%"></div>
+        <div class="sparkline-bar bg-[#3b82f6]" style="height: 65%"></div>
+        <div class="sparkline-bar bg-[#3b82f6]" style="height: 55%"></div>
+        <div class="sparkline-bar bg-[#3b82f6]" style="height: 80%"></div>
+        <div class="sparkline-bar bg-[#3b82f6]" style="height: 75%"></div>
+        <div class="sparkline-bar bg-[#3b82f6]" style="height: 90%"></div>
+        <div class="sparkline-bar bg-[#3b82f6]" style="height: 85%"></div>
+      </div>
+    </div>
+    <div class="card p-5 animate-fade-in delay-400">
+      <div class="flex justify-between items-start mb-2">
+        <span class="text-[#6b7280] text-xs uppercase tracking-wider">Total Spent</span>
+        <span class="text-[#fbbf24] text-xs font-medium bg-[#fbbf24]/10 px-2 py-0.5 rounded">0%</span>
+      </div>
+      <p class="font-display text-2xl font-bold text-white mb-1">Rs. 35.6K</p>
+      <p class="text-[#6b7280] text-xs">of Rs. 100K budget</p>
+    </div>
+  </div>
+
+  <!-- Charts Row -->
+  <div class="grid grid-cols-1 lg:grid-cols-3 gap-6 mb-6">
+    <!-- Main Chart -->
+    <div class="lg:col-span-2 card p-6">
+      <div class="flex justify-between items-center mb-4">
+        <h3 class="font-display text-lg font-semibold text-white">Traffic Overview</h3>
+        <div class="flex gap-2">
+          <button class="px-3 py-1 text-xs rounded-full bg-[#fbbf24] text-black">Weekly</button>
+          <button class="px-3 py-1 text-xs rounded-full bg-transparent text-[#6b7280] hover:bg-[#1a1c24]">Monthly</button>
+        </div>
+      </div>
+      <!-- Chart Area with animated bars -->
+      <div class="relative h-64 pt-4 border-l border-b border-[#262a36]" id="traffic-chart-container">
+        <!-- Y Axis Labels -->
+        <div class="absolute -left-12 top-0 h-full flex flex-col justify-between text-xs text-[#6b7280] py-2">
+          <span>5k</span><span>3k</span><span>1k</span><span>0</span>
+        </div>
+        <!-- Chart bars container -->
+        <div class="h-full flex items-end gap-2 px-2" id="traffic-chart"></div>
+      </div>
+    </div>
+
+    <!-- Funnel -->
+    <div class="card p-6">
+      <h3 class="font-display text-lg font-semibold text-white mb-4">Conversion Funnel</h3>
+      <div class="flex flex-col items-center space-y-2">
+        <div class="w-full bg-[#3b82f6] text-center py-3 rounded-lg text-white font-medium text-sm relative" style="clip-path: polygon(5% 0, 95% 0, 100% 100%, 0% 100%);">
+          Impressions <span class="opacity-75 text-xs ml-1">12,450</span>
+        </div>
+        <svg class="w-4 h-4 text-[#262a36]" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 14l-7 7m0 0l-7-7m7 7V3"/></svg>
+        
+        <div class="w-[90%] bg-[#8b5cf6] text-center py-3 rounded-lg text-white font-medium text-sm" style="clip-path: polygon(5% 0, 95% 0, 100% 100%, 0% 100%);">
+          Clicks <span class="opacity-75 text-xs ml-1">1,840</span>
+        </div>
+        <svg class="w-4 h-4 text-[#262a36]" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 14l-7 7m0 0l-7-7m7 7V3"/></svg>
+
+        <div class="w-[80%] bg-[#fbbf24] text-center py-3 rounded-lg text-black font-medium text-sm" style="clip-path: polygon(5% 0, 95% 0, 100% 100%, 0% 100%);">
+          Conversions <span class="opacity-75 text-xs ml-1">450</span>
+        </div>
+      </div>
+      <div class="mt-6 pt-4 border-t border-[#262a36]">
+        <div class="flex justify-between items-center text-sm mb-2">
+          <span class="text-[#6b7280]">Conversion Rate</span>
+          <span class="text-white font-bold">24.4%</span>
+        </div>
+        <div class="flex justify-between items-center text-sm">
+          <span class="text-[#6b7280]">Drop-off Rate</span>
+          <span class="text-[#ef4444] font-bold">75.6%</span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Goals & Geo Map -->
+  <div class="grid grid-cols-1 lg:grid-cols-2 gap-6 mb-6">
+    <!-- Goal Tracking -->
+    <div class="card p-6">
+      <h3 class="font-display text-lg font-semibold text-white mb-4">Monthly Goals</h3>
+      <div class="space-y-5">
+        <div>
+          <div class="flex justify-between mb-2">
+            <span class="text-sm text-white">YouTube Subscribers</span>
+            <span class="text-sm text-[#fbbf24] font-medium">850 / 1000</span>
+          </div>
+          <div class="progress-bar h-2.5">
+            <div class="progress-fill bg-[#ef4444]" style="width: 85%"></div>
+          </div>
+        </div>
+        <div>
+          <div class="flex justify-between mb-2">
+            <span class="text-sm text-white">Instagram Followers</span>
+            <span class="text-sm text-[#fbbf24] font-medium">420 / 500</span>
+          </div>
+          <div class="progress-bar h-2.5">
+            <div class="progress-fill bg-[#e1306c]" style="width: 84%"></div>
+          </div>
+        </div>
+        <div>
+          <div class="flex justify-between mb-2">
+            <span class="text-sm text-white">Website Clicks</span>
+            <span class="text-sm text-[#a8b2c1] font-medium">2,100 / 5000</span>
+          </div>
+          <div class="progress-bar h-2.5">
+            <div class="progress-fill bg-[#3b82f6]" style="width: 42%"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Top Cities - Pakistan -->
+    <div class="card p-6">
+      <h3 class="font-display text-lg font-semibold text-white mb-4">Top Cities</h3>
+      <div class="space-y-3">
+        <div class="flex items-center gap-3">
+          <div class="w-16 text-left text-sm text-[#a8b2c1]">Karachi</div>
+          <div class="flex-1">
+            <div class="progress-bar h-2.5">
+              <div class="progress-fill bg-[#34d399]" style="width: 42%"></div>
+            </div>
+          </div>
+          <span class="text-sm text-white font-medium w-12 text-right">42%</span>
+        </div>
+        <div class="flex items-center gap-3">
+          <div class="w-16 text-left text-sm text-[#a8b2c1]">Lahore</div>
+          <div class="flex-1">
+            <div class="progress-bar h-2.5">
+              <div class="progress-fill bg-[#fbbf24]" style="width: 28%"></div>
+            </div>
+          </div>
+          <span class="text-sm text-white font-medium w-12 text-right">28%</span>
+        </div>
+        <div class="flex items-center gap-3">
+          <div class="w-16 text-left text-sm text-[#a8b2c1]">Islamabad</div>
+          <div class="flex-1">
+            <div class="progress-bar h-2.5">
+              <div class="progress-fill bg-[#3b82f6]" style="width: 15%"></div>
+            </div>
+          </div>
+          <span class="text-sm text-white font-medium w-12 text-right">15%</span>
+        </div>
+        <div class="flex items-center gap-3">
+          <div class="w-16 text-left text-sm text-[#a8b2c1]">Faisalabad</div>
+          <div class="flex-1">
+            <div class="progress-bar h-2.5">
+              <div class="progress-fill bg-[#8b5cf6]" style="width: 10%"></div>
+            </div>
+          </div>
+          <span class="text-sm text-white font-medium w-12 text-right">10%</span>
+        </div>
+        <div class="flex items-center gap-3">
+          <div class="w-16 text-left text-sm text-[#a8b2c1]">Rawalpindi</div>
+          <div class="flex-1">
+            <div class="progress-bar h-2.5">
+              <div class="progress-fill bg-[#06b6d4]" style="width: 5%"></div>
+            </div>
+          </div>
+          <span class="text-sm text-white font-medium w-12 text-right">5%</span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Live Activity Feed -->
+  <div class="card p-6 animate-fade-in delay-500">
+    <div class="flex items-center justify-between mb-4">
+      <div class="flex items-center gap-2">
+        <div class="w-2 h-2 rounded-full bg-[#34d399] animate-pulse"></div>
+        <h3 class="font-display text-lg font-semibold text-white">Live Activity</h3>
+      </div>
+      <button class="text-[#a8b2c1] text-sm hover:text-white">View All</button>
+    </div>
+    <div class="space-y-3 max-h-64 overflow-y-auto custom-scroll pr-2" id="activity-feed">
+      <!-- Populated by JS -->
+    </div>
+  </div>
+</div>
+
+<script>
+  // Traffic Chart Data
+  var trafficData = [
+    { day: 'Mon', value: 2000 },
+    { day: 'Tue', value: 3250 },
+    { day: 'Wed', value: 2500 },
+    { day: 'Thu', value: 4250 },
+    { day: 'Fri', value: 3500 },
+    { day: 'Sat', value: 4500 },
+    { day: 'Sun', value: 3000 }
+  ];
+
+  // Activity Feed Data
+  var activities = [
+    { user: 'Ali K.', action: 'completed', task: 'YouTube Subscribe', time: '2 sec ago', location: 'Karachi, PK' },
+    { user: 'Sara M.', action: 'clicked', task: 'Instagram Profile', time: '15 sec ago', location: 'Lahore, PK' },
+    { user: 'Ahmed R.', action: 'started', task: 'Website Visit', time: '32 sec ago', location: 'Islamabad, PK' },
+    { user: 'Fatima Z.', action: 'completed', task: 'TikTok Like', time: '1 min ago', location: 'Faisalabad, PK' },
+    { user: 'Hassan M.', action: 'completed', task: 'Twitter Retweet', time: '2 min ago', location: 'Rawalpindi, PK' },
+  ];
+
+  // Render traffic chart with animation
+  function renderTrafficChart(data) {
+    var chartContainer = document.getElementById('traffic-chart');
+    if (!chartContainer) {
+      console.log('Traffic chart container not found');
+      return;
+    }
+    
+    var chartData = data || trafficData;
+    var maxVal = Math.max.apply(null, chartData.map(function(d) { return d.value; }));
+    
+    // Clear existing bars
+    chartContainer.innerHTML = '';
+    
+    // Create bars with animation
+    chartData.forEach(function(item, i) {
+
+      var barWrapper = document.createElement('div');
+      barWrapper.className = 'flex-1 flex flex-col items-center justify-end group';
+      barWrapper.style.height = '100%';
+      
+      var bar = document.createElement('div');
+      bar.className = 'w-full max-w-[40px] bg-gradient-to-t from-[#fbbf24] to-[#f59e0b] rounded-t-md cursor-pointer';
+      bar.style.height = '0%';
+
+      bar.style.transition = 'height 0.6s ease-out';
+      bar.style.minHeight = '4px';
+      
+      bar.title = item.day + ': ' + item.value.toLocaleString() + ' visitors';
+      
+      var label = document.createElement('span');
+      label.className = 'text-xs text-[#6b7280] mt-2 flex-shrink-0';
+      label.textContent = item.day;
+      
+      barWrapper.appendChild(bar);
+      barWrapper.appendChild(label);
+      chartContainer.appendChild(barWrapper);
+      
+      // Animate with staggered delay using closure
+      (function(bar, value, max) {
+        setTimeout(function() {
+          var heightPercent = (value / max) * 90; // 90% max to leave room for label
+          bar.style.height = heightPercent + '%';
+        }, 100 + (i * 80));
+      })(bar, item.value, maxVal);
+    });
+    
+    console.log('Traffic chart rendered with animation');
+  }
+
+  // Populate Activity Feed
+  function populateActivityFeed() {
+    var feed = document.getElementById('activity-feed');
+    if (!feed || feed.children.length > 0) return;
+
+    activities.forEach(function(a) {
+      var initials = a.user.split(' ').map(function(n) { return n[0]; }).join('');
+      var item = document.createElement('div');
+      item.className = 'flex items-center justify-between text-sm p-2 rounded hover:bg-[#0f1014] transition-colors';
+      item.innerHTML = '<div class="flex items-center gap-3">' +
+        '<div class="w-8 h-8 rounded-full bg-[#262a36] flex items-center justify-center text-[#a8b2c1] text-xs font-bold">' + initials + '</div>' +
+        '<div>' +
+        '<p class="text-white"><span class="font-medium">' + a.user + '</span> <span class="text-[#6b7280]">' + a.action + '</span> <span class="text-[#fbbf24]">' + a.task + '</span></p>' +
+        '<p class="text-[#6b7280] text-xs">' + a.location + '</p>' +
+        '</div></div>' +
+        '<span class="text-[#6b7280] text-xs whitespace-nowrap">' + a.time + '</span>';
+      feed.appendChild(item);
+    });
+  }
+
+  // Initialize
+  function initReportsPage() {
+    console.log('Initializing reports page...');
+    populateActivityFeed();
+    renderTrafficChart();
+  }
+
+  // Run on DOMContentLoaded
+  document.addEventListener('DOMContentLoaded', initReportsPage);
+  
+  // Run on turbo:load
+  document.addEventListener('turbo:load', initReportsPage);
+  
+  // Run on turbo:frame-load
+  document.addEventListener('turbo:frame-load', initReportsPage);
+  
+  // Run immediately if DOM is already ready
+  if (document.readyState === 'complete' || document.readyState === 'interactive') {
+    setTimeout(initReportsPage, 10);
+  }
+</script>

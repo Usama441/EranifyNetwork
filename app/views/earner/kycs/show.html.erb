@@ -1,0 +1,304 @@
+<div class="kyc-page">
+  <!-- Page Header -->
+  <div class="kyc-page-header">
+    <div class="header-content">
+      <h1>KYC Verification</h1>
+      <p>Complete your identity verification to unlock withdrawals</p>
+    </div>
+    <% if @kyc&.approved? %>
+      <div class="status-badge approved">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+        KYC Verified
+      </div>
+    <% elsif @kyc&.pending_review? %>
+      <div class="status-badge pending">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+        KYC Submitted
+      </div>
+    <% elsif @kyc&.rejected? %>
+      <div class="status-badge rejected">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z"/></svg>
+        KYC Rejected
+      </div>
+    <% elsif @kyc&.not_submitted? %>
+      <div class="status-badge draft">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"/></svg>
+        Draft - Incomplete
+      </div>
+    <% else %>
+      <div class="status-badge not-submitted">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/></svg>
+        Not Started
+      </div>
+    <% end %>
+  </div>
+
+  <!-- Main Content Area -->
+  <div class="kyc-main-content">
+    <% if @kyc.nil? %>
+      <!-- Not Started State -->
+      <div class="kyc-state-card">
+         <div class="text-center mb-12">
+                <h1 class="text-3xl lg:text-4xl font-medium tracking-tight mb-3", style ="color: white">
+                    Complete Your <span class="gradient-text">KYC Verification</span>
+                </h1>
+                <p class="text-secondary max-w-xl mx-auto">
+                    Complete all 4 steps to verify your identity. Your information is securely encrypted.
+                </p>
+            </div>
+        
+
+        <%= link_to new_earner_kyc_path, class: "btn-start" do %>
+          <span>Start Verification</span>
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M17 8l4 4m0 0l-4 4m4-4H3"/></svg>
+        <% end %>
+      </div>
+
+    <% elsif @kyc.approved? %>
+      <!-- Approved State -->
+      <div class="kyc-state-card approved">
+        <div class="success-animation">
+          <svg viewBox="0 0 100 100" class="checkmark">
+            <circle cx="50" cy="50" r="45" stroke="#10b981" stroke-width="3" fill="none" class="circle"/>
+            <path d="M30 50l15 15 25-30" stroke="#10b981" stroke-width="4" fill="none" stroke-linecap="round" stroke-linejoin="round" class="check"/>
+          </svg>
+        </div>
+        <h2>Verification Complete!</h2>
+        <p class="state-description">Your identity has been verified successfully. You can now make withdrawals from your wallet.</p>
+        
+        <div class="verified-info">
+          <div class="info-row">
+            <span class="info-label">Verified Name</span>
+            <span class="info-value"><%= @kyc.full_name %></span>
+          </div>
+          <div class="info-row">
+            <span class="info-label">CNIC Number</span>
+            <span class="info-value"><%= @kyc.formatted_cnic %></span>
+          </div>
+          <div class="info-row">
+            <span class="info-label">Payment Method</span>
+            <span class="info-value"><%= @kyc.payment_method.titleize %></span>
+          </div>
+          <div class="info-row">
+            <span class="info-label">Valid Until</span>
+            <span class="info-value"><%= @kyc.expires_at&.strftime('%B %d, %Y') %></span>
+          </div>
+        </div>
+
+        <div class="action-buttons">
+          <%= link_to earner_wallet_path, class: "btn-primary" do %>
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M3 10h18M7 15h1m4 0h1m-7 4h12a3 3 0 003-3V8a3 3 0 00-3-3H6a3 3 0 00-3 3v8a3 3 0 003 3z"/></svg>
+            <span>View Wallet</span>
+          <% end %>
+          <%= link_to new_earner_withdrawal_path, class: "btn-secondary" do %>
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M12 8c-1.657 0-3 .895-3 2s1.343 2 3 2 3 .895 3 2-1.343 2-3 2m0-8c1.11 0 2.08.402 2.599 1M12 8V7m0 1v8m0 0v1m0-1c-1.11 0-2.08-.402-2.599-1M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+            <span>Withdraw Now</span>
+          <% end %>
+        </div>
+      </div>
+
+    <% elsif @kyc.pending_review? %>
+      <!-- Pending State -->
+      <div class="kyc-state-card pending">
+        <div class="pending-animation">
+          <svg viewBox="0 0 100 100" class="clock-icon">
+            <circle cx="50" cy="50" r="45" stroke="#f59e0b" stroke-width="3" fill="none"/>
+            <path d="M50 25v25l15 15" stroke="#f59e0b" stroke-width="3" fill="none" stroke-linecap="round"/>
+          </svg>
+        </div>
+        <h2>Under Review</h2>
+        <p class="state-description">Our team is reviewing your documents. This usually takes 24-48 hours during business days.</p>
+        
+        <div class="timeline">
+          <div class="timeline-item completed">
+            <div class="timeline-dot"></div>
+            <span>Submitted</span>
+            <small><%= @kyc.submitted_at&.strftime('%b %d, %I:%M %p') %></small>
+          </div>
+          <div class="timeline-item active">
+            <div class="timeline-dot"></div>
+            <span>In Review</span>
+            <small>We're checking your documents</small>
+          </div>
+          <div class="timeline-item">
+            <div class="timeline-dot"></div>
+            <span>Approved</span>
+            <small>Waiting...</small>
+          </div>
+        </div>
+
+        <div class="submission-details">
+          <h4>Your Submission Details</h4>
+          <div class="detail-grid">
+            <div class="detail">
+              <span class="detail-label">Full Name</span>
+              <span class="detail-value"><%= @kyc.full_name %></span>
+            </div>
+            <div class="detail">
+              <span class="detail-label">CNIC</span>
+              <span class="detail-value"><%= @kyc.formatted_cnic %></span>
+            </div>
+            <div class="detail">
+              <span class="detail-label">Mobile</span>
+              <span class="detail-value"><%= @kyc.mobile_number %></span>
+            </div>
+            <div class="detail">
+              <span class="detail-label">Payment</span>
+              <span class="detail-value"><%= @kyc.payment_method.titleize %></span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+    <% elsif @kyc.rejected? %>
+      <!-- Rejected State -->
+      <div class="kyc-state-card rejected">
+        <div class="rejected-icon">
+          <svg viewBox="0 0 100 100">
+            <circle cx="50" cy="50" r="45" stroke="#ef4444" stroke-width="3" fill="none"/>
+            <path d="M35 35l30 30M65 35l-30 30" stroke="#ef4444" stroke-width="3" stroke-linecap="round"/>
+          </svg>
+        </div>
+        <h2>Needs Attention</h2>
+        <p class="state-description">Your KYC submission needs some corrections. Please review the feedback below and resubmit.</p>
+        
+        <div class="rejection-feedback">
+          <div class="feedback-header">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z"/></svg>
+            <span>Feedback</span>
+          </div>
+          <p><%= @kyc.rejection_reason %></p>
+        </div>
+
+        <div class="common-fixes">
+          <h4>Common Fixes</h4>
+          <ul>
+            <li>Ensure CNIC photos are clear and all text is readable</li>
+            <li>Selfie must clearly show your face AND the CNIC</li>
+            <li>All names must match exactly as on CNIC</li>
+            <li>Mobile number must be valid and active</li>
+          </ul>
+        </div>
+
+        <%= link_to edit_earner_kyc_path, class: "btn-start warning" do %>
+          <span>Update & Resubmit</span>
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"/></svg>
+        <% end %>
+      </div>
+    <% end %>
+  </div>
+
+  <!-- Bottom Info Cards - Full Width -->
+  <div class="kyc-bottom-cards">
+    <!-- Tips Card -->
+    <div class="kyc-info-card tips-card">
+      <div class="card-header">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M9.663 17h4.673M12 3v1m6.364 1.636l-.707.707M21 12h-1M4 12H3m3.343-5.657l-.707-.707m2.828 9.9a5 5 0 117.072 0l-.548.547A3.374 3.374 0 0014 18.469V19a2 2 0 11-4 0v-.531c0-.895-.356-1.754-.988-2.386l-.548-.547z"/></svg>
+        <h3>Tips for Quick Approval</h3>
+      </div>
+      <ul class="tips-list">
+        <li>
+          <%= image_tag 'pngs/camera.png', class: 'tip-icon', alt: 'Clear Photos' %>
+          <div>
+            <strong>Clear Photos</strong>
+            <p>Take photos in good lighting. All text on CNIC should be clearly readable.</p>
+          </div>
+        </li>
+        <li>
+          <%= image_tag 'pngs/selfie.png', class: 'tip-icon', alt: 'Good Selfie' %>
+          <div>
+            <strong>Good Selfie</strong>
+            <p>Hold CNIC next to your face. Both your face and CNIC details must be visible.</p>
+          </div>
+        </li>
+        <li>
+          <%= image_tag 'pngs/pen.png', class: 'tip-icon', alt: 'Exact Details' %>
+          <div>
+            <strong>Exact Details</strong>
+            <p>Enter name exactly as it appears on your CNIC card.</p>
+          </div>
+        </li>
+        <li>
+          <%= image_tag 'pngs/mobile.png', class: 'tip-icon', alt: 'Active Mobile' %>
+          <div>
+            <strong>Active Mobile</strong>
+            <p>Use a mobile number that is active and registered in your name.</p>
+          </div>
+        </li>
+      </ul>
+    </div>
+
+    <!-- Security Card -->
+    <div class="kyc-info-card security-card">
+      <div class="card-header">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z"/></svg>
+        <h3>Your Data is Safe</h3>
+      </div>
+      <div class="security-content">
+        <div class="security-item">
+          <%= image_tag 'pngs/encrypted.png', class: 'security-icon', alt: 'Encrypted Storage' %>
+          <div>
+            <strong>Encrypted Storage</strong>
+            <p>Your documents are encrypted and stored securely.</p>
+          </div>
+        </div>
+        <div class="security-item">
+          <%= image_tag 'pngs/lock.png', class: 'security-icon', alt: 'Limited Access' %>
+          <div>
+            <strong>Limited Access</strong>
+            <p>Only authorized staff can view your documents.</p>
+          </div>
+        </div>
+        <div class="security-item">
+          <%= image_tag 'pngs/bin.png', class: 'security-icon', alt: 'Auto-Delete' %>
+          <div>
+            <strong>Auto-Delete</strong>
+            <p>Documents are deleted after verification expires.</p>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- FAQ Card -->
+    <div class="kyc-info-card faq-card">
+      <div class="card-header">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M8.228 9c.549-1.165 2.03-2 3.772-2 2.21 0 4 1.343 4 3 0 1.4-1.278 2.575-3.006 2.907-.542.104-.994.54-.994 1.093m0 3h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+        <h3>Common Questions</h3>
+      </div>
+      <div class="faq-list">
+        <details>
+          <summary>Why is KYC required?</summary>
+          <p>KYC helps us verify your identity and prevents fraud. This ensures your earnings are safe and withdrawals go to the right person.</p>
+        </details>
+        <details>
+          <summary>How long does verification take?</summary>
+          <p>Most verifications are completed within 24 hours. During peak times, it may take up to 48 hours.</p>
+        </details>
+        <details>
+          <summary>What if my CNIC is expired?</summary>
+          <p>You need a valid CNIC for verification. Please renew your CNIC before submitting KYC.</p>
+        </details>
+        <details>
+          <summary>Is my data shared with third parties?</summary>
+          <p>Never. Your personal information is only used for verification purposes and is never sold or shared with third parties.</p>
+        </details>
+      </div>
+    </div>
+  </div>
+
+  <!-- Help Card -->
+  <div class="help-card">
+    <div class="help-content">
+      <%= image_tag 'pngs/virtual-assistants.png', class: 'help-icon-img', alt: 'Support' %>
+      <div class="help-text">
+        <h3>Need Help?</h3>
+        <p>Our support team is available 24/7</p>
+      </div>
+    </div>
+    <%= link_to '#', class: 'btn-contact' do %>
+      <%= image_tag 'pngs/message-bubble.png', class: 'contact-icon', alt: 'Contact' %>
+      <span>Contact Support</span>
+    <% end %>
+  </div>
+</div>
+

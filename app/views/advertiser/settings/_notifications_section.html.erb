@@ -1,0 +1,56 @@
+<%# Notifications Section %>
+<div id="section-notifications" class="settings-section animate-fade-in">
+  <div class="glass-panel rounded-2xl overflow-hidden">
+    <div class="p-6 border-b border-border">
+      <h2 class="text-lg font-semibold text-main">Notification Preferences</h2>
+      <p class="text-sm text-muted">Choose how you want to be notified.</p>
+    </div>
+    
+    <div class="p-6 space-y-4">
+      <!-- Campaign Alerts -->
+      <div class="flex items-center justify-between gap-4 pb-4 border-b border-border">
+        <div>
+          <h4 class="text-sm font-medium text-main">Campaign Alerts</h4>
+          <p class="text-xs text-muted">Get notified when campaign status changes.</p>
+        </div>
+        <%= render 'shared/toggle_switch', checked: true, name: 'notifications[campaign_alerts]' %>
+      </div>
+
+      <!-- Budget Alerts -->
+      <div class="flex items-center justify-between gap-4 pb-4 border-b border-border">
+        <div>
+          <h4 class="text-sm font-medium text-main">Budget Alerts</h4>
+          <p class="text-xs text-muted">Low balance and spending notifications.</p>
+        </div>
+        <%= render 'shared/toggle_switch', checked: true, name: 'notifications[budget_alerts]' %>
+      </div>
+
+      <!-- Task Completions -->
+      <div class="flex items-center justify-between gap-4 pb-4 border-b border-border">
+        <div>
+          <h4 class="text-sm font-medium text-main">Task Completions</h4>
+          <p class="text-xs text-muted">When users complete your tasks.</p>
+        </div>
+        <%= render 'shared/toggle_switch', checked: true, name: 'notifications[task_completions]' %>
+      </div>
+
+      <!-- Weekly Reports -->
+      <div class="flex items-center justify-between gap-4 pb-4 border-b border-border">
+        <div>
+          <h4 class="text-sm font-medium text-main">Weekly Reports</h4>
+          <p class="text-xs text-muted">Summary of your campaign performance.</p>
+        </div>
+        <%= render 'shared/toggle_switch', checked: false, name: 'notifications[weekly_reports]' %>
+      </div>
+
+      <!-- Marketing Emails -->
+      <div class="flex items-center justify-between gap-4">
+        <div>
+          <h4 class="text-sm font-medium text-main">Marketing Emails</h4>
+          <p class="text-xs text-muted">Promotional offers and updates.</p>
+        </div>
+        <%= render 'shared/toggle_switch', checked: false, name: 'notifications[marketing_emails]' %>
+      </div>
+    </div>
+  </div>
+</div>

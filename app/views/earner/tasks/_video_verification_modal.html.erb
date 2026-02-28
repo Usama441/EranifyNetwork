@@ -1,0 +1,403 @@
+<!-- Video Verification Modal -->
+<style>
+  /* Video Modal Custom Styles */
+  .video-modal-btn {
+    background: linear-gradient(135deg, #ff0000, #cc0000);
+    color: white;
+    transition: all 0.3s ease;
+    box-shadow: 0 4px 15px rgba(255, 0, 0, 0.3);
+  }
+  
+  .video-modal-btn:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 8px 25px rgba(255, 0, 0, 0.4);
+  }
+  
+  .video-modal-btn:active {
+    transform: translateY(0);
+  }
+  
+  /* Modal Container Animation */
+  .video-modal-container {
+    animation: modalSlideIn 0.3s ease-out;
+  }
+  
+  @keyframes modalSlideIn {
+    from {
+      opacity: 0;
+      transform: scale(0.95) translateY(20px);
+    }
+    to {
+      opacity: 1;
+      transform: scale(1) translateY(0);
+    }
+  }
+  
+  /* Progress Bar Styling */
+  .video-progress-bar {
+    background: linear-gradient(90deg, #f59e0b, #fbbf24);
+    box-shadow: 0 0 10px rgba(245, 158, 11, 0.5);
+    transition: width 0.3s ease;
+  }
+  
+  .video-progress-container {
+    background: rgba(255, 255, 255, 0.1);
+    box-shadow: inset 0 2px 4px rgba(0, 0, 0, 0.2);
+  }
+  
+  /* Success Container Styling */
+  .video-success-container {
+    position: relative;
+    padding: 2rem;
+    background: linear-gradient(135deg, rgba(34, 197, 94, 0.1), rgba(16, 185, 129, 0.1));
+    border: 1px solid rgba(34, 197, 94, 0.3);
+    border-radius: 1rem;
+    overflow: hidden;
+    animation: successPulse 0.5s ease-out;
+  }
+  
+  @keyframes successPulse {
+    0% {
+      transform: scale(0.9);
+      opacity: 0;
+    }
+    50% {
+      transform: scale(1.02);
+    }
+    100% {
+      transform: scale(1);
+      opacity: 1;
+    }
+  }
+  
+  /* Confetti Animation */
+  .success-confetti {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    pointer-events: none;
+    overflow: hidden;
+  }
+  
+  .confetti-piece {
+    position: absolute;
+    width: 10px;
+    height: 10px;
+    background: #fbbf24;
+    animation: confettiFall 3s ease-out infinite;
+  }
+  
+  .confetti-piece:nth-child(1) {
+    left: 10%;
+    animation-delay: 0s;
+    background: #ef4444;
+    border-radius: 50%;
+  }
+  
+  .confetti-piece:nth-child(2) {
+    left: 30%;
+    animation-delay: 0.2s;
+    background: #22c55e;
+    transform: rotate(45deg);
+  }
+  
+  .confetti-piece:nth-child(3) {
+    left: 50%;
+    animation-delay: 0.4s;
+    background: #3b82f6;
+    border-radius: 50%;
+  }
+  
+  .confetti-piece:nth-child(4) {
+    left: 70%;
+    animation-delay: 0.6s;
+    background: #f59e0b;
+    transform: rotate(45deg);
+  }
+  
+  .confetti-piece:nth-child(5) {
+    left: 90%;
+    animation-delay: 0.8s;
+    background: #8b5cf6;
+    border-radius: 50%;
+  }
+  
+  @keyframes confettiFall {
+    0% {
+      top: -10px;
+      opacity: 1;
+      transform: rotate(0deg);
+    }
+    100% {
+      top: 100%;
+      opacity: 0;
+      transform: rotate(720deg);
+    }
+  }
+  
+  /* Success Content */
+  .success-content {
+    position: relative;
+    z-index: 1;
+    text-align: center;
+  }
+  
+  .success-icon-wrapper {
+    width: 80px;
+    height: 80px;
+    margin: 0 auto 1rem;
+    background: linear-gradient(135deg, #22c55e, #16a34a);
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    box-shadow: 0 8px 25px rgba(34, 197, 94, 0.4);
+    animation: iconBounce 0.5s ease-out;
+  }
+  
+  @keyframes iconBounce {
+    0% {
+      transform: scale(0);
+    }
+    50% {
+      transform: scale(1.2);
+    }
+    100% {
+      transform: scale(1);
+    }
+  }
+  
+  .success-checkmark {
+    width: 40px;
+    height: 40px;
+    color: white;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+    animation: checkmarkDraw 0.5s ease-out 0.3s both;
+  }
+  
+  @keyframes checkmarkDraw {
+    from {
+      stroke-dasharray: 100;
+      stroke-dashoffset: 100;
+    }
+    to {
+      stroke-dashoffset: 0;
+    }
+  }
+  
+  .success-title {
+    font-size: 1.5rem;
+    font-weight: 700;
+    color: #22c55e;
+    margin-bottom: 0.5rem;
+    text-shadow: 0 0 20px rgba(34, 197, 94, 0.3);
+  }
+  
+  .success-points {
+    font-size: 3rem;
+    font-weight: 800;
+    color: white;
+    text-shadow: 0 4px 15px rgba(255, 255, 255, 0.2);
+    animation: pointsPop 0.5s ease-out 0.4s both;
+  }
+  
+  @keyframes pointsPop {
+    0% {
+      transform: scale(0);
+      opacity: 0;
+    }
+    50% {
+      transform: scale(1.2);
+    }
+    100% {
+      transform: scale(1);
+      opacity: 1;
+    }
+  }
+  
+  .success-points-label {
+    font-size: 0.875rem;
+    color: rgba(255, 255, 255, 0.7);
+    margin-bottom: 1.5rem;
+  }
+  
+  /* Auto Close Styling */
+  .success-auto-close {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.5rem;
+    padding: 0.75rem 1rem;
+    background: rgba(255, 255, 255, 0.1);
+    border-radius: 9999px;
+    margin-top: 1rem;
+  }
+  
+  .auto-close-spinner {
+    width: 16px;
+    height: 16px;
+    border: 2px solid rgba(255, 255, 255, 0.3);
+    border-top-color: #22c55e;
+    border-radius: 50%;
+    animation: spin 1s linear infinite;
+  }
+  
+  @keyframes spin {
+    to {
+      transform: rotate(360deg);
+    }
+  }
+  
+  .auto-close-text {
+    font-size: 0.875rem;
+    color: rgba(255, 255, 255, 0.8);
+  }
+  
+  .countdown {
+    font-weight: 700;
+    color: #22c55e;
+  }
+  
+  /* Loader Animation */
+  .video-loader {
+    animation: loaderPulse 1.5s ease-in-out infinite;
+  }
+  
+  @keyframes loaderPulse {
+    0%, 100% {
+      opacity: 0.7;
+    }
+    50% {
+      opacity: 1;
+    }
+  }
+  
+  /* Header Styling */
+  .video-modal-header {
+    background: linear-gradient(135deg, rgba(30, 30, 30, 0.9), rgba(20, 20, 20, 0.95));
+    border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+  }
+  
+  /* Timer Display */
+  .video-timer {
+    font-family: 'Courier New', monospace;
+    font-weight: 600;
+    letter-spacing: 0.05em;
+  }
+  
+  /* Status Text Animation */
+  .video-status-text {
+    animation: statusFade 0.3s ease-out;
+  }
+  
+  @keyframes statusFade {
+    from {
+      opacity: 0;
+      transform: translateY(5px);
+    }
+    to {
+      opacity: 1;
+      transform: translateY(0);
+    }
+  }
+</style>
+
+<div data-controller="video-modal"
+     data-video-modal-task-id-value="<%= task.id %>"
+     data-video-modal-video-id-value="<%= task.effective_video_id %>"
+     data-video-modal-video-type-value="<%= task.video_type %>"
+     data-video-modal-video-duration-value="<%= task.video_duration_seconds %>"
+     data-video-modal-required-seconds-value="<%= task.required_watch_seconds %>"
+     data-video-modal-heartbeat-interval-value="1000" 
+     data-video-modal-checkpoint-interval-value="<%= task.checkpoint_interval %>"
+     data-video-modal-start-url-value="<%= start_api_task_verifications_path(task_id: task.id) %>"
+     data-video-modal-complete-url-value="<%= complete_api_task_verifications_path(task_id: task.id) %>"
+     data-video-modal-heartbeat-url-value="<%= heartbeat_api_task_verifications_path(task_id: task.id) %>"
+     data-video-modal-seek-url-value="<%= report_seek_api_task_verifications_path(task_id: task.id) %>"
+     data-video-modal-checkpoint-url-value="<%= checkpoint_api_task_verifications_path(task_id: task.id) %>"
+     data-video-modal-abandon-url-value="<%= abandon_api_task_verifications_path(task_id: task.id) %>">
+     
+  <!-- Watch Video Button -->
+  <button data-action="click->video-modal#open"
+          class="flex items-center justify-center gap-2 w-full py-4 px-6 rounded-xl font-semibold text-lg transition-all duration-200 hover:scale-[1.02]"
+          style="background: linear-gradient(135deg, #ff0000, #cc0000); color: white;">
+    <svg class="w-6 h-6" viewBox="0 0 24 24" fill="currentColor">
+      <path d="M8 5v14l11-7z"/>
+    </svg>
+    Watch Video & Earn <%= task.reward_points %> Points
+  </button>
+     
+  <!-- Modal Overlay -->
+  <div data-video-modal-target="modal" 
+       class="fixed inset-0 z-50 hidden items-center justify-center bg-black/90 backdrop-blur-sm">
+    
+    <!-- Modal Container -->
+    <div class="relative w-full max-w-5xl mx-4 bg-gray-900 rounded-2xl overflow-hidden shadow-2xl"
+         style="min-height: 720px; max-height: 90vh;">
+      
+      <!-- Header -->
+      <div class="flex items-center justify-between p-4 border-b border-white/10">
+        <div class="flex items-center gap-3">
+          <div class="w-10 h-10 rounded-lg bg-red-600 flex items-center justify-center">
+            <svg class="w-5 h-5 text-white" viewBox="0 0 24 24" fill="currentColor">
+              <path d="M19.615 3.184c-3.604-.246-11.631-.245-15.23 0-3.897.266-4.356 2.62-4.385 8.816.029 6.185.484 8.549 4.385 8.816 3.6.245 11.626.246 15.23 0 3.897-.266 4.356-2.62 4.385-8.816-.029-6.185-.484-8.549-4.385-8.816zm-10.615 12.816v-8l8 3.993-8 4.007z"/>
+            </svg>
+          </div>
+          <div>
+            <h3 class="text-white font-semibold"><%= task.title %></h3>
+            <p class="text-white/50 text-sm">Watch to earn <%= task.reward_points %> points</p>
+          </div>
+        </div>
+        
+        <button data-video-modal-target="closeBtn"
+                data-action="click->video-modal#close"
+                disabled
+                class="p-2 text-white/50 hover:text-white transition-colors rounded-lg hover:bg-white/10 disabled:opacity-30 disabled:cursor-not-allowed">
+          <svg class="w-6 h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <line x1="18" y1="6" x2="6" y2="18"></line>
+            <line x1="6" y1="6" x2="18" y2="18"></line>
+          </svg>
+        </button>
+      </div>
+      
+      <!-- Video Player -->
+      <div class="relative w-full h-[500px] md:h-[650px] lg:h-[720px] bg-black">
+        <!-- Loader -->
+        <div data-video-modal-target="loader" class="absolute inset-0 flex items-center justify-center bg-black z-10">
+          <div class="flex flex-col items-center gap-4">
+            <div class="w-12 h-12 border-4 border-white/20 border-t-white rounded-full animate-spin"></div>
+            <p class="text-white/70">Loading video...</p>
+          </div>
+        </div>
+        <!-- YouTube Player Container -->
+        <div data-video-modal-target="player" class="w-full h-full"></div>
+      </div>
+      
+      <!-- Progress & Timer -->
+      <div class="p-4 bg-gray-900/80">
+        <div class="flex items-center justify-between mb-2">
+          <span class="text-white/70 text-sm">Watch Progress</span>
+          <span data-video-modal-target="timer" class="text-white font-mono text-sm">00:00</span>
+        </div>
+        <div class="h-2 bg-white/10 rounded-full overflow-hidden">
+          <div data-video-modal-target="progressBar" class="h-full bg-gradient-to-r from-amber-500 to-amber-400 rounded-full transition-all duration-300" style="width: 0%"></div>
+        </div>
+      </div>
+      
+      <!-- Status & Warnings -->
+      <div class="px-4 pb-4">
+        <div data-video-modal-target="status" class="text-center text-white/70 text-sm mb-2">
+          Watch the video to complete this task
+        </div>
+        <div data-video-modal-target="warning" class="hidden p-3 rounded-lg bg-amber-500/10 border border-amber-500/20">
+          <p class="text-amber-400 text-sm text-center"></p>
+        </div>
+        <div data-video-modal-target="successAlert" class="hidden"></div>
+      </div>
+      
+    </div>
+  </div>
+</div>

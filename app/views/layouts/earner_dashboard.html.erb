@@ -14,6 +14,12 @@
     <!-- Styles -->
     <%= stylesheet_link_tag "tailwind", "data-turbo-track": "reload" %>
     <%= stylesheet_link_tag "earner_dashboard", "data-turbo-track": "reload" %>
+    <%= stylesheet_link_tag "my_tasks", "data-turbo-track": "reload" %>
+    <%= stylesheet_link_tag "kyc", "data-turbo-track": "reload" %>
+    <%= stylesheet_link_tag "refrel", "data-turbo-track": "reload" %>
+    <%= stylesheet_link_tag "withdrawal", "data-turbo-track": "reload" %>
+    <%= stylesheet_link_tag "settings", "data-turbo-track": "reload" %>
+    <%= stylesheet_link_tag "utility_menu", "data-turbo-track": "reload" %>
     <%= javascript_importmap_tags %>
 </head>
 <body>
@@ -26,11 +32,28 @@
             <!-- Fixed Topbar -->
             <%= render 'earner/shared/topbar' %>
             
-            <!-- Turbo Frame Content -->
+            <!-- Content Area -->
             <div class="content-view">
-                <%= turbo_frame_tag "dashboard_content" do %>
-                    <%= yield %>
+                <!-- Flash Messages -->
+                <% flash.each do |type, message| %>
+                    <% if message.present? %>
+                        <div class="flash-message <%= type == 'notice' ? 'notice' : 'alert' %>">
+                            <% if type == 'notice' %>
+                                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" class="flash-icon">
+                                    <path d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"/>
+                                </svg>
+                            <% else %>
+                                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" class="flash-icon">
+                                    <path d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z"/>
+                                </svg>
+                            <% end %>
+                            <span><%= message %></span>
+                            <button onclick="this.parentElement.remove()" class="flash-close">&times;</button>
+                        </div>
+                    <% end %>
                 <% end %>
+                
+                <%= yield %>
             </div>
         </div>
     </div>
@@ -54,8 +77,16 @@
         document.addEventListener('click', function(e) {
             const sidebar = document.getElementById('sidebar');
             const menuBtn = document.querySelector('.mobile-menu-btn');
-            if (sidebar && !sidebar.contains(e.target) && !menuBtn.contains(e.target)) {
+            if (sidebar && menuBtn && !sidebar.contains(e.target) && !menuBtn.contains(e.target)) {
                 sidebar.classList.remove('open');
+            }
+        });
+        
+        // Open active dropdown on page load
+        document.addEventListener('DOMContentLoaded', function() {
+            const activeDropdown = document.querySelector('.nav-item-has-dropdown.active, .nav-item-has-dropdown:has(.nav-dropdown-item.active)');
+            if (activeDropdown) {
+                activeDropdown.classList.add('open');
             }
         });
     </script>

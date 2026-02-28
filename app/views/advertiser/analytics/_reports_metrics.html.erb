@@ -1,0 +1,55 @@
+<!-- Reports Metrics Cards - Live Update Target -->
+<div id="reports_metrics" class="grid grid-cols-2 lg:grid-cols-4 gap-4">
+  <div class="card p-5">
+    <div class="flex justify-between items-start mb-2">
+      <span class="text-[#6b7280] text-xs uppercase tracking-wider">Total Conversions</span>
+      <span class="text-[#34d399] text-xs font-medium bg-[#34d399]/10 px-2 py-0.5 rounded">+18.2%</span>
+    </div>
+    <p class="font-display text-2xl font-bold text-white mb-1"><%= number_with_delimiter(metrics[:conversions]) %></p>
+    <div class="sparkline">
+      <div class="sparkline-bar" style="height: 40%"></div>
+      <div class="sparkline-bar" style="height: 70%"></div>
+      <div class="sparkline-bar" style="height: 50%"></div>
+      <div class="sparkline-bar" style="height: 90%"></div>
+      <div class="sparkline-bar" style="height: 60%"></div>
+      <div class="sparkline-bar" style="height: 80%"></div>
+      <div class="sparkline-bar" style="height: 100%"></div>
+    </div>
+  </div>
+  <div class="card p-5">
+    <div class="flex justify-between items-start mb-2">
+      <span class="text-[#6b7280] text-xs uppercase tracking-wider">Cost Per Action</span>
+      <span class="text-[#ef4444] text-xs font-medium bg-[#ef4444]/10 px-2 py-0.5 rounded">+5.1%</span>
+    </div>
+    <p class="font-display text-2xl font-bold text-white mb-1">Rs. <%= metrics[:cost_per_action] %></p>
+    <div class="sparkline">
+      <div class="sparkline-bar bg-[#ef4444]" style="height: 80%"></div>
+      <div class="sparkline-bar bg-[#ef4444]" style="height: 60%"></div>
+      <div class="sparkline-bar bg-[#ef4444]" style="height: 70%"></div>
+      <div class="sparkline-bar bg-[#ef4444]" style="height: 50%"></div>
+      <div class="sparkline-bar bg-[#ef4444]" style="height: 90%"></div>
+    </div>
+  </div>
+  <div class="card p-5">
+    <div class="flex justify-between items-start mb-2">
+      <span class="text-[#6b7280] text-xs uppercase tracking-wider">Click Rate (CTR)</span>
+      <span class="text-[#34d399] text-xs font-medium bg-[#34d399]/10 px-2 py-0.5 rounded">+2.4%</span>
+    </div>
+    <p class="font-display text-2xl font-bold text-white mb-1"><%= metrics[:ctr] %>%</p>
+    <div class="sparkline">
+      <div class="sparkline-bar bg-[#3b82f6]" style="height: 50%"></div>
+      <div class="sparkline-bar bg-[#3b82f6]" style="height: 65%"></div>
+      <div class="sparkline-bar bg-[#3b82f6]" style="height: 55%"></div>
+      <div class="sparkline-bar bg-[#3b82f6]" style="height: 80%"></div>
+      <div class="sparkline-bar bg-[#3b82f6]" style="height: 75%"></div>
+    </div>
+  </div>
+  <div class="card p-5">
+    <div class="flex justify-between items-start mb-2">
+      <span class="text-[#6b7280] text-xs uppercase tracking-wider">Total Spent</span>
+      <span class="text-[#fbbf24] text-xs font-medium bg-[#fbbf24]/10 px-2 py-0.5 rounded">0%</span>
+    </div>
+    <p class="font-display text-2xl font-bold text-white mb-1">Rs. <%= number_to_human(metrics[:total_spent], format: '%n%u', units: { thousand: 'K', million: 'M' }) %></p>
+    <p class="text-[#6b7280] text-xs">of Rs. <%= number_to_human(metrics[:budget], format: '%n%u', units: { thousand: 'K', million: 'M' }) %> budget</p>
+  </div>
+</div>

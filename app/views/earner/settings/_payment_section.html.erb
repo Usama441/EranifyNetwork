@@ -1,0 +1,63 @@
+<%# Payment Methods Section %>
+<div id="section-payment" class="settings-section animate-fade-in">
+  <div class="glass-panel rounded-2xl overflow-hidden">
+    <div class="p-6 border-b border-border flex items-center justify-between">
+      <div>
+        <h2 class="text-lg font-semibold text-main">Payment Methods</h2>
+        <p class="text-sm text-muted">Manage your withdrawal methods.</p>
+      </div>
+      <% if @user.kyc_approved? %>
+        <%= link_to new_earner_withdrawal_path, class: "bg-primary text-black px-4 py-2 rounded-lg text-xs font-medium flex items-center gap-1 hover:bg-accent transition-colors" do %>
+          <i data-lucide="plus" class="w-3 h-3"></i> Add New
+        <% end %>
+      <% end %>
+    </div>
+    
+    <div class="p-6">
+      <% if @user.kyc_approved? %>
+        <%# Show user's withdrawal accounts from recent withdrawals %>
+        <% recent_withdrawals = @user.withdrawals.successful.order(created_at: :desc).limit(5) %>
+        
+        <% if recent_withdrawals.any? %>
+          <div class="space-y-4">
+            <% recent_withdrawals.group_by { |w| [w.payment_method, w.account_number&.last(4)] }.each do |(method, last4), withdrawals| %>
+              <div class="flex items-center justify-between p-4 rounded-xl bg-surface-alt border border-border">
+                <div class="flex items-center gap-4">
+                  <div class="w-12 h-8 rounded <%= method&.downcase&.include?('jazz') ? 'bg-gradient-to-r from-red-500 to-orange-500' : method&.downcase&.include?('easypaisa') ? 'bg-gradient-to-r from-green-500 to-teal-500' : 'bg-info' %> flex items-center justify-center">
+                    <span class="text-[10px] font-bold text-white"><%= method&.first(2)&.upcase || 'BK' %></span>
+                  </div>
+                  <div>
+                    <p class="text-sm text-main font-medium"><%= method || 'Bank Account' %> - **** <%= last4 || '****' %></p>
+                    <p class="text-xs text-muted">Used <%= pluralize(withdrawals.count, 'time') %></p>
+                  </div>
+                </div>
+                <span class="text-[10px] text-accent bg-accent/10 px-2 py-0.5 rounded-full font-medium">VERIFIED</span>
+              </div>
+            <% end %>
+          </div>
+        <% else %>
+          <div class="text-center py-8">
+            <div class="w-16 h-16 mx-auto rounded-full bg-surface-alt flex items-center justify-center mb-4">
+              <i data-lucide="credit-card" class="w-8 h-8 text-muted"></i>
+            </div>
+            <h3 class="text-sm font-medium text-main mb-1">No Payment Methods</h3>
+            <p class="text-xs text-muted mb-4">Add a payment method to withdraw your earnings.</p>
+            <%= link_to "Add Payment Method", new_earner_withdrawal_path, class: "inline-block bg-primary text-black px-4 py-2 rounded-lg text-xs font-medium hover:bg-accent transition-colors" %>
+          </div>
+        <% end %>
+      <% else %>
+        <%# KYC not approved - show message %>
+        <div class="text-center py-8">
+          <div class="w-16 h-16 mx-auto rounded-full bg-danger/20 flex items-center justify-center mb-4">
+            <i data-lucide="shield-x" class="w-8 h-8 text-danger"></i>
+          </div>
+          <h3 class="text-sm font-medium text-main mb-1">KYC Verification Required</h3>
+          <p class="text-xs text-muted mb-4">Complete KYC verification to add payment methods and make withdrawals.</p>
+          <%= link_to "Complete KYC", @user.has_kyc? ? earner_kyc_path : new_earner_kyc_path, class: "inline-block bg-primary text-black px-4 py-2 rounded-lg text-xs font-medium hover:bg-accent transition-colors" %>
+        </div>
+      <% end %>
+    </div>
+  </div>
+</div>
+</task_progress>
+</write_to_file>

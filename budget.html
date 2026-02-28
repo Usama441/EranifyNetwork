@@ -1,0 +1,550 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>TaskFlow - Budget Overview</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --color-bg: #0a0b0e;
+      --color-bg-alt: #0f1014;
+      --color-surface: #12141a;
+      --color-surface-alt: #1a1c24;
+      --color-border: #262a36;
+      --color-border-light: #363c4e;
+      --color-text-main: #ffffff;
+      --color-text-secondary: #a8b2c1;
+      --color-text-muted: #6b7280;
+      --color-primary: #fbbf24;
+      --color-accent: #34d399;
+      --color-info: #3b82f6;
+      --color-danger: #ef4444;
+      --color-purple: #8b5cf6;
+      --color-cyan: #06b6d4;
+      --color-pink: #ec4899;
+    }
+
+    * {  }
+    h1, h2, h3, h4, h5, h6, .font-display { font-family: 'Space Grotesk', sans-serif; }
+    body { background-color: var(--color-bg); color: var(--color-text-main); }
+
+    ::-webkit-scrollbar { width: 6px; height: 6px; }
+    ::-webkit-scrollbar-track { background: var(--color-bg-alt); }
+    ::-webkit-scrollbar-thumb { background: var(--color-border-light); border-radius: 3px; }
+
+    .sidebar {
+      background: linear-gradient(180deg, var(--color-surface) 0%, var(--color-bg-alt) 100%);
+      border-right: 1px solid var(--color-border);
+    }
+
+    .sidebar-item {
+      position: relative;
+      transition: all 0.2s ease;
+    }
+
+    .sidebar-item::before {
+      content: '';
+      position: absolute;
+      left: 0;
+      top: 50%;
+      transform: translateY(-50%);
+      width: 3px;
+      height: 0;
+      background: var(--color-primary);
+      border-radius: 0 2px 2px 0;
+      transition: height 0.2s ease;
+    }
+
+    .sidebar-item:hover::before, .sidebar-item.active::before { height: 60%; }
+    .sidebar-item.active { background: linear-gradient(90deg, rgba(251, 191, 36, 0.1) 0%, transparent 100%); }
+    .sidebar-item:hover { background: rgba(255, 255, 255, 0.03); }
+
+    .card {
+      background: var(--color-surface);
+      border: 1px solid var(--color-border);
+      border-radius: 16px;
+      transition: all 0.3s ease;
+    }
+    .card:hover { border-color: var(--color-border-light); }
+
+    .btn-primary {
+      background: linear-gradient(135deg, var(--color-primary) 0%, #f59e0b 100%);
+      color: #000;
+      font-weight: 600;
+      transition: all 0.2s ease;
+      box-shadow: 0 4px 20px rgba(251, 191, 36, 0.3);
+    }
+    .btn-primary:hover { transform: translateY(-2px); box-shadow: 0 8px 30px rgba(251, 191, 36, 0.4); }
+
+    .btn-secondary {
+      background: var(--color-surface-alt);
+      border: 1px solid var(--color-border);
+      color: var(--color-text-main);
+      transition: all 0.2s ease;
+    }
+    .btn-secondary:hover { border-color: var(--color-border-light); background: var(--color-border); }
+
+    .input-field {
+      background: var(--color-bg-alt);
+      border: 1px solid var(--color-border);
+      color: var(--color-text-main);
+      transition: all 0.2s ease;
+    }
+    .input-field:focus { outline: none; border-color: var(--color-primary); box-shadow: 0 0 0 3px rgba(251, 191, 36, 0.1); }
+
+    /* Stat Card Colors */
+    .stat-card-primary { border-left: 3px solid var(--color-primary); }
+    .stat-card-accent { border-left: 3px solid var(--color-accent); }
+    .stat-card-info { border-left: 3px solid var(--color-info); }
+    .stat-card-danger { border-left: 3px solid var(--color-danger); }
+    .stat-card-purple { border-left: 3px solid var(--color-purple); }
+
+    /* Progress Bars */
+    .progress-bar { background: var(--color-bg-alt); border-radius: 8px; overflow: hidden; }
+    .progress-fill { height: 100%; border-radius: 8px; transition: width 1s ease-out; }
+
+    /* Donut Chart */
+    .donut-chart { position: relative; width: 160px; height: 160px; }
+    .donut-chart svg { transform: rotate(-90deg); }
+    .donut-segment { fill: none; stroke-width: 20; stroke-linecap: round; transition: stroke-dashoffset 1s ease; }
+    .donut-center { position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%); text-align: center; }
+
+    /* Line Chart (CSS) */
+    .line-chart-container { position: relative; height: 200px; display: flex; align-items: flex-end; gap: 8px; padding-bottom: 30px; }
+    .chart-bar { flex: 1; background: linear-gradient(to top, rgba(251, 191, 36, 0.8), rgba(251, 191, 36, 0.2)); border-radius: 4px 4px 0 0; transition: height 0.5s ease; position: relative; }
+    .chart-bar:hover { background: linear-gradient(to top, rgba(251, 191, 36, 1), rgba(251, 191, 36, 0.4)); }
+    .chart-bar::after { content: attr(data-val); position: absolute; bottom: -25px; left: 50%; transform: translateX(-50%); font-size: 10px; color: var(--color-text-muted); }
+
+    /* Table */
+    .table-row { border-bottom: 1px solid var(--color-border); transition: background 0.2s ease; }
+    .table-row:hover { background: rgba(255, 255, 255, 0.02); }
+
+    /* Badges */
+    .badge { padding: 4px 10px; border-radius: 6px; font-size: 12px; font-weight: 500; }
+    .badge-success { background: rgba(52, 211, 153, 0.15); color: var(--color-accent); }
+    .badge-warning { background: rgba(251, 191, 36, 0.15); color: var(--color-primary); }
+    .badge-danger { background: rgba(239, 68, 68, 0.15); color: var(--color-danger); }
+    .badge-info { background: rgba(59, 130, 246, 0.15); color: var(--color-info); }
+
+    /* Animations */
+    @keyframes fadeInUp { from { opacity: 0; transform: translateY(20px); } to { opacity: 1; transform: translateY(0); } }
+    @keyframes pulse { 0%, 100% { opacity: 1; } 50% { opacity: 0.7; } }
+
+    .animate-fade-in { animation: fadeInUp 0.5s ease forwards; opacity: 0; }
+    .delay-100 { animation-delay: 0.1s; } .delay-200 { animation-delay: 0.2s; } .delay-300 { animation-delay: 0.3s; }
+    .delay-400 { animation-delay: 0.4s; } .delay-500 { animation-delay: 0.5s; } .delay-600 { animation-delay: 0.6s; }
+
+    /* Background */
+   
+    .bg-radial-glow { background: radial-gradient(ellipse at top, rgba(251, 191, 36, 0.05) 0%, transparent 50%); }
+
+    /* Sparkline */
+    .sparkline { display: flex; align-items: flex-end; gap: 2px; height: 30px; }
+    .sparkline-bar { width: 4px; background: var(--color-primary); border-radius: 2px; opacity: 0.6; transition: opacity 0.2s; }
+    .sparkline-bar:hover { opacity: 1; }
+
+    /* Metric Comparison */
+    .metric-up { color: var(--color-accent); }
+    .metric-down { color: var(--color-danger); }
+  </style>
+</head>
+<body class="min-h-screen">
+  <div class="flex h-screen overflow-hidden">
+    <!-- Sidebar -->
+    
+
+    <!-- Main Content -->
+    <main class="flex-1 overflow-y-auto bg-grid">
+      <div class="bg-radial-glow min-h-full">
+        <!-- Top Bar -->
+        
+        <!-- Page Content -->
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+          
+          <!-- Alert Banner -->
+          <div class="bg-gradient-to-r from-[#fbbf24]/10 via-[#fbbf24]/5 to-transparent border border-[#fbbf24]/30 rounded-xl p-4 mb-8 flex items-center gap-4 animate-fade-in">
+            <div class="w-10 h-10 rounded-lg bg-[#fbbf24]/20 flex items-center justify-center flex-shrink-0">
+              <svg class="w-5 h-5 text-[#fbbf24]" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+            </div>
+            <div class="flex-1">
+              <p class="text-white font-medium">Budget Running Low</p>
+              <p class="text-[#a8b2c1] text-sm">You have used 75% of your monthly budget. Consider adding more funds to keep your campaigns running.</p>
+            </div>
+            <button class="btn-primary px-4 py-2 rounded-lg text-sm">Add Funds</button>
+          </div>
+
+          <!-- Top Stats Row -->
+          <div class="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-6 gap-4 mb-8">
+            <div class="card stat-card-primary p-4 animate-fade-in delay-100">
+              <p class="text-[#6b7280] text-xs uppercase tracking-wider mb-1">Available</p>
+              <p class="font-display text-xl font-bold text-white">Rs. 25K</p>
+              <div class="sparkline mt-2">
+                <div class="sparkline-bar" style="height: 40%"></div><div class="sparkline-bar" style="height: 60%"></div><div class="sparkline-bar" style="height: 30%"></div><div class="sparkline-bar" style="height: 80%"></div><div class="sparkline-bar" style="height: 50%"></div><div class="sparkline-bar" style="height: 70%"></div>
+              </div>
+            </div>
+            <div class="card stat-card-accent p-4 animate-fade-in delay-100">
+              <p class="text-[#6b7280] text-xs uppercase tracking-wider mb-1">Total Budget</p>
+              <p class="font-display text-xl font-bold text-white">Rs. 100K</p>
+              <p class="text-[#34d399] text-xs mt-2">Monthly Allocation</p>
+            </div>
+            <div class="card stat-card-danger p-4 animate-fade-in delay-200">
+              <p class="text-[#6b7280] text-xs uppercase tracking-wider mb-1">Spent</p>
+              <p class="font-display text-xl font-bold text-white">Rs. 15K</p>
+              <p class="text-[#ef4444] text-xs mt-2">+8% vs last week</p>
+            </div>
+            <div class="card stat-card-info p-4 animate-fade-in delay-200">
+              <p class="text-[#6b7280] text-xs uppercase tracking-wider mb-1">Reserved</p>
+              <p class="font-display text-xl font-bold text-white">Rs. 55K</p>
+              <p class="text-[#3b82f6] text-xs mt-2">For Active Tasks</p>
+            </div>
+            <div class="card stat-card-purple p-4 animate-fade-in delay-300">
+              <p class="text-[#6b7280] text-xs uppercase tracking-wider mb-1">Avg Cost/Task</p>
+              <p class="font-display text-xl font-bold text-white">Rs. 450</p>
+              <p class="text-[#8b5cf6] text-xs mt-2">Per Engagement</p>
+            </div>
+            <div class="card p-4 animate-fade-in delay-300" style="border-left: 3px solid var(--color-cyan);">
+              <p class="text-[#6b7280] text-xs uppercase tracking-wider mb-1">ROI</p>
+              <p class="font-display text-xl font-bold text-white">3.2x</p>
+              <p class="text-[#06b6d4] text-xs mt-2">Return on Invest</p>
+            </div>
+          </div>
+
+          <!-- Main Graphs Section -->
+          <div class="grid grid-cols-1 lg:grid-cols-3 gap-6 mb-8">
+            <!-- Spending Trend Graph -->
+            <div class="lg:col-span-2 card p-6 animate-fade-in delay-200">
+              <div class="flex items-center justify-between mb-6">
+                <div>
+                  <h3 class="font-display text-lg font-semibold text-white">Spending Trend</h3>
+                  <p class="text-[#6b7280] text-sm">Daily spending over the last 14 days</p>
+                </div>
+                <select class="input-field px-3 py-2 rounded-lg text-sm">
+                  <option>Last 14 Days</option>
+                  <option>Last 30 Days</option>
+                  <option>Last 90 Days</option>
+                </select>
+              </div>
+              <div class="line-chart-container" id="spending-chart">
+                <!-- Bars generated by JS -->
+              </div>
+              <div class="flex justify-between text-xs text-[#6b7280] mt-2 px-1">
+                <span>Jan 1</span><span>Jan 5</span><span>Jan 9</span><span>Jan 13</span>
+              </div>
+            </div>
+
+            <!-- Expense Distribution Donut -->
+            <div class="card p-6 flex flex-col items-center animate-fade-in delay-300">
+              <h3 class="font-display text-lg font-semibold text-white self-start mb-4">Expense Distribution</h3>
+              <div class="donut-chart mb-4">
+                <svg width="160" height="160" viewBox="0 0 160 160">
+                  <circle cx="80" cy="80" r="60" fill="none" stroke="#1a1c24" stroke-width="20"/>
+                  <!-- Segments calculated via JS -->
+                  <circle class="donut-segment" cx="80" cy="80" r="60" stroke="#ef4444" stroke-dasharray="141.37 236.87" stroke-dashoffset="0"/>
+                  <circle class="donut-segment" cx="80" cy="80" r="60" stroke="#e1306c" stroke-dasharray="94.25 284" stroke-dashoffset="-141.37"/>
+                  <circle class="donut-segment" cx="80" cy="80" r="60" stroke="#1da1f2" stroke-dasharray="56.55 321.7" stroke-dashoffset="-235.62"/>
+                  <circle class="donut-segment" cx="80" cy="80" r="60" stroke="#06b6d4" stroke-dasharray="37.7 340.5" stroke-dashoffset="-292.17"/>
+                </svg>
+                <div class="donut-center">
+                  <p class="font-display text-2xl font-bold text-white">Rs. 15K</p>
+                  <p class="text-[#6b7280] text-xs">Total Spent</p>
+                </div>
+              </div>
+              <div class="w-full space-y-2">
+                <div class="flex items-center justify-between"><div class="flex items-center gap-2"><div class="w-3 h-3 rounded-full bg-[#ef4444]"></div><span class="text-[#a8b2c1] text-sm">YouTube</span></div><span class="text-white text-sm font-medium">37%</span></div>
+                <div class="flex items-center justify-between"><div class="flex items-center gap-2"><div class="w-3 h-3 rounded-full bg-[#e1306c]"></div><span class="text-[#a8b2c1] text-sm">Instagram</span></div><span class="text-white text-sm font-medium">25%</span></div>
+                <div class="flex items-center justify-between"><div class="flex items-center gap-2"><div class="w-3 h-3 rounded-full bg-[#1da1f2]"></div><span class="text-[#a8b2c1] text-sm">Twitter</span></div><span class="text-white text-sm font-medium">15%</span></div>
+                <div class="flex items-center justify-between"><div class="flex items-center gap-2"><div class="w-3 h-3 rounded-full bg-[#06b6d4]"></div><span class="text-[#a8b2c1] text-sm">TikTok</span></div><span class="text-white text-sm font-medium">10%</span></div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Secondary Metrics -->
+          <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 mb-8">
+            <!-- Cost Per Result -->
+            <div class="card p-5 animate-fade-in delay-300">
+              <div class="flex items-center justify-between mb-4">
+                <h4 class="text-[#a8b2c1] text-sm font-medium">Cost Per Result</h4>
+                <span class="text-[#34d399] text-xs font-medium">-12%</span>
+              </div>
+              <p class="font-display text-3xl font-bold text-white mb-1">Rs. 8.50</p>
+              <p class="text-[#6b7280] text-xs">Average per engagement</p>
+              <div class="mt-4 pt-4 border-t border-[#262a36] grid grid-cols-2 gap-2 text-center">
+                <div>
+                  <p class="text-white font-semibold">Rs. 5.2</p>
+                  <p class="text-[#6b7280] text-xs">Follow</p>
+                </div>
+                <div>
+                  <p class="text-white font-semibold">Rs. 12.0</p>
+                  <p class="text-[#6b7280] text-xs">Subscribe</p>
+                </div>
+              </div>
+            </div>
+
+            <!-- Top Campaign -->
+            <div class="card p-5 animate-fade-in delay-400">
+              <div class="flex items-center justify-between mb-4">
+                <h4 class="text-[#a8b2c1] text-sm font-medium">Top Campaign</h4>
+                <span class="badge badge-success">Active</span>
+              </div>
+              <p class="text-white font-semibold mb-1">YouTube Subs</p>
+              <p class="text-[#6b7280] text-xs mb-3">Tech Channel Promo</p>
+              <div class="progress-bar h-2 mb-2">
+                <div class="progress-fill bg-[#ef4444]" style="width: 75%"></div>
+              </div>
+              <div class="flex justify-between text-xs">
+                <span class="text-[#6b7280]">75% Complete</span>
+                <span class="text-white font-medium">Rs. 5,200</span>
+              </div>
+            </div>
+
+            <!-- Budget Health -->
+            <div class="card p-5 animate-fade-in delay-400">
+              <h4 class="text-[#a8b2c1] text-sm font-medium mb-4">Budget Health</h4>
+              <div class="flex items-center gap-3 mb-3">
+                <div class="w-12 h-12 rounded-xl bg-[#34d399]/10 flex items-center justify-center">
+                  <svg class="w-6 h-6 text-[#34d399]" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+                </div>
+                <div>
+                  <p class="text-white font-semibold">Healthy</p>
+                  <p class="text-[#34d399] text-xs">Under Budget</p>
+                </div>
+              </div>
+              <p class="text-[#a8b2c1] text-xs">You are spending 15% less than your projected budget for this period.</p>
+            </div>
+
+            <!-- Points Value -->
+            <div class="card p-5 animate-fade-in delay-500">
+              <h4 class="text-[#a8b2c1] text-sm font-medium mb-4">Points Value</h4>
+              <div class="flex items-baseline gap-1 mb-2">
+                <p class="font-display text-3xl font-bold text-white">24,500</p>
+                <span class="text-[#fbbf24] text-sm">pts</span>
+              </div>
+              <p class="text-[#6b7280] text-xs mb-3">Equivalent to Rs. 12,250</p>
+              <button class="w-full btn-secondary px-3 py-2 rounded-lg text-xs">Convert to Cash</button>
+            </div>
+          </div>
+
+          <!-- Detailed Breakdown -->
+          <div class="grid grid-cols-1 lg:grid-cols-3 gap-6 mb-8">
+            <!-- Platform Performance Table -->
+            <div class="lg:col-span-2 card overflow-hidden animate-fade-in delay-400">
+              <div class="p-5 border-b border-[#262a36]">
+                <h3 class="font-display text-lg font-semibold text-white">Platform Performance</h3>
+                <p class="text-[#6b7280] text-sm">Detailed spending breakdown by platform</p>
+              </div>
+              <div class="overflow-x-auto">
+                <table class="w-full">
+                  <thead class="bg-[#0f1014]">
+                    <tr class="text-left text-[#6b7280] text-xs uppercase tracking-wider">
+                      <th class="px-5 py-3 font-medium">Platform</th>
+                      <th class="px-5 py-3 font-medium">Spend</th>
+                      <th class="px-5 py-3 font-medium">Results</th>
+                      <th class="px-5 py-3 font-medium">CPR</th>
+                      <th class="px-5 py-3 font-medium">Trend</th>
+                    </tr>
+                  </thead>
+                  <tbody id="platform-table">
+                    <!-- Generated by JS -->
+                  </tbody>
+                </table>
+              </div>
+            </div>
+
+            <!-- Budget Allocation -->
+            <div class="card p-5 animate-fade-in delay-500">
+              <h3 class="font-display text-lg font-semibold text-white mb-4">Budget Allocation</h3>
+              <div class="space-y-4">
+                <div>
+                  <div class="flex justify-between text-sm mb-2"><span class="text-[#a8b2c1]">Active Campaigns</span><span class="text-white font-medium">Rs. 55,000</span></div>
+                  <div class="progress-bar h-3"><div class="progress-fill bg-gradient-to-r from-[#fbbf24] to-[#f59e0b]" style="width: 55%"></div></div>
+                </div>
+                <div>
+                  <div class="flex justify-between text-sm mb-2"><span class="text-[#a8b2c1]">Paused Campaigns</span><span class="text-white font-medium">Rs. 15,000</span></div>
+                  <div class="progress-bar h-3"><div class="progress-fill bg-[#8b5cf6]" style="width: 15%"></div></div>
+                </div>
+                <div>
+                  <div class="flex justify-between text-sm mb-2"><span class="text-[#a8b2c1]">Available Balance</span><span class="text-white font-medium">Rs. 25,000</span></div>
+                  <div class="progress-bar h-3"><div class="progress-fill bg-[#34d399]" style="width: 25%"></div></div>
+                </div>
+                <div>
+                  <div class="flex justify-between text-sm mb-2"><span class="text-[#a8b2c1]">Pending Clearance</span><span class="text-white font-medium">Rs. 5,000</span></div>
+                  <div class="progress-bar h-3"><div class="progress-fill bg-[#3b82f6]" style="width: 5%"></div></div>
+                </div>
+              </div>
+
+              <div class="mt-6 pt-4 border-t border-[#262a36]">
+                <div class="flex items-center justify-between mb-2">
+                  <span class="text-[#a8b2c1] text-sm">Total Allocated</span>
+                  <span class="text-white font-semibold">Rs. 100,000</span>
+                </div>
+                <div class="flex items-center justify-between">
+                  <span class="text-[#a8b2c1] text-sm">Utilization Rate</span>
+                  <span class="text-[#fbbf24] font-semibold">75%</span>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Last Row: Transactions & Quick Actions -->
+          <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+            <!-- Recent Transactions -->
+            <div class="lg:col-span-2 card overflow-hidden animate-fade-in delay-500">
+              <div class="p-5 border-b border-[#262a36] flex items-center justify-between">
+                <div>
+                  <h3 class="font-display text-lg font-semibold text-white">Recent Transactions</h3>
+                  <p class="text-[#6b7280] text-sm">Your latest budget activities</p>
+                </div>
+                <button class="text-[#fbbf24] text-sm font-medium hover:underline">View All</button>
+              </div>
+              <div class="overflow-x-auto">
+                <table class="w-full">
+                  <thead class="bg-[#0f1014]">
+                    <tr class="text-left text-[#6b7280] text-xs uppercase tracking-wider">
+                      <th class="px-5 py-3 font-medium">Transaction</th>
+                      <th class="px-5 py-3 font-medium">Date</th>
+                      <th class="px-5 py-3 font-medium">Status</th>
+                      <th class="px-5 py-3 font-medium text-right">Amount</th>
+                    </tr>
+                  </thead>
+                  <tbody id="transactions-table">
+                    <!-- Generated by JS -->
+                  </tbody>
+                </table>
+              </div>
+            </div>
+
+            <!-- Quick Actions & Settings -->
+            <div class="space-y-6">
+              <div class="card p-5 animate-fade-in delay-600">
+                <h3 class="font-display text-lg font-semibold text-white mb-4">Quick Actions</h3>
+                <div class="space-y-2">
+                  <button class="w-full btn-primary px-4 py-2.5 rounded-lg flex items-center gap-3 text-sm">
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"/></svg>
+                    Add Funds
+                  </button>
+                  <button class="w-full btn-secondary px-4 py-2.5 rounded-lg flex items-center gap-3 text-sm">
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7h12m0 0l-4-4m4 4l-4 4m0 6H4m0 0l4 4m-4-4l4-4"/></svg>
+                    Transfer Points
+                  </button>
+                  <button class="w-full btn-secondary px-4 py-2.5 rounded-lg flex items-center gap-3 text-sm">
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 17v-2m3 2v-4m3 4v-6m2 10H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/></svg>
+                    Download Report
+                  </button>
+                </div>
+              </div>
+
+              <div class="card p-5 animate-fade-in delay-600">
+                <h3 class="font-display text-lg font-semibold text-white mb-4">Budget Limits</h3>
+                <div class="space-y-3">
+                  <div class="flex items-center justify-between p-3 bg-[#0f1014] rounded-lg">
+                    <div><p class="text-white text-sm font-medium">Daily Limit</p><p class="text-[#6b7280] text-xs">Max spending</p></div>
+                    <span class="text-[#fbbf24] font-semibold text-sm">Rs. 5,000</span>
+                  </div>
+                  <div class="flex items-center justify-between p-3 bg-[#0f1014] rounded-lg">
+                    <div><p class="text-white text-sm font-medium">Alert at</p><p class="text-[#6b7280] text-xs">Notify me</p></div>
+                    <span class="text-[#ef4444] font-semibold text-sm">80%</span>
+                  </div>
+                </div>
+                <button class="w-full mt-4 text-[#a8b2c1] text-xs hover:text-white transition-colors flex items-center justify-center gap-1">
+                  <svg class="w-3 h-3" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z"/><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/></svg>
+                  Configure Limits
+                </button>
+              </div>
+            </div>
+          </div>
+
+        </div>
+      </div>
+    </main>
+  </div>
+
+  <script>
+    // Data
+    const spendingData = [1200, 1900, 1500, 2800, 2200, 3500, 4100, 2800, 3200, 2500, 3800, 4100, 3000, 2200];
+    const platforms = [
+      { name: 'YouTube', spend: 5500, results: 420, cpr: 13.1, trend: 'up', color: '#ef4444' },
+      { name: 'Instagram', spend: 3750, results: 680, cpr: 5.5, trend: 'up', color: '#e1306c' },
+      { name: 'Twitter', spend: 2250, results: 310, cpr: 7.3, trend: 'down', color: '#1da1f2' },
+      { name: 'TikTok', spend: 1500, results: 520, cpr: 2.9, trend: 'up', color: '#06b6d4' },
+      { name: 'Facebook', spend: 2000, results: 180, cpr: 11.1, trend: 'down', color: '#4267b2' }
+    ];
+    const transactions = [
+      { desc: 'YouTube Campaign Deduction', date: 'Today, 2:30 PM', status: 'completed', amount: -2500 },
+      { desc: 'Wallet Top-up (JazzCash)', date: 'Yesterday', status: 'completed', amount: 10000 },
+      { desc: 'Reserved for Insta Task', date: 'Jan 14, 2024', status: 'pending', amount: -5000 },
+      { desc: 'Refund - Cancelled Task', date: 'Jan 12, 2024', status: 'completed', amount: 800 },
+    ];
+
+    // Render Spending Chart
+    const chartContainer = document.getElementById('spending-chart');
+    const maxVal = Math.max(...spendingData);
+    spendingData.forEach((val, i) => {
+      const bar = document.createElement('div');
+      bar.className = 'chart-bar';
+      bar.style.height = '0%';
+      bar.setAttribute('data-val', `${(val/1000).toFixed(1)}k`);
+      chartContainer.appendChild(bar);
+      // Animate
+      setTimeout(() => {
+        bar.style.height = `${(val / maxVal) * 100}%`;
+      }, 100 + (i * 50));
+    });
+
+    // Render Platform Table
+    const platformBody = document.getElementById('platform-table');
+    platforms.forEach(p => {
+      const row = document.createElement('tr');
+      row.className = 'table-row';
+      row.innerHTML = `
+        <td class="px-5 py-4">
+          <div class="flex items-center gap-2">
+            <div class="w-2 h-2 rounded-full" style="background: ${p.color}"></div>
+            <span class="text-white font-medium">${p.name}</span>
+          </div>
+        </td>
+        <td class="px-5 py-4 text-white font-medium">Rs. ${p.spend.toLocaleString()}</td>
+        <td class="px-5 py-4 text-[#a8b2c1]">${p.results.toLocaleString()}</td>
+        <td class="px-5 py-4 text-[#a8b2c1]">Rs. ${p.cpr.toFixed(2)}</td>
+        <td class="px-5 py-4">
+          <span class="${p.trend === 'up' ? 'text-[#34d399]' : 'text-[#ef4444]'} flex items-center gap-1">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="${p.trend === 'up' ? 'M5 10l7-7m0 0l7 7m-7-7v18' : 'M19 14l-7 7m0 0l-7-7m7 7V3'}"/>
+            </svg>
+            ${p.trend === 'up' ? 'Up' : 'Down'}
+          </span>
+        </td>
+      `;
+      platformBody.appendChild(row);
+    });
+
+    // Render Transactions
+    const txBody = document.getElementById('transactions-table');
+    transactions.forEach(tx => {
+      const row = document.createElement('tr');
+      row.className = 'table-row';
+      row.innerHTML = `
+        <td class="px-5 py-4">
+          <div class="flex items-center gap-3">
+            <div class="w-8 h-8 rounded-lg ${tx.amount > 0 ? 'bg-[#34d399]/10' : 'bg-[#ef4444]/10'} flex items-center justify-center">
+              <svg class="w-4 h-4 ${tx.amount > 0 ? 'text-[#34d399]' : 'text-[#ef4444]'}" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="${tx.amount > 0 ? 'M5 10l7-7m0 0l7 7m-7-7v18' : 'M19 14l-7 7m0 0l-7-7m7 7V3'}"/>
+              </svg>
+            </div>
+            <span class="text-white text-sm">${tx.desc}</span>
+          </div>
+        </td>
+        <td class="px-5 py-4 text-[#6b7280] text-sm">${tx.date}</td>
+        <td class="px-5 py-4"><span class="badge ${tx.status === 'completed' ? 'badge-success' : 'badge-warning'}">${tx.status}</span></td>
+        <td class="px-5 py-4 text-right font-medium ${tx.amount > 0 ? 'text-[#34d399]' : 'text-[#ef4444]'}">
+          ${tx.amount > 0 ? '+' : ''}Rs. ${Math.abs(tx.amount).toLocaleString()}
+        </td>
+      `;
+      txBody.appendChild(row);
+    });
+  </script>
+</body>
+</html>

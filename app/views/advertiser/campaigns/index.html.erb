@@ -1,0 +1,221 @@
+<% content_for :page_title, 'Campaigns' %>
+
+<!-- Page Header -->
+<div class="page-header" style="display: flex; justify-content: space-between; align-items: center; margin-bottom: var(--space-6);">
+    <div>
+        <h1 style="font-size: 1.5rem; font-weight: 700; color: var(--color-text-main); margin: 0;">Campaigns</h1>
+        <p style="color: var(--color-text-muted); font-size: 0.875rem; margin-top: 4px;">Manage and track your advertising campaigns</p>
+    </div>
+    <%= link_to '/advertiser/campaign_wizard/platform', data: { turbo_frame: 'dashboard_content' }, class: "btn btn-primary" do %>
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="16"/><line x1="8" y1="12" x2="16" y2="12"/>
+        </svg>
+        Create Campaign
+    <% end %>
+</div>
+
+<!-- Stats Cards -->
+<div class="dashboard-stats-grid" style="margin-bottom: var(--space-6);">
+    <div class="dashboard-stat-card" style="border-left: 3px solid #3b82f6;">
+        <div class="dashboard-stat-icon" style="background: rgba(59, 130, 246, 0.15); color: #3b82f6;">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <path d="M11 3.055A9.001 9.001 0 1020.945 13H11V3.055z"/>
+            </svg>
+        </div>
+        <div class="dashboard-stat-content">
+            <span class="dashboard-stat-value"><%= @stats[:total] %></span>
+            <span class="dashboard-stat-label">Total Campaigns</span>
+        </div>
+    </div>
+    <div class="dashboard-stat-card" style="border-left: 3px solid #34d399;">
+        <div class="dashboard-stat-icon" style="background: rgba(52, 211, 153, 0.15); color: #34d399;">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <path d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"/>
+            </svg>
+        </div>
+        <div class="dashboard-stat-content">
+            <span class="dashboard-stat-value" style="color: #34d399;"><%= @stats[:active] %></span>
+            <span class="dashboard-stat-label">Active</span>
+        </div>
+    </div>
+    <div class="dashboard-stat-card" style="border-left: 3px solid #fbbf24;">
+        <div class="dashboard-stat-icon" style="background: rgba(251, 191, 36, 0.15); color: #fbbf24;">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <path d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"/>
+            </svg>
+        </div>
+        <div class="dashboard-stat-content">
+            <span class="dashboard-stat-value" style="color: #fbbf24;"><%= @stats[:paused] %></span>
+            <span class="dashboard-stat-label">Paused</span>
+        </div>
+    </div>
+    <div class="dashboard-stat-card" style="border-left: 3px solid #8b5cf6;">
+        <div class="dashboard-stat-icon" style="background: rgba(139, 92, 246, 0.15); color: #8b5cf6;">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <path d="M9 12l2 2 4-4"/>
+            </svg>
+        </div>
+        <div class="dashboard-stat-content">
+            <span class="dashboard-stat-value"><%= @stats[:completed] %></span>
+            <span class="dashboard-stat-label">Completed</span>
+        </div>
+    </div>
+</div>
+
+<!-- Filters -->
+<div class="filters-bar" style="display: flex; gap: var(--space-3); margin-bottom: var(--space-4);">
+    <%= link_to 'All', advertiser_campaigns_path(status: 'all'), 
+        class: "filter-btn #{params[:status] == 'all' || params[:status].blank? ? 'active' : ''}",
+        data: { turbo_frame: 'dashboard_content' } %>
+    <%= link_to 'Active', advertiser_campaigns_path(status: 'active'), 
+        class: "filter-btn #{params[:status] == 'active' ? 'active' : ''}",
+        data: { turbo_frame: 'dashboard_content' } %>
+    <%= link_to 'Paused', advertiser_campaigns_path(status: 'paused'), 
+        class: "filter-btn #{params[:status] == 'paused' ? 'active' : ''}",
+        data: { turbo_frame: 'dashboard_content' } %>
+    <%= link_to 'Completed', advertiser_campaigns_path(status: 'completed'), 
+        class: "filter-btn #{params[:status] == 'completed' ? 'active' : ''}",
+        data: { turbo_frame: 'dashboard_content' } %>
+</div>
+
+<style>
+    .filter-btn {
+        padding: 8px 16px;
+        border-radius: 8px;
+        border: 1px solid var(--color-border);
+        background: transparent;
+        color: var(--color-text-muted);
+        font-size: 0.8rem;
+        cursor: pointer;
+        transition: all 0.15s;
+        text-decoration: none;
+    }
+    .filter-btn:hover {
+        border-color: #3b82f6;
+        color: #3b82f6;
+    }
+    .filter-btn.active {
+        background: #3b82f6;
+        border-color: #3b82f6;
+        color: white;
+    }
+    .status-active { background: rgba(52, 211, 153, 0.1); color: #34d399; }
+    .status-paused { background: rgba(251, 191, 36, 0.1); color: #fbbf24; }
+    .status-completed { background: rgba(139, 92, 246, 0.1); color: #8b5cf6; }
+    .status-pending { background: rgba(251, 191, 36, 0.1); color: #fbbf24; }
+    .action-btn {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        width: 28px;
+        height: 28px;
+        border-radius: 6px;
+        background: rgba(255, 255, 255, 0.05);
+        color: var(--color-text-muted);
+        transition: all 0.15s;
+    }
+    .action-btn:hover {
+        background: rgba(59, 130, 246, 0.15);
+        color: #3b82f6;
+    }
+    .pagy-nav {
+        display: flex;
+        gap: 8px;
+        align-items: center;
+        justify-content: center;
+        margin-top: 20px;
+    }
+    .pagy-nav a, .pagy-nav span {
+        padding: 8px 12px;
+        border-radius: 6px;
+        font-size: 0.85rem;
+        border: 1px solid var(--color-border);
+        color: var(--color-text-muted);
+        text-decoration: none;
+    }
+    .pagy-nav a:hover {
+        border-color: #3b82f6;
+        color: #3b82f6;
+    }
+    .pagy-nav .current {
+        background: #3b82f6;
+        border-color: #3b82f6;
+        color: white;
+    }
+    .pagy-nav .disabled {
+        opacity: 0.5;
+        cursor: not-allowed;
+    }
+</style>
+
+<!-- Campaigns Table -->
+<div class="card" style="padding: 0; overflow: hidden;">
+    <table class="campaigns-table" style="width: 100%; border-collapse: collapse;">
+        <thead>
+            <tr style="background: rgba(255, 255, 255, 0.02);">
+                <th style="text-align: left; padding: 10px 12px; font-size: 0.7rem; font-weight: 600; color: var(--color-text-muted); text-transform: uppercase;">Campaign</th>
+                <th style="text-align: left; padding: 10px 12px; font-size: 0.7rem; font-weight: 600; color: var(--color-text-muted); text-transform: uppercase;">Status</th>
+                <th style="text-align: left; padding: 10px 12px; font-size: 0.7rem; font-weight: 600; color: var(--color-text-muted); text-transform: uppercase;">Budget</th>
+                <th style="text-align: left; padding: 10px 12px; font-size: 0.7rem; font-weight: 600; color: var(--color-text-muted); text-transform: uppercase;">Views</th>
+                <th style="text-align: left; padding: 10px 12px; font-size: 0.7rem; font-weight: 600; color: var(--color-text-muted); text-transform: uppercase;">CTR</th>
+                <th style="text-align: left; padding: 10px 12px; font-size: 0.7rem; font-weight: 600; color: var(--color-text-muted); text-transform: uppercase;">Actions</th>
+            </tr>
+        </thead>
+        <tbody>
+            <% @campaigns.each do |campaign| %>
+                <tr style="border-bottom: 1px solid var(--color-border);">
+                    <td style="padding: 10px 12px;">
+                        <%= link_to advertiser_campaign_path(campaign[:id]), data: { turbo_frame: 'dashboard_content' }, style: "color: var(--color-text-main); text-decoration: none;" do %>
+                            <div style="font-weight: 600; font-size: 0.85rem;"><%= campaign[:name] %></div>
+                        <% end %>
+                    </td>
+                    <td style="padding: 10px 12px;">
+                        <span class="status-badge status-<%= campaign[:status] %>" style="font-size: 0.7rem; padding: 4px 8px; border-radius: 4px;"><%= campaign[:status].capitalize %></span>
+                    </td>
+                    <td style="padding: 10px 12px;">
+                        <div style="font-size: 0.75rem; color: var(--color-text-main);">Rs. <%= number_with_delimiter(campaign[:spent].to_i) %> / <%= number_with_delimiter(campaign[:budget].to_i) %></div>
+                    </td>
+                    <td style="padding: 10px 12px; font-size: 0.8rem; color: var(--color-text-main);"><%= number_with_delimiter(campaign[:views]) %></td>
+                    <td style="padding: 10px 12px; font-size: 0.8rem; color: #34d399;"><%= campaign[:views].to_f > 0 ? ((campaign[:clicks].to_f / campaign[:views]) * 100).round(2) : 0 %>%</td>
+                    <td style="padding: 10px 12px;">
+                        <div style="display: flex; gap: 6px;">
+                            <%= link_to advertiser_campaign_path(campaign[:id]), data: { turbo_frame: 'dashboard_content' }, class: "action-btn", title: "View" do %>
+                                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                    <path d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/>
+                                    <path d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"/>
+                                </svg>
+                            <% end %>
+                            <%= link_to edit_advertiser_campaign_path(campaign[:id]), data: { turbo_frame: 'dashboard_content' }, class: "action-btn", title: "Edit" do %>
+                                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                    <path d="M11 4H4a2 2 0 00-2 2v14a2 2 0 002 2h14a2 2 0 002-2v-7"/>
+                                    <path d="M18.5 2.5a2.121 2.121 0 013 3L12 15l-4 1 1-4 9.5-9.5z"/>
+                                </svg>
+                            <% end %>
+                        </div>
+                    </td>
+                </tr>
+            <% end %>
+        </tbody>
+    </table>
+</div>
+
+<!-- Pagination -->
+<% if @total_pages > 1 %>
+    <div class="pagy-nav">
+        <% if @page > 1 %>
+            <%= link_to '← Prev', advertiser_campaigns_path(status: params[:status], page: @page - 1), data: { turbo_frame: 'dashboard_content' } %>
+        <% end %>
+        
+        <% (1..@total_pages).each do |page| %>
+            <% if page == @page %>
+                <span class="current"><%= page %></span>
+            <% else %>
+                <%= link_to page, advertiser_campaigns_path(status: params[:status], page: page), data: { turbo_frame: 'dashboard_content' } %>
+            <% end %>
+        <% end %>
+        
+        <% if @page < @total_pages %>
+            <%= link_to 'Next →', advertiser_campaigns_path(status: params[:status], page: @page + 1), data: { turbo_frame: 'dashboard_content' } %>
+        <% end %>
+    </div>
+<% end %>

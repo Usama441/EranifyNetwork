@@ -1,73 +1,535 @@
-<% content_for :page_title, 'Available Tasks' %>
+<% content_for :page_title, 'Task Hub' %>
 
-<!-- Page Header with Category Title -->
-<div style="margin-bottom: var(--space-4);">
-    <h2 style="font-size: 1.25rem; font-weight: 600; color: var(--color-text-main); margin: 0;">
-        <% case @category %>
-        <% when 'social' %>
-            Social Tasks
-        <% when 'video' %>
-            Video Tasks
-        <% when 'app' %>
-            App Tasks
-        <% else %>
-            All Available Tasks
-        <% end %>
-    </h2>
-    <p style="font-size: 0.8rem; color: var(--color-text-muted); margin-top: 4px;">
-        <%= @tasks.count %> tasks available
-    </p>
-</div>
+<style>
+    /* Task Hub Premium Styles */
+    .task-hub-container {
+        padding-top: var(--space-4);
+    }
+    
+    .task-hub-header {
+        margin-bottom: var(--space-6);
+    }
+    
+    .task-hub-title {
+        font-size: 1.5rem;
+        font-weight: 700;
+        color: var(--color-text-main);
+        margin-bottom: var(--space-1);
+    }
+    
+    .task-hub-subtitle {
+        font-size: 0.875rem;
+        color: var(--color-text-muted);
+    }
+    
+    /* Category Tabs */
+    .category-tabs {
+        display: flex;
+        gap: var(--space-2);
+        margin-bottom: var(--space-6);
+        flex-wrap: wrap;
+    }
+    
+    .category-tab {
+        padding: var(--space-2) var(--space-4);
+        border-radius: var(--radius-full);
+        font-size: 0.875rem;
+        font-weight: 500;
+        background: var(--color-surface);
+        border: 1px solid var(--color-border);
+        color: var(--color-text-secondary);
+        cursor: pointer;
+        transition: all 0.2s ease;
+        text-decoration: none;
+    }
+    
+    .category-tab:hover {
+        border-color: var(--color-primary);
+        color: var(--color-primary);
+    }
+    
+    .category-tab.active {
+        background: var(--color-primary);
+        color: #000;
+        border-color: var(--color-primary);
+        box-shadow: 0 0 20px rgba(251, 191, 36, 0.3);
+    }
+    
+    /* Premium Task Grid */
+    .premium-task-grid {
+        display: grid;
+        grid-template-columns: repeat(4, 1fr);
+        gap: var(--space-4);
+    }
+    
+    @media (max-width: 1200px) {
+        .premium-task-grid {
+            grid-template-columns: repeat(3, 1fr);
+        }
+    }
+    
+    @media (max-width: 900px) {
+        .premium-task-grid {
+            grid-template-columns: repeat(2, 1fr);
+        }
+    }
+    
+    @media (max-width: 640px) {
+        .premium-task-grid {
+            grid-template-columns: 1fr;
+        }
+    }
+    
+    /* Premium Task Card */
+    .premium-task-card {
+        position: relative;
+        background: var(--color-surface);
+        border-radius: 20px;
+        border: 1px solid var(--color-border);
+        overflow: hidden;
+        transition: all 0.4s cubic-bezier(0.16, 1, 0.3, 1);
+        cursor: pointer;
+    }
+    
+    .premium-task-card::before {
+        content: '';
+        position: absolute;
+        inset: 0;
+        background: radial-gradient(800px circle at var(--mouse-x, 50%) var(--mouse-y, 50%), rgba(251, 191, 36, 0.06), transparent 40%);
+        opacity: 0;
+        transition: opacity 0.3s;
+        z-index: 1;
+        pointer-events: none;
+    }
+    
+    .premium-task-card:hover::before {
+        opacity: 1;
+    }
+    
+    .premium-task-card:hover {
+        transform: translateY(-5px) scale(1.01);
+        border-color: rgba(251, 191, 36, 0.3);
+        box-shadow: 0 20px 40px -10px rgba(0, 0, 0, 0.5), 0 0 0 1px rgba(251, 191, 36, 0.1);
+    }
+    
+    /* Task Banner */
+    .task-banner {
+        position: relative;
+        height: 120px;
+        overflow: hidden;
+    }
+    
+    .task-banner img {
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+        transition: transform 0.6s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+    
+    .premium-task-card:hover .task-banner img {
+        transform: scale(1.1);
+    }
+    
+    /* Scan Line Effect */
+    .scan-line {
+        position: absolute;
+        top: 0; left: 0; right: 0; bottom: 0;
+        background: linear-gradient(to bottom right, transparent 40%, rgba(255,255,255,0.1) 50%, transparent 60%);
+        background-size: 200% 200%;
+        opacity: 0;
+        transition: opacity 0.3s;
+    }
+    
+    .premium-task-card:hover .scan-line {
+        opacity: 1;
+        animation: sweep-glow 1.5s infinite linear;
+    }
+    
+    @keyframes sweep-glow {
+        0% { transform: translateX(-100%) translateY(-100%); }
+        100% { transform: translateX(100%) translateY(100%); }
+    }
+    
+    /* Category Tag */
+    .category-tag {
+        position: absolute;
+        top: 12px;
+        right: 12px;
+        background: rgba(0, 0, 0, 0.5);
+        backdrop-filter: blur(8px);
+        font-size: 10px;
+        font-weight: 700;
+        text-transform: uppercase;
+        letter-spacing: 0.05em;
+        color: white;
+        padding: 4px 12px;
+        border-radius: var(--radius-full);
+        border: 1px solid rgba(255, 255, 255, 0.1);
+    }
+    
+    /* App Icon */
+    .app-icon-container {
+        position: absolute;
+        top: 90px;
+        left: 16px;
+        width: 50px;
+        height: 50px;
+        z-index: 20;
+        border-radius: 12px;
+        background: var(--color-surface);
+        padding: 3px;
+        box-shadow: 0 10px 20px rgba(0, 0, 0, 0.3);
+        transition: transform 0.3s ease;
+    }
+    
+    .premium-task-card:hover .app-icon-container {
+        transform: scale(1.1);
+    }
+    
+    .app-icon-inner {
+        width: 100%;
+        height: 100%;
+        border-radius: 14px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        overflow: hidden;
+    }
+    
+    .app-icon-inner svg {
+        width: 28px;
+        height: 28px;
+    }
+    
+    /* Task Content */
+    .task-card-content {
+        position: relative;
+        padding: 38px 16px 16px 16px;
+        z-index: 10;
+    }
+    
+    .task-card-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: flex-start;
+        margin-bottom: var(--space-2);
+    }
+    
+    .task-title-wrapper {
+        padding-left: 50px;
+        flex: 1;
+    }
+    
+    .task-card-title {
+        font-size: 1rem;
+        font-weight: 700;
+        color: var(--color-text-main);
+        margin: 0;
+    }
+    
+    /* Reward Badge */
+    .reward-badge {
+        background: linear-gradient(135deg, rgba(251, 191, 36, 0.2), rgba(251, 191, 36, 0.05));
+        border: 1px solid rgba(251, 191, 36, 0.3);
+        color: var(--color-primary);
+        box-shadow: 0 4px 12px rgba(251, 191, 36, 0.1);
+        padding: 4px 12px;
+        border-radius: var(--radius-full);
+        font-size: 0.75rem;
+        font-weight: 700;
+        flex-shrink: 0;
+    }
+    
+    .task-description {
+        font-size: 0.75rem;
+        color: var(--color-text-secondary);
+        line-height: 1.5;
+        margin-bottom: var(--space-3);
+        padding-left: 50px;
+        display: -webkit-box;
+        -webkit-line-clamp: 1;
+        -webkit-box-orient: vertical;
+        overflow: hidden;
+    }
+    
+    /* Task Meta Row */
+    .task-meta-row {
+        display: flex;
+        align-items: center;
+        gap: var(--space-3);
+        margin-bottom: var(--space-3);
+        padding-left: 50px;
+    }
+    
+    .task-type-badge {
+        font-size: 0.7rem;
+        padding: 3px 10px;
+        border-radius: 6px;
+        font-weight: 600;
+        background: rgba(139, 92, 246, 0.1);
+        color: #8b5cf6;
+        border: 1px solid rgba(139, 92, 246, 0.2);
+    }
+    
+    .task-points-badge {
+        font-size: 0.7rem;
+        padding: 3px 10px;
+        border-radius: 6px;
+        font-weight: 600;
+        background: rgba(251, 191, 36, 0.1);
+        color: #fbbf24;
+        border: 1px solid rgba(251, 191, 36, 0.2);
+    }
+    
+    .task-card-footer {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        padding-left: 50px;
+    }
+    
+    .task-time-estimate {
+        display: flex;
+        align-items: center;
+        gap: 6px;
+        font-size: 0.75rem;
+        color: var(--color-text-muted);
+    }
+    
+    .task-time-icon {
+        width: 20px;
+        height: 20px;
+        border-radius: var(--radius-full);
+        background: rgba(255, 255, 255, 0.05);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+    }
+    
+    .task-time-icon svg {
+        width: 12px;
+        height: 12px;
+    }
+    
+    /* Action Button */
+    .task-action-btn {
+        background: rgba(251, 191, 36, 0.1);
+        color: var(--color-primary);
+        border: none;
+        padding: 10px 20px;
+        border-radius: var(--radius-lg);
+        font-size: 0.75rem;
+        font-weight: 600;
+        cursor: pointer;
+        display: flex;
+        align-items: center;
+        gap: 6px;
+        transition: all 0.2s ease;
+        text-decoration: none;
+    }
+    
+    .task-action-btn:hover {
+        background: var(--color-primary);
+        color: #000;
+        box-shadow: 0 0 20px rgba(251, 191, 36, 0.4);
+    }
+    
+    .task-action-btn svg {
+        width: 12px;
+        height: 12px;
+    }
+    
+    /* Platform Colors */
+    .platform-youtube { background: #dc2626; }
+    .platform-instagram { background: linear-gradient(135deg, #e1306c, #f77737); }
+    .platform-facebook { background: #1877f2; }
+    .platform-tiktok { background: #000; }
+    .platform-twitter { background: #1da1f2; }
+    .platform-website { background: linear-gradient(135deg, #8b5cf6, #3b82f6); }
+    .platform-app { background: linear-gradient(135deg, #8b5cf6, #06b6d4); }
+    .platform-game { background: linear-gradient(135deg, #8b5cf6, #ec4899); }
+    .platform-survey { background: #14b8a6; }
+    .platform-social { background: linear-gradient(135deg, #f97316, #ec4899); }
+    .platform-video { background: #dc2626; }
+    .platform-default { background: linear-gradient(135deg, #6b7280, #4b5563); }
+    
+    /* Empty State */
+    .empty-tasks-state {
+        text-align: center;
+        padding: var(--space-12);
+        background: var(--color-surface);
+        border-radius: 20px;
+        border: 1px solid var(--color-border);
+    }
+    
+    .empty-tasks-icon {
+        width: 64px;
+        height: 64px;
+        margin: 0 auto var(--space-4);
+        color: var(--color-text-muted);
+    }
+    
+    .empty-tasks-title {
+        font-size: 1.125rem;
+        font-weight: 600;
+        color: var(--color-text-main);
+        margin-bottom: var(--space-2);
+    }
+    
+    .empty-tasks-text {
+        color: var(--color-text-muted);
+        font-size: 0.875rem;
+    }
+    
+    /* Animation */
+    @keyframes fade-in-up {
+        from { 
+            opacity: 0; 
+            transform: translateY(20px); 
+        }
+        to { 
+            opacity: 1; 
+            transform: translateY(0); 
+        }
+    }
+    
+    .task-card-animate {
+        animation: fade-in-up 0.5s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+        opacity: 0;
+    }
+    
+    .task-card-animate:nth-child(1) { animation-delay: 0.1s; }
+    .task-card-animate:nth-child(2) { animation-delay: 0.15s; }
+    .task-card-animate:nth-child(3) { animation-delay: 0.2s; }
+    .task-card-animate:nth-child(4) { animation-delay: 0.25s; }
+    .task-card-animate:nth-child(5) { animation-delay: 0.3s; }
+    .task-card-animate:nth-child(6) { animation-delay: 0.35s; }
+</style>
 
-<!-- Task Grid -->
-<div class="task-grid">
-    <% @tasks.each do |task| %>
-        <div class="task-card" onclick="window.location='<%= earner_task_path(task[:id]) %>'">
-            <div class="task-header">
-                <div class="task-icon" style="background: <%= task[:color] %>20; color: <%= task[:color] %>;">
-                    <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                        <% case task[:type] %>
-                        <% when 'social' %>
-                            <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/>
-                        <% when 'video' %>
-                            <polygon points="23 7 16 12 23 17 23 7"/><rect x="1" y="5" width="15" height="14" rx="2" ry="2"/>
-                        <% when 'app' %>
-                            <rect x="5" y="2" width="14" height="20" rx="2" ry="2"/><line x1="12" y1="18" x2="12.01" y2="18"/>
+<script>
+    // Mouse Move Glow Effect
+    function handleTaskCardMouseMove(e, card) {
+        const rect = card.getBoundingClientRect();
+        const x = e.clientX - rect.left;
+        const y = e.clientY - rect.top;
+        
+        card.style.setProperty('--mouse-x', `${x}px`);
+        card.style.setProperty('--mouse-y', `${y}px`);
+    }
+</script>
+
+<div class="task-hub-container">
+    <!-- Header -->
+    <div class="task-hub-header">
+        <h1 class="task-hub-title">Task Hub</h1>
+        <p class="task-hub-subtitle"><%= @tasks.count %> tasks available • Earn points by completing tasks</p>
+    </div>
+    
+    <!-- Category Tabs -->
+    <div class="category-tabs">
+        <%= link_to 'All Tasks', earner_tasks_path(category: nil), class: "category-tab #{params[:category].blank? ? 'active' : ''}" %>
+        <%= link_to 'Video', earner_tasks_path(category: 'video'), class: "category-tab #{params[:category] == 'video' ? 'active' : ''}" %>
+        <%= link_to 'Social', earner_tasks_path(category: 'social'), class: "category-tab #{params[:category] == 'social' ? 'active' : ''}" %>
+        <%= link_to 'App', earner_tasks_path(category: 'app'), class: "category-tab #{params[:category] == 'app' ? 'active' : ''}" %>
+    </div>
+    
+    <% if @tasks.any? %>
+        <!-- Task Grid -->
+        <div class="premium-task-grid">
+            <% @tasks.each do |task| %>
+                <div class="premium-task-card task-card-animate" 
+                     onclick="window.location='<%= earner_task_path(task[:id]) %>'"
+                     onmousemove="handleTaskCardMouseMove(event, this)">
+                    
+                    <!-- Banner -->
+                    <div class="task-banner">
+                        <% if task[:banner_url].present? %>
+                            <img src="<%= task[:banner_url] %>" alt="<%= task[:title] %>">
                         <% else %>
-                            <circle cx="12" cy="12" r="10"/><line x1="2" y1="12" x2="22" y2="12"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/>
+                            <!-- Platform-specific gradient banner when no cover image -->
+                            <div style="width: 100%; height: 100%; background: <%= task[:color] %>; display: flex; align-items: center; justify-content: center;">
+                                <div style="text-align: center; color: white; opacity: 0.9;">
+                                    <div style="font-size: 2.5rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.1em;"><%= task[:platform].to_s.humanize %></div>
+                                    <div style="font-size: 0.875rem; opacity: 0.7; margin-top: 4px;"><%= task[:type].humanize %> Task</div>
+                                </div>
+                            </div>
                         <% end %>
-                    </svg>
+                        <div class="scan-line"></div>
+                        
+                        <!-- Category Tag -->
+                        <div class="category-tag"><%= task[:type].humanize %></div>
+                    </div>
+                    
+                    <!-- App Icon -->
+                    <div class="app-icon-container">
+                        <div class="app-icon-inner <%= platform_icon_class(task[:type], task[:platform]) %>">
+                            <%= platform_icon_svg(task[:type], task[:platform]) %>
+                        </div>
+                    </div>
+                    
+                    <!-- Content -->
+                    <div class="task-card-content">
+                        <div class="task-card-header">
+                            <div class="task-title-wrapper">
+                                <h3 class="task-card-title"><%= task[:title] %></h3>
+                            </div>
+                            <div class="reward-badge">+<%= task[:points] %></div>
+                        </div>
+                        
+                        <p class="task-description"><%= task[:description] %></p>
+                        
+                        <!-- Task Meta Row: Actions + Points -->
+                        <div class="task-meta-row">
+                            <% if task[:actions].present? %>
+                                <% task[:actions].each do |action| %>
+                                    <span class="task-type-badge"><%= action.to_s.humanize %></span>
+                                <% end %>
+                            <% else %>
+                                <span class="task-type-badge"><%= task[:action].to_s.humanize %></span>
+                            <% end %>
+                        </div>
+                        
+                        <div class="task-card-footer">
+                            <div class="task-time-estimate">
+                                <div class="task-time-icon">
+                                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                        <circle cx="12" cy="12" r="10"/>
+                                        <polyline points="12 6 12 12 16 14"/>
+                                    </svg>
+                                </div>
+                                <span><%= task[:time] %></span>
+                            </div>
+                            
+                            <%= link_to earner_task_path(task[:id]), class: 'task-action-btn' do %>
+                                Start Task
+                                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                    <path d="M5 12h14M12 5l7 7-7 7"/>
+                                </svg>
+                            <% end %>
+                        </div>
+                    </div>
                 </div>
-                <div>
-                    <div style="font-size: var(--text-xs); color: var(--color-text-muted);"><%= task[:platform] %></div>
-                    <div style="font-weight: 600;"><%= task[:title] %></div>
-                </div>
-            </div>
-            <div class="task-stats">
-                <div class="task-reward">
-                    <span class="reward-value"><%= task[:points] %></span>
-                    <span style="font-size: var(--text-xs);">Points</span>
-                </div>
-                <div class="task-time">
-                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                        <circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/>
-                    </svg>
-                    <span><%= task[:time] %></span>
-                </div>
-            </div>
-            <div class="task-action">
-                <span class="btn btn-primary" style="width: 100%; text-align: center; display: block;">Start Task</span>
-            </div>
+            <% end %>
+        </div>
+    <% else %>
+        <!-- Empty State -->
+        <div class="empty-tasks-state">
+            <svg class="empty-tasks-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+                <path d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2"/>
+            </svg>
+            <h3 class="empty-tasks-title">No Tasks Available</h3>
+            <p class="empty-tasks-text">No tasks found in this category. Try another category or check back later.</p>
         </div>
     <% end %>
 </div>
 
-<% if @tasks.empty? %>
-    <div class="empty-state" style="text-align: center; padding: var(--space-8);">
-        <svg width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="var(--color-text-muted)" stroke-width="1.5" style="margin: 0 auto var(--space-4);">
-            <path d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2"/>
-        </svg>
-        <h3 style="color: var(--color-text-main); margin-bottom: var(--space-2);">No Tasks Available</h3>
-        <p style="color: var(--color-text-muted);">No tasks found in this category. Try another category from the sidebar.</p>
-    </div>
+<% content_for :head do %>
+    <script>
+        // Initialize Lucide icons if available
+        document.addEventListener('DOMContentLoaded', function() {
+            if (typeof lucide !== 'undefined') {
+                lucide.createIcons();
+            }
+        });
+    </script>
 <% end %>

@@ -12,24 +12,47 @@
                 </svg>
             </div>
             <div>
-                <h3 style="font-size: 1.1rem; font-weight: 700; color: #ffffff; margin: 0;">7 Day Streak! 🔥</h3>
-                <span style="font-size: 0.75rem; color: #6b7280;">Keep going to earn bonus rewards</span>
+                <h3 style="font-size: 1.1rem; font-weight: 700; color: #ffffff; margin: 0;">
+                    <% if @dashboard.streak_data[:current] > 0 %>
+                        <%= @dashboard.streak_data[:current] %> Day Streak! 🔥
+                    <% else %>
+                        Start Your Streak! 🔥
+                    <% end %>
+                </h3>
+                <span style="font-size: 0.75rem; color: #6b7280;">
+                    <% if @dashboard.streak_data[:current] > 0 %>
+                        Keep going to earn bonus rewards
+                    <% else %>
+                        Complete a task today to start
+                    <% end %>
+                </span>
             </div>
         </div>
         
         <div style="display: flex; gap: 8px; align-items: center;">
             <div style="display: flex; gap: 6px;">
-                <div style="width: 28px; height: 28px; border-radius: 50%; background: linear-gradient(135deg, #f97316, #ef4444); display: flex; align-items: center; justify-content: center; font-size: 0.7rem; font-weight: 600; color: white;">M</div>
-                <div style="width: 28px; height: 28px; border-radius: 50%; background: linear-gradient(135deg, #f97316, #ef4444); display: flex; align-items: center; justify-content: center; font-size: 0.7rem; font-weight: 600; color: white;">T</div>
-                <div style="width: 28px; height: 28px; border-radius: 50%; background: linear-gradient(135deg, #f97316, #ef4444); display: flex; align-items: center; justify-content: center; font-size: 0.7rem; font-weight: 600; color: white;">W</div>
-                <div style="width: 28px; height: 28px; border-radius: 50%; background: linear-gradient(135deg, #f97316, #ef4444); display: flex; align-items: center; justify-content: center; font-size: 0.7rem; font-weight: 600; color: white;">T</div>
-                <div style="width: 28px; height: 28px; border-radius: 50%; background: linear-gradient(135deg, #f97316, #ef4444); display: flex; align-items: center; justify-content: center; font-size: 0.7rem; font-weight: 600; color: white;">F</div>
-                <div style="width: 28px; height: 28px; border-radius: 50%; background: linear-gradient(135deg, #f97316, #ef4444); display: flex; align-items: center; justify-content: center; font-size: 0.7rem; font-weight: 600; color: white;">S</div>
-                <div style="width: 28px; height: 28px; border-radius: 50%; background: linear-gradient(135deg, #f97316, #ef4444); display: flex; align-items: center; justify-content: center; font-size: 0.7rem; font-weight: 600; color: white;">S</div>
+                <% @dashboard.streak_data[:week].each do |day| %>
+                    <div style="width: 28px; height: 28px; border-radius: 50%; 
+                        <% if day[:completed] %>
+                            background: linear-gradient(135deg, #f97316, #ef4444);
+                        <% else %>
+                            background: rgba(107, 114, 128, 0.3);
+                        <% end %>
+                        display: flex; align-items: center; justify-content: center; font-size: 0.7rem; font-weight: 600; 
+                        <% if day[:completed] %>
+                            color: white;
+                        <% else %>
+                            color: #9ca3af;
+                        <% end %>">
+                        <%= day[:day].upcase.first %>
+                    </div>
+                <% end %>
             </div>
-            <div style="margin-left: auto; background: rgba(249, 115, 22, 0.2); padding: 4px 10px; border-radius: 20px; font-size: 0.7rem; font-weight: 600; color: #f97316;">
-                +50% Bonus
-            </div>
+            <% if @dashboard.streak_data[:bonus_percentage] > 0 %>
+                <div style="margin-left: auto; background: rgba(249, 115, 22, 0.2); padding: 4px 10px; border-radius: 20px; font-size: 0.7rem; font-weight: 600; color: #f97316;">
+                    +<%= @dashboard.streak_data[:bonus_percentage] %>% Bonus
+                </div>
+            <% end %>
         </div>
     </div>
 </div>

@@ -1,0 +1,210 @@
+<% content_for :page_title, "Create Campaign - Step #{wizard_steps.index(step) + 1} of #{wizard_steps.count}" %>
+
+<!-- Page Header with Progress -->
+<div class="page-header-with-back">
+    <%= link_to advertiser_campaigns_path, data: { turbo_frame: 'dashboard_content' }, class: "back-btn" do %>
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M19 12H5M12 19l-7-7 7-7"/>
+        </svg>
+    <% end %>
+    <div style="flex: 1;">
+        <h1 style="font-size: 1.5rem; font-weight: 700; color: var(--color-text-main); margin: 0;">Create New Campaign</h1>
+        <p style="color: var(--color-text-muted); font-size: 0.875rem; margin-top: 4px;">Step <%= wizard_steps.index(step) + 1 %> of <%= wizard_steps.count %></p>
+    </div>
+</div>
+
+<!-- Step Progress Bar -->
+<div class="wizard-progress">
+    <% wizard_steps.each_with_index do |s, i| %>
+        <% current_index = wizard_steps.index(step) %>
+        <div class="wizard-step-item <%= s == step ? 'active' : '' %> <%= i < current_index ? 'completed' : '' %>">
+            <div class="wizard-step-circle">
+                <% if i < current_index %>
+                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3">
+                        <polyline points="20 6 9 17 4 12"/>
+                    </svg>
+                <% else %>
+                    <%= i + 1 %>
+                <% end %>
+            </div>
+            <span class="wizard-step-label"><%= s.to_s.humanize %></span>
+        </div>
+        <% unless s == wizard_steps.last %>
+            <div class="wizard-step-connector <%= i < current_index ? 'completed' : '' %>"></div>
+        <% end %>
+    <% end %>
+</div>
+
+<!-- Main Content Grid -->
+<div style="display: grid; grid-template-columns: 1fr 320px; gap: var(--space-6); margin-top: var(--space-6);">
+    <!-- Step Content -->
+    <div class="card wizard-step-content" style="padding: var(--space-6);">
+        <%= render partial: "advertiser/campaign_wizard/step_#{step}", locals: { step: step } %>
+    </div>
+
+    <!-- Summary Sidebar -->
+    <div class="card summary-card" style="padding: var(--space-6); height: fit-content;">
+        <h3 style="font-size: 1rem; font-weight: 600; color: var(--color-text-main); margin: 0 0 var(--space-4) 0;">Campaign Summary</h3>
+        
+        <div style="display: flex; flex-direction: column; gap: var(--space-3);">
+            <!-- Platform -->
+            <div style="display: flex; justify-content: space-between; align-items: center;">
+                <span style="color: var(--color-text-muted); font-size: 0.85rem;">Platform</span>
+                <span style="color: var(--color-text-main); font-weight: 500;">
+                    <%= @platform&.humanize || '-' %>
+                </span>
+            </div>
+            
+            <!-- Task Types -->
+            <div style="display: flex; justify-content: space-between; align-items: flex-start;">
+                <span style="color: var(--color-text-muted); font-size: 0.85rem;">Task Types</span>
+                <span style="color: var(--color-text-main); font-weight: 500; text-align: right; max-width: 150px;">
+                    <%= @task_types&.any? ? @task_types.map(&:humanize).join(', ') : '-' %>
+                </span>
+            </div>
+            
+            <!-- Total Users -->
+            <div style="display: flex; justify-content: space-between; align-items: center;">
+                <span style="color: var(--color-text-muted); font-size: 0.85rem;">Total Users</span>
+                <span style="color: var(--color-text-main); font-weight: 500;">
+                    <%= @total_users&.present? ? number_with_delimiter(@total_users) : '-' %>
+                </span>
+            </div>
+            
+            <!-- Dates -->
+            <div style="display: flex; justify-content: space-between; align-items: center;">
+                <span style="color: var(--color-text-muted); font-size: 0.85rem;">Duration</span>
+                <span style="color: var(--color-text-main); font-weight: 500; font-size: 0.8rem;">
+                    <% if @start_date && @end_date %>
+                        <%= @start_date %> → <%= @end_date %>
+                    <% else %>
+                        -
+                    <% end %>
+                </span>
+            </div>
+            
+            <div style="height: 1px; background: var(--color-border); margin: var(--space-2) 0;"></div>
+            
+            <!-- Cost Rate -->
+            <div style="display: flex; justify-content: space-between; align-items: center;">
+                <span style="color: var(--color-text-muted); font-size: 0.85rem;">Cost Per User</span>
+                <span style="color: var(--color-text-main); font-weight: 500;">
+                    <%= number_with_delimiter(@cost_rate) %> pts
+                </span>
+            </div>
+            
+            <!-- Total Budget -->
+            <div style="display: flex; justify-content: space-between; align-items: center;">
+                <span style="color: var(--color-text-muted); font-size: 0.85rem;">Total Budget</span>
+                <span style="color: #3b82f6; font-size: 1.25rem; font-weight: 700;">
+                    <%= number_with_delimiter(@total_budget) %> pts
+                </span>
+            </div>
+        </div>
+
+        <div style="margin-top: var(--space-4); padding: var(--space-3); background: var(--color-surface-alt); border-radius: var(--radius-lg);">
+            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: var(--space-2);">
+                <span style="color: var(--color-text-muted); font-size: 0.8rem;">Your Balance</span>
+                <span style="color: var(--color-text-main); font-weight: 500; font-size: 0.85rem;"><%= number_with_delimiter(@current_balance) %> pts</span>
+            </div>
+            <div style="display: flex; justify-content: space-between; align-items: center;">
+                <span style="color: var(--color-text-muted); font-size: 0.8rem;">After Creation</span>
+                <% remaining = @current_balance - @total_budget %>
+                <span style="color: <%= remaining >= 0 ? '#34d399' : '#ef4444' %>; font-weight: 500; font-size: 0.85rem;">
+                    <%= number_with_delimiter(remaining) %> pts
+                </span>
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+    /* Wizard Progress Bar */
+    .wizard-progress {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        padding: var(--space-4);
+        background: var(--color-surface);
+        border-radius: var(--radius-xl);
+        border: 1px solid var(--color-border);
+    }
+    
+    .wizard-step-item {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        gap: var(--space-2);
+    }
+    
+    .wizard-step-circle {
+        width: 32px;
+        height: 32px;
+        border-radius: 50%;
+        background: var(--color-surface-alt);
+        border: 2px solid var(--color-border);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 0.8rem;
+        font-weight: 600;
+        color: var(--color-text-muted);
+        transition: all 0.2s ease;
+    }
+    
+    .wizard-step-item.active .wizard-step-circle {
+        background: var(--color-primary);
+        border-color: var(--color-primary);
+        color: white;
+    }
+    
+    .wizard-step-item.completed .wizard-step-circle {
+        background: #34d399;
+        border-color: #34d399;
+        color: white;
+    }
+    
+    .wizard-step-label {
+        font-size: 0.7rem;
+        color: var(--color-text-muted);
+        text-transform: uppercase;
+        letter-spacing: 0.5px;
+    }
+    
+    .wizard-step-item.active .wizard-step-label {
+        color: var(--color-primary);
+        font-weight: 600;
+    }
+    
+    .wizard-step-item.completed .wizard-step-label {
+        color: #34d399;
+    }
+    
+    .wizard-step-connector {
+        width: 40px;
+        height: 2px;
+        background: var(--color-border);
+        margin: 0 var(--space-2);
+        margin-bottom: 24px;
+        transition: background 0.2s ease;
+    }
+    
+    .wizard-step-connector.completed {
+        background: #34d399;
+    }
+    
+    @media (max-width: 1024px) {
+        .wizard-progress {
+            overflow-x: auto;
+            justify-content: flex-start;
+        }
+        
+        .wizard-step-connector {
+            width: 20px;
+        }
+        
+        .wizard-step-label {
+            font-size: 0.6rem;
+        }
+    }
+</style>

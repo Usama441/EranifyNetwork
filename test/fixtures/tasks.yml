@@ -1,0 +1,37 @@
+# Read about fixtures at https://api.rubyonrails.org/classes/ActiveRecord/FixtureSet.html
+
+one:
+  title: MyString
+  description: MyText
+  instructions: MyText
+  task_type: MyString
+  platform: MyString
+  url: MyString
+  reward_points: 1
+  status: MyString
+  max_completions: 1
+  current_completions: 1
+  proof_required: false
+  proof_type: MyString
+  estimated_time: 1
+  advertiser: one
+  color: MyString
+  metadata: 
+
+two:
+  title: MyString
+  description: MyText
+  instructions: MyText
+  task_type: MyString
+  platform: MyString
+  url: MyString
+  reward_points: 1
+  status: MyString
+  max_completions: 1
+  current_completions: 1
+  proof_required: false
+  proof_type: MyString
+  estimated_time: 1
+  advertiser: two
+  color: MyString
+  metadata: 

@@ -1,43 +1,218 @@
 <% content_for :page_title, 'My Tasks' %>
 
-<!-- Filter Tabs -->
-<div class="filter-tabs" style="display: flex; gap: var(--space-2); margin-bottom: var(--space-4);">
-    <%= link_to 'All', earner_my_tasks_path, class: 'btn btn-outline active', style: 'padding: var(--space-2) var(--space-4); font-size: var(--text-sm);' %>
-    <%= link_to 'Pending', '#', class: 'btn btn-outline', style: 'padding: var(--space-2) var(--space-4); font-size: var(--text-sm);' %>
-    <%= link_to 'Approved', '#', class: 'btn btn-outline', style: 'padding: var(--space-2) var(--space-4); font-size: var(--text-sm);' %>
-    <%= link_to 'Rejected', '#', class: 'btn btn-outline', style: 'padding: var(--space-2) var(--space-4); font-size: var(--text-sm);' %>
+<%# Define task colors helper at top %>
+<% task_colors = { 'social' => '#3b82f6', 'video' => '#ef4444', 'app' => '#8b5cf6', 'web' => '#fbbf24' } %>
+
+<!-- Page Header -->
+<div style="margin-bottom: var(--space-4);">
+    <h2 style="font-size: 1.25rem; font-weight: 600; color: var(--color-text-main); margin: 0;">My Tasks</h2>
+    <p style="font-size: 0.8rem; color: var(--color-text-muted); margin-top: 4px;">Track your completed tasks and earnings</p>
+</div>
+
+<!-- Stats Cards Grid -->
+<div class="my-tasks-stats-grid">
+    <!-- Total Tasks Card -->
+    <%= link_to earner_my_tasks_path(status: 'all'), data: { turbo_frame: 'dashboard_content' }, class: "stat-card #{params[:status].blank? || params[:status] == 'all' ? 'active' : ''}" do %>
+        <div class="stat-card-icon" style="background: linear-gradient(135deg, rgba(251, 191, 36, 0.15), rgba(245, 158, 11, 0.1));">
+            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#fbbf24" stroke-width="2">
+                <path d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-6 9l2 2 4-4"/>
+            </svg>
+        </div>
+        <div class="stat-card-content">
+            <span class="stat-card-value"><%= @stats[:total] %></span>
+            <span class="stat-card-label">Total Tasks</span>
+        </div>
+        <div class="stat-card-badge">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <polyline points="23 6 13.5 15.5 8.5 10.5 1 18"/>
+            </svg>
+            All Time
+        </div>
+    <% end %>
+
+    <!-- Pending Card -->
+    <%= link_to earner_my_tasks_path(status: 'pending'), data: { turbo_frame: 'dashboard_content' }, class: "stat-card #{params[:status] == 'pending' ? 'active' : ''}" do %>
+        <div class="stat-card-icon" style="background: linear-gradient(135deg, rgba(59, 130, 246, 0.15), rgba(37, 99, 235, 0.1));">
+            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#3b82f6" stroke-width="2">
+                <circle cx="12" cy="12" r="10"/>
+                <polyline points="12 6 12 12 16 14"/>
+            </svg>
+        </div>
+        <div class="stat-card-content">
+            <span class="stat-card-value"><%= @stats[:pending] %></span>
+            <span class="stat-card-label">Pending</span>
+        </div>
+        <div class="stat-card-badge pending">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <circle cx="12" cy="12" r="10"/>
+                <line x1="12" y1="8" x2="12" y2="12"/>
+                <line x1="12" y1="16" x2="12.01" y2="16"/>
+            </svg>
+            <%= @stats[:pending_points] %> Pts
+        </div>
+    <% end %>
+
+    <!-- Approved Card -->
+    <%= link_to earner_my_tasks_path(status: 'approved'), data: { turbo_frame: 'dashboard_content' }, class: "stat-card #{params[:status] == 'approved' ? 'active' : ''}" do %>
+        <div class="stat-card-icon" style="background: linear-gradient(135deg, rgba(52, 211, 153, 0.15), rgba(16, 185, 129, 0.1));">
+            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#34d399" stroke-width="2">
+                <path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/>
+                <polyline points="22 4 12 14.01 9 11.01"/>
+            </svg>
+        </div>
+        <div class="stat-card-content">
+            <span class="stat-card-value"><%= @stats[:approved] %></span>
+            <span class="stat-card-label">Approved</span>
+        </div>
+        <div class="stat-card-badge success">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <line x1="12" y1="1" x2="12" y2="23"/>
+                <path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/>
+            </svg>
+            +<%= @stats[:total_points] %> Pts
+        </div>
+    <% end %>
+
+    <!-- Rejected Card -->
+    <%= link_to earner_my_tasks_path(status: 'rejected'), data: { turbo_frame: 'dashboard_content' }, class: "stat-card #{params[:status] == 'rejected' ? 'active' : ''}" do %>
+        <div class="stat-card-icon" style="background: linear-gradient(135deg, rgba(248, 113, 113, 0.15), rgba(239, 68, 68, 0.1));">
+            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#f87171" stroke-width="2">
+                <circle cx="12" cy="12" r="10"/>
+                <line x1="15" y1="9" x2="9" y2="15"/>
+                <line x1="9" y1="9" x2="15" y2="15"/>
+            </svg>
+        </div>
+        <div class="stat-card-content">
+            <span class="stat-card-value"><%= @stats[:rejected] %></span>
+            <span class="stat-card-label">Rejected</span>
+        </div>
+        <div class="stat-card-badge danger">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/>
+                <line x1="12" y1="9" x2="12" y2="13"/>
+                <line x1="12" y1="17" x2="12.01" y2="17"/>
+            </svg>
+            Review
+        </div>
+    <% end %>
+</div>
+
+<!-- Section Title -->
+<div style="display: flex; align-items: center; justify-content: space-between; margin: var(--space-5) 0 var(--space-3);">
+    <h3 style="font-size: 1rem; font-weight: 600; color: var(--color-text-main); margin: 0;">
+        <% if params[:status] == 'pending' %>
+            Pending Tasks
+        <% elsif params[:status] == 'approved' %>
+            Approved Tasks
+        <% elsif params[:status] == 'rejected' %>
+            Rejected Tasks
+        <% else %>
+            Task History
+        <% end %>
+    </h3>
+    <span style="font-size: 0.75rem; color: var(--color-text-muted);"><%= @tasks.count %> tasks</span>
 </div>
 
 <!-- Task List -->
-<div class="card">
-    <div class="card-header">
-        <h3 class="card-title">Task History</h3>
-    </div>
-    <div class="tx-list">
+<% if @tasks.any? %>
+    <div class="my-tasks-list">
         <% @tasks.each do |task| %>
-            <div class="tx-item">
-                <div>
-                    <div class="tx-desc"><%= task[:title] %></div>
-                    <div class="tx-date"><%= task[:date] %></div>
+            <% task_color = task_colors[task[:type]] || '#fbbf24' %>
+            <div class="my-task-item">
+                <div class="my-task-icon" style="background: <%= task_color %>15; color: <%= task_color %>;">
+                    <% if task[:type] == 'social' %>
+                        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/>
+                            <circle cx="9" cy="7" r="4"/>
+                            <path d="M23 21v-2a4 4 0 0 0-3-3.87"/>
+                            <path d="M16 3.13a4 4 0 0 1 0 7.75"/>
+                        </svg>
+                    <% elsif task[:type] == 'video' %>
+                        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <polygon points="23 7 16 12 23 17 23 7"/>
+                            <rect x="1" y="5" width="15" height="14" rx="2" ry="2"/>
+                        </svg>
+                    <% elsif task[:type] == 'app' %>
+                        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <rect x="5" y="2" width="14" height="20" rx="2" ry="2"/>
+                            <line x1="12" y1="18" x2="12.01" y2="18"/>
+                        </svg>
+                    <% else %>
+                        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <circle cx="12" cy="12" r="10"/>
+                            <line x1="2" y1="12" x2="22" y2="12"/>
+                            <path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/>
+                        </svg>
+                    <% end %>
                 </div>
-                <div style="text-align: right;">
-                    <span class="status-badge status-<%= task[:status] %>"><%= task[:status].capitalize %></span>
-                    <div class="tx-amount <%= task[:status] == 'approved' ? 'credit' : 'debit' %>">
-                        <%= task[:status] == 'approved' ? '+' : '' %><%= task[:points] %> Pts
+                <div class="my-task-content">
+                    <div class="my-task-header">
+                        <span class="my-task-title"><%= task[:title] %></span>
+                        <span class="my-task-status status-<%= task[:status] %>">
+                            <% if task[:status] == 'pending' %>
+                                <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                    <circle cx="12" cy="12" r="10"/>
+                                    <polyline points="12 6 12 12 16 14"/>
+                                </svg>
+                                Pending
+                            <% elsif task[:status] == 'approved' %>
+                                <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                    <polyline points="20 6 9 17 4 12"/>
+                                </svg>
+                                Approved
+                            <% elsif task[:status] == 'rejected' %>
+                                <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                    <line x1="18" y1="6" x2="6" y2="18"/>
+                                    <line x1="6" y1="6" x2="18" y2="18"/>
+                                </svg>
+                                Rejected
+                            <% end %>
+                        </span>
                     </div>
+                    <div class="my-task-meta">
+                        <span class="my-task-platform">
+                            <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                <circle cx="12" cy="12" r="10"/>
+                            </svg>
+                            <%= task[:platform] %>
+                        </span>
+                        <span class="my-task-date">
+                            <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                <rect x="3" y="4" width="18" height="18" rx="2" ry="2"/>
+                                <line x1="16" y1="2" x2="16" y2="6"/>
+                                <line x1="8" y1="2" x2="8" y2="6"/>
+                                <line x1="3" y1="10" x2="21" y2="10"/>
+                            </svg>
+                            <%= task[:completed_at] %>
+                        </span>
+                    </div>
+                </div>
+                <div class="my-task-points <%= task[:status] == 'approved' ? 'credit' : '' %>">
+                    <span class="points-value"><%= task[:status] == 'approved' ? '+' : '' %><%= task[:points] %></span>
+                    <span class="points-label">Points</span>
                 </div>
             </div>
         <% end %>
     </div>
-</div>
-
-<% if @tasks.empty? %>
-    <div class="empty-state" style="text-align: center; padding: var(--space-8);">
-        <svg width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="var(--color-text-muted)" stroke-width="1.5" style="margin: 0 auto var(--space-4);">
-            <path d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2"/>
-        </svg>
-        <h3 style="color: var(--color-text-main); margin-bottom: var(--space-2);">No Tasks Completed Yet</h3>
-        <p style="color: var(--color-text-muted); margin-bottom: var(--space-4);">Start completing tasks to earn points!</p>
-        <%= link_to 'Browse Tasks', earner_tasks_path, data: { turbo_frame: 'dashboard_content' }, class: 'btn btn-primary' %>
+<% else %>
+    <div class="empty-state" style="text-align: center; padding: var(--space-8); background: var(--bg-card); border-radius: 12px; border: 1px solid var(--border-light);">
+        <div style="width: 64px; height: 64px; background: rgba(251, 191, 36, 0.1); border-radius: 50%; display: flex; align-items: center; justify-content: center; margin: 0 auto var(--space-4);">
+            <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="#fbbf24" stroke-width="1.5">
+                <path d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2"/>
+            </svg>
+        </div>
+        <h3 style="color: var(--color-text-main); margin-bottom: var(--space-2); font-size: 1rem;">No Tasks Found</h3>
+        <p style="color: var(--color-text-muted); margin-bottom: var(--space-4); font-size: 0.85rem;">
+            <% if params[:status] == 'pending' %>
+                No pending tasks at the moment.
+            <% elsif params[:status] == 'approved' %>
+                No approved tasks yet. Complete some tasks!
+            <% elsif params[:status] == 'rejected' %>
+                No rejected tasks. Great job!
+            <% else %>
+                Start completing tasks to earn points!
+            <% end %>
+        </p>
+        <%= link_to 'Browse Available Tasks', earner_tasks_path, data: { turbo_frame: 'dashboard_content' }, class: 'btn btn-primary' %>
     </div>
 <% end %>

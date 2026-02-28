@@ -1,0 +1,71 @@
+<%# Shared Notification Item Partial %>
+<%# Locals: notification, unread_class = '' %>
+
+<div class="notification-item p-4 border-b border-border hover:bg-surface-alt transition-colors cursor-pointer <%= unread_class %>"
+     data-notification-id="<%= notification.id %>"
+     data-turbo-prefetch="false"
+     onclick="handleNotificationClick(this, '<%= notification.link || '#' %>')">
+  <div class="flex gap-3">
+    <!-- Icon -->
+    <div class="w-10 h-10 rounded-full <%= notification.bg_class %> flex items-center justify-center flex-shrink-0 <%= notification.text_class %>">
+      <%= notification.icon_svg.html_safe %>
+    </div>
+    
+    <!-- Content -->
+    <div class="flex-1 min-w-0">
+      <div class="flex items-start justify-between gap-2">
+        <p class="text-sm text-main font-medium">
+          <%= notification.title %>
+        </p>
+        <% unless notification.read? %>
+          <span class="w-2 h-2 rounded-full bg-primary flex-shrink-0 mt-1.5"></span>
+        <% end %>
+      </div>
+      <p class="text-xs text-muted mt-1 line-clamp-2">
+        <%= notification.message %>
+      </p>
+      <p class="text-xs text-muted mt-1">
+        <%= notification.time_ago %>
+      </p>
+    </div>
+  </div>
+</div>
+
+<script>
+function handleNotificationClick(element, link) {
+  const notificationId = element.dataset.notificationId;
+  
+  // Mark as read via AJAX
+  fetch(`/advertiser/notifications/${notificationId}/mark_as_read`, {
+    method: 'POST',
+    headers: {
+      'X-CSRF-Token': document.querySelector('meta[name="csrf-token"]').content,
+      'Accept': 'application/json'
+    }
+  }).then(response => response.json())
+    .then(data => {
+      // Update badge count
+      updateNotificationBadge(data.unread_count);
+      // Remove unread styling
+      element.classList.remove('bg-primary/5');
+      // Navigate to link
+      if (link && link !== '#') {
+        window.location.href = link;
+      }
+    });
+}
+
+function updateNotificationBadge(count) {
+  const badge = document.querySelector('.notification-badge');
+  const dot = document.querySelector('.notification-dot');
+  
+  if (badge) {
+    badge.textContent = count;
+    badge.style.display = count > 0 ? 'flex' : 'none';
+  }
+  
+  if (dot) {
+    dot.style.display = count > 0 ? 'block' : 'none';
+  }
+}
+</script>
