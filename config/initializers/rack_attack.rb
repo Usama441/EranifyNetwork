@@ -66,6 +66,29 @@ class Rack::Attack
     end
   end
 
+  # 8. SECURITY: Throttle Instagram verification submissions (5 per hour per user)
+  # Prevents brute-force screenshot submissions
+  throttle('instagram_verification/user', limit: 5, period: 1.hour) do |req|
+    if req.path.include?('instagram_verification') && (req.post? || req.put?)
+      req.env['warden']&.user&.id
+    end
+  end
+
+  # 9. SECURITY: Throttle Instagram verification by IP (10 per hour per IP)
+  # Prevents abuse from same network even without account
+  throttle('instagram_verification/ip', limit: 10, period: 1.hour) do |req|
+    if req.path.include?('instagram_verification') && (req.post? || req.put?)
+      req.ip
+    end
+  end
+
+  # 10. SECURITY: Throttle all verification endpoints (task submissions)
+  throttle('task_verification/user', limit: 10, period: 1.hour) do |req|
+    if req.path.include?('/tasks/') && req.path.include?('verification') && req.post?
+      req.env['warden']&.user&.id
+    end
+  end
+
   # ==========================================
   # CUSTOM RESPONSES
   # ==========================================

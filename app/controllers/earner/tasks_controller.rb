@@ -1,6 +1,6 @@
 class Earner::TasksController < Earner::BaseController
-  before_action :set_task, only: [:show, :complete]
-  before_action :ensure_task_available, only: [:show, :complete]
+  before_action :set_task, only: [:show, :complete, :submit_instagram_verification]
+  before_action :ensure_task_available, only: [:show, :complete, :submit_instagram_verification]
 
   def index
     @category = params[:category]
@@ -19,6 +19,48 @@ class Earner::TasksController < Earner::BaseController
     else
       redirect_to earner_task_path(@task), alert: 'Unable to complete task. Please try again.'
     end
+  end
+
+  # POST /earner/tasks/:id/submit_instagram_verification
+  # Submit Instagram follow verification with screenshot
+  def submit_instagram_verification
+    # Create or get the task completion
+    completion = current_user.task_completions.find_or_initialize_by(task: @task)
+    
+    if completion.persisted? && !completion.pending?
+      return redirect_to earner_task_path(@task), alert: 'You have already completed this task.'
+    end
+
+    # Validate screenshot is provided
+    screenshot = params[:screenshot]
+    unless screenshot.present?
+      return redirect_to earner_task_path(@task), alert: 'Please upload a screenshot of your follow.'
+    end
+
+    # Create the completion if new
+    if completion.new_record?
+      completion.ip_address = request.remote_ip
+      completion.save!
+    end
+
+    # Process Instagram verification
+    result = Verification::InstagramFollowService.process_verification(
+      task_completion: completion,
+      screenshot: screenshot
+    )
+
+    if result[:success]
+      if result[:auto_approved]
+        redirect_to earner_my_tasks_path, notice: "Task verified! You've earned #{@task.reward_points} points!"
+      else
+        redirect_to earner_my_tasks_path, notice: "Verification submitted! Your follow is being verified. You'll receive points after review."
+      end
+    else
+      redirect_to earner_task_path(@task), alert: result[:message] || 'Verification failed. Please try again.'
+    end
+  rescue StandardError => e
+    Rails.logger.error("Instagram verification error: #{e.message}")
+    redirect_to earner_task_path(@task), alert: 'Something went wrong. Please try again.'
   end
 
   private

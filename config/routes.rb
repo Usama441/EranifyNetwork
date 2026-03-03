@@ -17,6 +17,7 @@ Rails.application.routes.draw do
     resources :tasks, only: [:index, :show] do
       member do
         post :complete
+        post :submit_instagram_verification
       end
     end
     resources :my_tasks, only: [:index]
@@ -97,6 +98,14 @@ Rails.application.routes.draw do
     
     # Tasks
     resources :tasks, only: [:index, :show]
+    
+    # Instagram Verifications (for review)
+    resources :instagram_verifications, only: [:index, :show] do
+      member do
+        post :approve
+        post :reject
+      end
+    end
     
     # Finance
     get 'budget', to: 'finance#budget', as: 'budget'

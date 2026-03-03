@@ -4,54 +4,113 @@
 <%# Check if this is a video_view task (auto-verified) %>
 <% is_video_view_task = @task_types&.any? { |t| t.to_s == 'video_view' } %>
 <% is_youtube_platform = @platform == 'youtube' %>
-<% auto_verified = is_youtube_platform && is_video_view_task %>
+<% youtube_auto_verified = is_youtube_platform && is_video_view_task %>
+
+<%# Check if this is an Instagram task (auto-verified via screenshot) %>
+<% is_instagram_platform = @platform == 'instagram' %>
+<% instagram_task_types = ['follow', 'story_view'] %>
+<% is_instagram_task = @task_types&.any? { |t| instagram_task_types.include?(t.to_s) } %>
+<% instagram_auto_verified = is_instagram_platform && is_instagram_task %>
+
+<% auto_verified = youtube_auto_verified || instagram_auto_verified %>
 
 <%= form_with url: wizard_path, method: :patch, data: { turbo_frame: 'dashboard_content' } do |f| %>
   <% if auto_verified %>
-    <!-- Auto-Verification Mode for YouTube Video View -->
-    <div style="padding: var(--space-6); background: linear-gradient(135deg, rgba(239, 68, 68, 0.1), rgba(239, 68, 68, 0.05)); border: 1px solid rgba(239, 68, 68, 0.2); border-radius: var(--radius-xl); margin-bottom: var(--space-6);">
-      <div style="display: flex; align-items: center; gap: 12px; margin-bottom: 16px;">
-        <div style="width: 48px; height: 48px; border-radius: 12px; background: #ef4444; display: flex; align-items: center; justify-content: center;">
-          <svg width="24" height="24" viewBox="0 0 24 24" fill="white">
-            <polygon points="5 3 19 12 5 21 5 3"/>
-          </svg>
-        </div>
-        <div>
-          <h3 style="color: #ef4444; font-weight: 600; margin: 0; font-size: 1rem;">Auto Video Verification</h3>
-          <p style="color: var(--color-text-muted); font-size: 0.8rem; margin: 4px 0 0 0;">YouTube video view tasks are automatically verified</p>
-        </div>
-      </div>
-      
-      <div style="background: rgba(0,0,0,0.2); border-radius: var(--radius-lg); padding: 16px;">
-        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-bottom: 12px;">
-          <div style="background: rgba(255,255,255,0.05); padding: 12px; border-radius: 8px;">
-            <p style="color: var(--color-text-muted); font-size: 0.7rem; margin: 0 0 4px 0; text-transform: uppercase;">Proof Required</p>
-            <p style="color: #34d399; font-weight: 600; margin: 0; display: flex; align-items: center; gap: 6px;">
-              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="20 6 9 17 4 12"/></svg>
-              Not Required
-            </p>
+    <% if youtube_auto_verified %>
+      <!-- Auto-Verification Mode for YouTube Video View -->
+      <div style="padding: var(--space-6); background: linear-gradient(135deg, rgba(239, 68, 68, 0.1), rgba(239, 68, 68, 0.05)); border: 1px solid rgba(239, 68, 68, 0.2); border-radius: var(--radius-xl); margin-bottom: var(--space-6);">
+        <div style="display: flex; align-items: center; gap: 12px; margin-bottom: 16px;">
+          <div style="width: 48px; height: 48px; border-radius: 12px; background: #ef4444; display: flex; align-items: center; justify-content: center;">
+            <svg width="24" height="24" viewBox="0 0 24 24" fill="white">
+              <polygon points="5 3 19 12 5 21 5 3"/>
+            </svg>
           </div>
-          <div style="background: rgba(255,255,255,0.05); padding: 12px; border-radius: 8px;">
-            <p style="color: var(--color-text-muted); font-size: 0.7rem; margin: 0 0 4px 0; text-transform: uppercase;">Verification</p>
-            <p style="color: #34d399; font-weight: 600; margin: 0; display: flex; align-items: center; gap: 6px;">
-              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="20 6 9 17 4 12"/></svg>
-              Automatic
+          <div>
+            <h3 style="color: #ef4444; font-weight: 600; margin: 0; font-size: 1rem;">Auto Video Verification</h3>
+            <p style="color: var(--color-text-muted); font-size: 0.8rem; margin: 4px 0 0 0;">YouTube video view tasks are automatically verified</p>
+          </div>
+        </div>
+        
+        <div style="background: rgba(0,0,0,0.2); border-radius: var(--radius-lg); padding: 16px;">
+          <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-bottom: 12px;">
+            <div style="background: rgba(255,255,255,0.05); padding: 12px; border-radius: 8px;">
+              <p style="color: var(--color-text-muted); font-size: 0.7rem; margin: 0 0 4px 0; text-transform: uppercase;">Proof Required</p>
+              <p style="color: #34d399; font-weight: 600; margin: 0; display: flex; align-items: center; gap: 6px;">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="20 6 9 17 4 12"/></svg>
+                Not Required
+              </p>
+            </div>
+            <div style="background: rgba(255,255,255,0.05); padding: 12px; border-radius: 8px;">
+              <p style="color: var(--color-text-muted); font-size: 0.7rem; margin: 0 0 4px 0; text-transform: uppercase;">Verification</p>
+              <p style="color: #34d399; font-weight: 600; margin: 0; display: flex; align-items: center; gap: 6px;">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="20 6 9 17 4 12"/></svg>
+                Automatic
+              </p>
+            </div>
+          </div>
+          
+          <div style="padding: 12px; background: rgba(52, 211, 153, 0.1); border-radius: 8px; border: 1px solid rgba(52, 211, 153, 0.2);">
+            <p style="color: #34d399; font-size: 0.8rem; margin: 0;">
+              <strong>✓ How it works:</strong> Users must watch the video for the required duration. Our system automatically tracks watch time and verifies completion. No manual review needed.
             </p>
           </div>
         </div>
         
-        <div style="padding: 12px; background: rgba(52, 211, 153, 0.1); border-radius: 8px; border: 1px solid rgba(52, 211, 153, 0.2);">
-          <p style="color: #34d399; font-size: 0.8rem; margin: 0;">
-            <strong>✓ How it works:</strong> Users must watch the video for the required duration. Our system automatically tracks watch time and verifies completion. No manual review needed.
-          </p>
-        </div>
+        <!-- Hidden fields for auto-verification -->
+        <%= f.hidden_field :proof_required, value: false %>
+        <%= f.hidden_field :manual_approval, value: false %>
+        <%= f.hidden_field :verification_method, value: 'auto_video' %>
       </div>
-      
-      <!-- Hidden fields for auto-verification -->
-      <%= f.hidden_field :proof_required, value: false %>
-      <%= f.hidden_field :manual_approval, value: false %>
-      <%= f.hidden_field :verification_method, value: 'auto_video' %>
-    </div>
+    
+    <% elsif instagram_auto_verified %>
+      <!-- Auto-Verification Mode for Instagram -->
+      <div style="padding: var(--space-6); background: linear-gradient(135deg, rgba(225, 48, 108, 0.1), rgba(193, 53, 132, 0.05)); border: 1px solid rgba(225, 48, 108, 0.2); border-radius: var(--radius-xl); margin-bottom: var(--space-6);">
+        <div style="display: flex; align-items: center; gap: 12px; margin-bottom: 16px;">
+          <div style="width: 48px; height: 48px; border-radius: 12px; background: linear-gradient(45deg, #f09433, #e6683c, #dc2743, #cc2366, #bc1888); display: flex; align-items: center; justify-content: center;">
+            <svg width="24" height="24" viewBox="0 0 24 24" fill="white">
+              <rect x="2" y="2" width="20" height="20" rx="5" ry="5" fill="none" stroke="white" stroke-width="2"/>
+              <circle cx="12" cy="12" r="4" fill="none" stroke="white" stroke-width="2"/>
+              <circle cx="17.5" cy="6.5" r="1.5" fill="white"/>
+            </svg>
+          </div>
+          <div>
+            <h3 style="color: #e1306c; font-weight: 600; margin: 0; font-size: 1rem;">Auto Instagram Verification</h3>
+            <p style="color: var(--color-text-muted); font-size: 0.8rem; margin: 4px 0 0 0;">Instagram tasks are automatically verified via screenshot analysis</p>
+          </div>
+        </div>
+        
+        <div style="background: rgba(0,0,0,0.2); border-radius: var(--radius-lg); padding: 16px;">
+          <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-bottom: 12px;">
+            <div style="background: rgba(255,255,255,0.05); padding: 12px; border-radius: 8px;">
+              <p style="color: var(--color-text-muted); font-size: 0.7rem; margin: 0 0 4px 0; text-transform: uppercase;">Proof Required</p>
+              <p style="color: #34d399; font-weight: 600; margin: 0; display: flex; align-items: center; gap: 6px;">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="20 6 9 17 4 12"/></svg>
+                Screenshot
+              </p>
+            </div>
+            <div style="background: rgba(255,255,255,0.05); padding: 12px; border-radius: 8px;">
+              <p style="color: var(--color-text-muted); font-size: 0.7rem; margin: 0 0 4px 0; text-transform: uppercase;">Verification</p>
+              <p style="color: #34d399; font-weight: 600; margin: 0; display: flex; align-items: center; gap: 6px;">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="20 6 9 17 4 12"/></svg>
+                Automatic (AI)
+              </p>
+            </div>
+          </div>
+          
+          <div style="padding: 12px; background: rgba(52, 211, 153, 0.1); border-radius: 8px; border: 1px solid rgba(52, 211, 153, 0.2);">
+            <p style="color: #34d399; font-size: 0.8rem; margin: 0;">
+              <strong>✓ How it works:</strong> Users submit a screenshot as proof. Our AI-powered system automatically analyzes the screenshot to verify the action was completed. No manual review needed.
+            </p>
+          </div>
+        </div>
+        
+        <!-- Hidden fields for auto-verification -->
+        <%= f.hidden_field :proof_required, value: true %>
+        <%= f.hidden_field :proof_type, value: 'screenshot' %>
+        <%= f.hidden_field :manual_approval, value: false %>
+        <%= f.hidden_field :verification_method, value: 'auto_instagram' %>
+      </div>
+    <% end %>
     
   <% else %>
     <!-- Manual Verification Options for Other Task Types -->

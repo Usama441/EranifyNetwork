@@ -17,10 +17,10 @@ production:
     schedule: every day at 9:00am
     description: "Send KYC reminder emails"
 
-  advertiser_dashboard_refresh:
-    class: AdvertiserDashboardRefreshJob
-    schedule: every 30 seconds
-    description: "Refresh all advertiser pages for real-time updates"
+  instagram_auto_approve:
+    class: InstagramAutoApproveJob
+    schedule: every 5 minutes
+    description: "Auto-approve Instagram verifications with high confidence scores"
 
 development:
   streak_expiration:

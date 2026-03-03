@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.0].define(version: 2026_02_26_100000) do
+ActiveRecord::Schema[8.0].define(version: 2026_03_04_000000) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
 
@@ -94,6 +94,34 @@ ActiveRecord::Schema[8.0].define(version: 2026_02_26_100000) do
     t.index ["expires_at"], name: "index_campaign_drafts_on_expires_at"
     t.index ["user_id", "updated_at"], name: "index_campaign_drafts_on_user_id_and_updated_at"
     t.index ["user_id"], name: "index_campaign_drafts_on_user_id"
+  end
+
+  create_table "instagram_verifications", force: :cascade do |t|
+    t.bigint "task_completion_id", null: false
+    t.string "status", default: "pending"
+    t.string "image_filename"
+    t.boolean "full_screen", default: false
+    t.boolean "timestamp_match", default: false
+    t.boolean "following_detected", default: false
+    t.boolean "username_match", default: false
+    t.float "confidence_score", default: 0.0
+    t.string "image_hash"
+    t.string "extracted_username"
+    t.text "error_message"
+    t.jsonb "result_data", default: {}
+    t.string "review_status", default: "pending"
+    t.datetime "reviewed_at"
+    t.bigint "reviewer_id"
+    t.text "review_notes"
+    t.datetime "auto_approve_at"
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["auto_approve_at"], name: "index_instagram_verifications_on_auto_approve_at"
+    t.index ["image_hash"], name: "index_instagram_verifications_on_image_hash"
+    t.index ["review_status"], name: "index_instagram_verifications_on_review_status"
+    t.index ["reviewer_id"], name: "index_instagram_verifications_on_reviewer_id"
+    t.index ["status"], name: "index_instagram_verifications_on_status"
+    t.index ["task_completion_id"], name: "index_instagram_verifications_on_task_completion_id", unique: true
   end
 
   create_table "kycs", force: :cascade do |t|
@@ -356,6 +384,7 @@ ActiveRecord::Schema[8.0].define(version: 2026_02_26_100000) do
     t.bigint "install_event_id"
     t.index ["auto_verified_at"], name: "index_task_completions_on_auto_verified_at"
     t.index ["completed_at"], name: "index_task_completions_on_completed_at"
+    t.index ["ip_address", "created_at"], name: "index_task_completions_on_ip_address_and_created_at"
     t.index ["reviewer_id"], name: "index_task_completions_on_reviewer_id"
     t.index ["status"], name: "index_task_completions_on_status"
     t.index ["task_id", "status"], name: "index_task_completions_on_task_and_status"
@@ -426,6 +455,8 @@ ActiveRecord::Schema[8.0].define(version: 2026_02_26_100000) do
     t.integer "token_expiry_hours", default: 24
     t.integer "required_watch_seconds", default: 0
     t.integer "min_watch_percentage", default: 80
+    t.string "target_instagram_username"
+    t.float "verification_confidence_threshold", default: 0.75
     t.index ["advertiser_id", "status"], name: "index_tasks_on_advertiser_id_and_status"
     t.index ["advertiser_id"], name: "index_tasks_on_advertiser_id"
     t.index ["android_package_name"], name: "index_tasks_on_android_package_name"
@@ -433,6 +464,7 @@ ActiveRecord::Schema[8.0].define(version: 2026_02_26_100000) do
     t.index ["start_date"], name: "index_tasks_on_start_date"
     t.index ["status", "task_type"], name: "index_tasks_on_status_and_task_type"
     t.index ["status"], name: "index_tasks_on_status"
+    t.index ["target_instagram_username"], name: "index_tasks_on_target_instagram_username"
     t.index ["verification_type"], name: "index_tasks_on_verification_type"
   end
 
@@ -611,6 +643,8 @@ ActiveRecord::Schema[8.0].define(version: 2026_02_26_100000) do
   add_foreign_key "android_install_events", "tasks"
   add_foreign_key "android_install_events", "users"
   add_foreign_key "campaign_drafts", "users"
+  add_foreign_key "instagram_verifications", "task_completions"
+  add_foreign_key "instagram_verifications", "users", column: "reviewer_id"
   add_foreign_key "kycs", "users"
   add_foreign_key "kycs", "users", column: "reviewed_by_id"
   add_foreign_key "notifications", "users"

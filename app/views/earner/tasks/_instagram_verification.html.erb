@@ -1,0 +1,400 @@
+<%# Instagram Follow Verification Partial %>
+<%# Requires: task - the Task object %>
+
+<div class="instagram-verification-section" 
+     data-controller="instagram-verification" 
+     data-instagram-verification-task-id-value="<%= task.id %>"
+     data-action="paste@window->instagram-verification#paste">
+    
+    <!-- Instructions specific to Instagram -->
+    <div class="instagram-instructions">
+        <div class="instruction-step">
+            <div class="step-number">1</div>
+            <div class="step-content">
+                <h4>Follow the Account</h4>
+                <p>Click the button below to open Instagram and follow:
+                    <strong class="target-username">@<%= task.target_instagram_username %></strong>
+                </p>
+            </div>
+        </div>
+        
+        <div class="instruction-step">
+            <div class="step-number">2</div>
+            <div class="step-content">
+                <h4>Take a Screenshot</h4>
+                <p>Capture a screenshot showing you're following the account. Make sure the Follow button shows "Following" or the profile is clearly visible.</p>
+            </div>
+        </div>
+        
+        <div class="instruction-step">
+            <div class="step-number">3</div>
+            <div class="step-content">
+                <h4>Upload Screenshot</h4>
+                <p>Upload your screenshot below for verification. You can drag & drop, paste from clipboard, or click to select.</p>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Open Instagram Button -->
+    <div class="instagram-action-btn">
+        <% if task.url.present? %>
+            <%= link_to task.url, target: '_blank', rel: 'noopener noreferrer', class: 'open-instagram-btn' do %>
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" class="w-5 h-5">
+                    <rect x="2" y="2" width="20" height="20" rx="5" ry="5"></rect>
+                    <path d="M16 11.37A4 4 0 1 1 12.63 8 4 4 0 0 1 16 11.37z"></path>
+                    <line x1="17.5" y1="6.5" x2="17.51" y2="6.5"></line>
+                </svg>
+                Open Instagram Profile
+            <% end %>
+        <% end %>
+    </div>
+    
+    <!-- Screenshot Upload Form -->
+    <%= form_with url: submit_instagram_verification_earner_task_path(task), 
+                  method: :post, 
+                  multipart: true,
+                  local: true,
+                  data: { 
+                    instagram_verification_target: 'form',
+                    action: 'submit->instagram-verification#submit'
+                  } do |f| %>
+        
+        <!-- Error Message -->
+        <div data-instagram-verification-target="error" 
+             class="error-message hidden">
+        </div>
+        
+        <!-- Dropzone -->
+        <div data-instagram-verification-target="dropzone"
+             class="screenshot-dropzone"
+             data-action="dragover->instagram-verification#dragOver 
+                          dragleave->instagram-verification#dragLeave 
+                          drop->instagram-verification#drop
+                          click->instagram-verification#selectFile">
+            
+            <div class="dropzone-content">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" class="w-12 h-12 mx-auto mb-3 opacity-50">
+                    <path d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z" />
+                </svg>
+                <p class="dropzone-text">
+                    <span class="dropzone-highlight">Click to upload</span> or drag and drop
+                </p>
+                <p class="dropzone-hint">PNG, JPG or WebP (max 5MB)</p>
+                <p class="dropzone-hint">💡 Tip: You can also paste from clipboard (Ctrl+V)</p>
+            </div>
+        </div>
+        
+        <!-- Hidden File Input -->
+        <%= f.file_field :screenshot, 
+                         accept: 'image/png,image/jpeg,image/webp',
+                         class: 'hidden',
+                         data: { 
+                           instagram_verification_target: 'fileInput',
+                           action: 'change->instagram-verification#fileSelected'
+                         } %>
+        
+        <!-- Preview Container -->
+        <div data-instagram-verification-target="previewContainer" 
+             class="preview-container hidden">
+            <div class="preview-header">
+                <span class="preview-label">Screenshot Preview</span>
+                <button type="button" 
+                        class="remove-btn"
+                        data-action="instagram-verification#clearFile">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" class="w-4 h-4">
+                        <line x1="18" y1="6" x2="6" y2="18"></line>
+                        <line x1="6" y1="6" x2="18" y2="18"></line>
+                    </svg>
+                    Remove
+                </button>
+            </div>
+            <img data-instagram-verification-target="preview" 
+                 class="preview-image"
+                 alt="Screenshot preview">
+        </div>
+        
+        <!-- Loading Indicator -->
+        <div data-instagram-verification-target="loading" 
+             class="loading-indicator hidden">
+            <div class="loading-spinner"></div>
+            <span>Processing verification...</span>
+        </div>
+        
+        <!-- Submit Button -->
+        <button type="submit" 
+                data-instagram-verification-target="submitBtn"
+                class="submit-verification-btn opacity-50 cursor-not-allowed"
+                disabled>
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" class="w-5 h-5">
+                <path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"></path>
+                <polyline points="22 4 12 14.01 9 11.01"></polyline>
+            </svg>
+            Submit Verification
+        </button>
+    <% end %>
+    
+    <!-- Verification Status Info -->
+    <div class="verification-info">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" class="w-5 h-5">
+            <circle cx="12" cy="12" r="10"></circle>
+            <line x1="12" y1="16" x2="12" y2="12"></line>
+            <line x1="12" y1="8" x2="12.01" y2="8"></line>
+        </svg>
+        <p>Your verification will be processed automatically. You'll receive your points once verified!</p>
+    </div>
+</div>
+
+<style>
+    .instagram-verification-section {
+        margin-top: var(--space-6);
+    }
+    
+    .instagram-instructions {
+        background: rgba(139, 92, 246, 0.05);
+        border: 1px solid rgba(139, 92, 246, 0.15);
+        border-radius: 16px;
+        padding: var(--space-5);
+        margin-bottom: var(--space-5);
+    }
+    
+    .instruction-step {
+        display: flex;
+        gap: var(--space-4);
+        padding: var(--space-3) 0;
+        border-bottom: 1px solid rgba(139, 92, 246, 0.1);
+    }
+    
+    .instruction-step:last-child {
+        border-bottom: none;
+    }
+    
+    .step-number {
+        width: 32px;
+        height: 32px;
+        border-radius: 50%;
+        background: linear-gradient(135deg, #8b5cf6, #6366f1);
+        color: white;
+        font-weight: 600;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        flex-shrink: 0;
+    }
+    
+    .step-content h4 {
+        font-size: 0.9375rem;
+        font-weight: 600;
+        color: var(--color-text-main);
+        margin: 0 0 var(--space-1) 0;
+    }
+    
+    .step-content p {
+        font-size: 0.875rem;
+        color: var(--color-text-secondary);
+        margin: 0;
+        line-height: 1.5;
+    }
+    
+    .target-username {
+        color: #8b5cf6;
+        font-weight: 600;
+    }
+    
+    .instagram-action-btn {
+        margin-bottom: var(--space-5);
+    }
+    
+    .open-instagram-btn {
+        display: inline-flex;
+        align-items: center;
+        gap: var(--space-2);
+        padding: var(--space-3) var(--space-5);
+        background: linear-gradient(135deg, #833ab4, #fd1d1d, #fcb045);
+        color: white;
+        font-weight: 600;
+        font-size: 0.9375rem;
+        border-radius: 12px;
+        text-decoration: none;
+        transition: all 0.2s ease;
+    }
+    
+    .open-instagram-btn:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 10px 30px rgba(131, 58, 180, 0.3);
+    }
+    
+    .screenshot-dropzone {
+        border: 2px dashed var(--color-border);
+        border-radius: 16px;
+        padding: var(--space-8);
+        text-align: center;
+        cursor: pointer;
+        transition: all 0.2s ease;
+        background: rgba(255, 255, 255, 0.02);
+        margin-bottom: var(--space-4);
+    }
+    
+    .screenshot-dropzone:hover {
+        border-color: #8b5cf6;
+        background: rgba(139, 92, 246, 0.05);
+    }
+    
+    .dropzone-content {
+        pointer-events: none;
+    }
+    
+    .dropzone-text {
+        color: var(--color-text-secondary);
+        font-size: 0.9375rem;
+        margin-bottom: var(--space-1);
+    }
+    
+    .dropzone-highlight {
+        color: #8b5cf6;
+        font-weight: 500;
+    }
+    
+    .dropzone-hint {
+        color: var(--color-text-muted);
+        font-size: 0.75rem;
+        margin-top: var(--space-1);
+    }
+    
+    .error-message {
+        background: rgba(239, 68, 68, 0.1);
+        border: 1px solid rgba(239, 68, 68, 0.2);
+        color: #ef4444;
+        padding: var(--space-3) var(--space-4);
+        border-radius: 10px;
+        font-size: 0.875rem;
+        margin-bottom: var(--space-4);
+    }
+    
+    .preview-container {
+        background: rgba(255, 255, 255, 0.02);
+        border: 1px solid var(--color-border);
+        border-radius: 16px;
+        padding: var(--space-4);
+        margin-bottom: var(--space-4);
+    }
+    
+    .preview-header {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        margin-bottom: var(--space-3);
+    }
+    
+    .preview-label {
+        font-size: 0.875rem;
+        font-weight: 500;
+        color: var(--color-text-main);
+    }
+    
+    .remove-btn {
+        display: inline-flex;
+        align-items: center;
+        gap: var(--space-1);
+        padding: var(--space-1) var(--space-3);
+        background: rgba(239, 68, 68, 0.1);
+        border: 1px solid rgba(239, 68, 68, 0.2);
+        color: #ef4444;
+        font-size: 0.75rem;
+        font-weight: 500;
+        border-radius: 6px;
+        cursor: pointer;
+        transition: all 0.2s ease;
+    }
+    
+    .remove-btn:hover {
+        background: rgba(239, 68, 68, 0.2);
+    }
+    
+    .preview-image {
+        width: 100%;
+        max-height: 400px;
+        object-fit: contain;
+        border-radius: 8px;
+        background: #000;
+    }
+    
+    .loading-indicator {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: var(--space-3);
+        padding: var(--space-4);
+        background: rgba(139, 92, 246, 0.1);
+        border-radius: 12px;
+        color: #8b5cf6;
+        font-size: 0.875rem;
+        margin-bottom: var(--space-4);
+    }
+    
+    .loading-spinner {
+        width: 20px;
+        height: 20px;
+        border: 2px solid rgba(139, 92, 246, 0.3);
+        border-top-color: #8b5cf6;
+        border-radius: 50%;
+        animation: spin 0.8s linear infinite;
+    }
+    
+    @keyframes spin {
+        to { transform: rotate(360deg); }
+    }
+    
+    .submit-verification-btn {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: var(--space-2);
+        width: 100%;
+        padding: var(--space-4);
+        background: linear-gradient(135deg, #8b5cf6, #6366f1);
+        color: white;
+        border: none;
+        border-radius: 12px;
+        font-size: 1rem;
+        font-weight: 600;
+        cursor: pointer;
+        transition: all 0.2s ease;
+    }
+    
+    .submit-verification-btn:not(:disabled):hover {
+        transform: translateY(-2px);
+        box-shadow: 0 10px 30px rgba(139, 92, 246, 0.3);
+    }
+    
+    .submit-verification-btn:disabled {
+        opacity: 0.5;
+        cursor: not-allowed;
+    }
+    
+    .verification-info {
+        display: flex;
+        align-items: flex-start;
+        gap: var(--space-3);
+        padding: var(--space-4);
+        background: rgba(16, 185, 129, 0.1);
+        border: 1px solid rgba(16, 185, 129, 0.2);
+        border-radius: 12px;
+        margin-top: var(--space-4);
+    }
+    
+    .verification-info svg {
+        color: #10b981;
+        flex-shrink: 0;
+    }
+    
+    .verification-info p {
+        color: #10b981;
+        font-size: 0.875rem;
+        margin: 0;
+        line-height: 1.5;
+    }
+    
+    .hidden {
+        display: none !important;
+    }
+</style>

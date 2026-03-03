@@ -21,6 +21,8 @@ module Verification
         verify_android_install
       when 'website_click'
         verify_website_click
+      when 'auto_instagram_follow'
+        verify_instagram_follow
       else
         @errors << "Unknown verification type"
         false
@@ -78,6 +80,29 @@ module Verification
       end
 
       auto_approve!
+    end
+
+    # Instagram follow verification
+    def verify_instagram_follow
+      verification = @task_completion.instagram_verification
+
+      unless verification
+        @errors << "No Instagram verification found"
+        return false
+      end
+
+      unless verification.verified?
+        @errors << "Instagram verification not verified"
+        return false
+      end
+
+      # If high confidence, auto-approve
+      if verification.auto_approval_eligible? && verification.confidence_score >= 0.85
+        auto_approve!
+      else
+        @errors << "Instagram follow verification pending review"
+        false
+      end
     end
 
     # Auto-approve and release points

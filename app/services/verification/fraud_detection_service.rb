@@ -2,6 +2,10 @@ module Verification
   class FraudDetectionService
     attr_reader :risk_score, :risk_factors
 
+    # Configurable thresholds - can be adjusted via ENV without code changes
+    IP_WINDOW = ENV.fetch("FRAUD_IP_WINDOW_HOURS", 24).to_i.hours
+    IP_THRESHOLD = ENV.fetch("FRAUD_IP_THRESHOLD", 3).to_i
+
     def initialize(user, task, params = {})
       @user = user
       @task = task
@@ -45,9 +49,15 @@ module Verification
         @risk_factors << "Suspicious IP location"
       end
 
-      # Check for multiple accounts from same IP
-      accounts_from_ip = User.where(last_sign_in_ip: ip).count
-      if accounts_from_ip > 3
+      # Check for multiple accounts from same IP (with time window)
+      # Uses task_completions.ip_address instead of non-existent users.last_sign_in_ip
+      accounts_from_ip = TaskCompletion
+        .where(ip_address: ip)
+        .where(created_at: IP_WINDOW.ago..Time.current)
+        .distinct
+        .count(:user_id)
+        
+      if accounts_from_ip > IP_THRESHOLD
         @risk_score += 25
         @risk_factors << "Multiple accounts from same IP (#{accounts_from_ip})"
       end
@@ -114,9 +124,13 @@ module Verification
       return unless @task.present?
 
       # Check for unusual completion rate on this task
-      if @task.task_completions.where('created_at > ?', 1.hour.ago).count > @task.daily_budget
+      # Use max_users as daily limit if available (Task doesn't have daily_budget attribute)
+      daily_limit = @task.max_users
+      
+      if daily_limit.present? && 
+         @task.task_completions.where('created_at > ?', 1.hour.ago).count > daily_limit
         @risk_score += 15
-        @risk_factors << "Task exceeding daily budget rapidly"
+        @risk_factors << "Task exceeding daily limit rapidly"
       end
     end
 

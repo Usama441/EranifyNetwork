@@ -104,8 +104,18 @@ module Campaign
       is_youtube_video = campaign.platform.to_s.downcase.include?('youtube') && 
                           campaign.task_types.any? { |t| t.to_s.include?('video') || t.to_s == 'video_view' }
       
+      # Check if this is an Instagram follow task
+      is_instagram_follow = campaign.platform.to_s.downcase == 'instagram' && 
+                             campaign.task_types.map(&:to_s).any? { |t| t.downcase == 'follow' }
+      
       # Determine verification type
-      verification_type = is_youtube_video ? 'auto_video' : 'manual'
+      verification_type = if is_youtube_video
+        'auto_video'
+      elsif is_instagram_follow
+        'auto_instagram_follow'
+      else
+        'manual'
+      end
       
       # Fetch video data for YouTube videos
       video_duration = nil
@@ -116,6 +126,13 @@ module Campaign
           video_duration = video_data[:duration]  # Key is :duration, not :duration_seconds
           video_id = video_data[:video_id]
         end
+      end
+      
+      # Extract Instagram username for follow tasks
+      target_instagram_username = nil
+      if is_instagram_follow && campaign.link.present?
+        target_instagram_username = extract_instagram_username(campaign.link)
+        Rails.logger.info "Extracted Instagram username: #{target_instagram_username} from URL: #{campaign.link}"
       end
       
       Task.new(
@@ -143,10 +160,13 @@ module Campaign
         verification_type: verification_type,
         video_duration: video_duration,
         video_id: video_id,
+        
+        # Instagram follow verification fields
+        target_instagram_username: target_instagram_username,
 
-        # Proof settings (not required for auto_video)
-        proof_required: verification_type == 'auto_video' ? false : campaign.proof_required != 'false',
-        proof_type: verification_type == 'auto_video' ? nil : campaign.proof_type,
+        # Proof settings (not required for auto_video or auto_instagram_follow)
+        proof_required: ['auto_video', 'auto_instagram_follow'].include?(verification_type) ? false : campaign.proof_required != 'false',
+        proof_type: ['auto_video', 'auto_instagram_follow'].include?(verification_type) ? nil : campaign.proof_type,
 
         # Metadata - store all actions
         metadata: {
@@ -211,6 +231,33 @@ module Campaign
 
       Date.parse(date_string.to_s).in_time_zone
     rescue ArgumentError
+      nil
+    end
+
+    # Extract Instagram username from URL
+    # Supports formats:
+    # - instagram.com/username
+    # - www.instagram.com/username
+    # - https://instagram.com/username/
+    # - https://www.instagram.com/username/?hl=en
+    # @param url [String] The Instagram profile URL
+    # @return [String, nil] The extracted username or nil
+    def self.extract_instagram_username(url)
+      return nil if url.blank?
+
+      # Match instagram.com/username pattern
+      match = url.to_s.match(%r{(?:https?://)?(?:www\.)?instagram\.com/([a-zA-Z0-9_.]+)}i)
+      
+      if match
+        username = match[1].downcase
+        # Filter out known non-profile paths
+        return nil if %w[p explore reels tv stories p.hel].include?(username)
+        username
+      else
+        nil
+      end
+    rescue => e
+      Rails.logger.error "Failed to extract Instagram username: #{e.message}"
       nil
     end
   end

@@ -12,6 +12,25 @@
     </div>
 
     <nav class="sidebar-nav">
+        <div class="info-card">
+        <%= image_tag 'NavCard_bg/cover4.png', class: 'info-card-cover', alt: '' %>
+        <div class="info-card-content">
+            <% if current_user.avatar.attached? %>
+                <%= image_tag current_user.avatar, class: "info-card-avatar", alt: current_user.full_name %>
+            <% else %>
+                <div class="info-card-avatar info-card-avatar--default">
+                    <%= current_user.first_name&.first&.upcase %><%= current_user.last_name&.first&.upcase %>
+                </div>
+            <% end %>
+            <div class="info-card-text">
+                <%= link_to earner_settings_path, class: "info-card-name" do %>
+                    <span class="text-truncate"><%= current_user.full_name %></span>
+                <% end %>
+                <span class="info-card-role">Earner</span>
+            </div>
+        </div>
+    </div>
+
         <div class="nav-section-title">Main Menu</div>
         
         <%= link_to advertiser_dashboard_path, class: "nav-item #{current_page?(advertiser_dashboard_path) ? 'active' : ''}" do %>
@@ -48,6 +67,15 @@
         <%= link_to advertiser_tasks_path, class: "nav-item #{current_page?(advertiser_tasks_path) ? 'active' : ''}" do %>
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2"/></svg>
             <span>Tasks</span>
+        <% end %>
+
+        <% pending_verifications_count = InstagramVerification.joins(task_completion: :task).where(tasks: { user_id: current_user.id }).where(review_status: 'pending').count rescue 0 %>
+        <%= link_to advertiser_instagram_verifications_path, class: "nav-item #{current_page?(advertiser_instagram_verifications_path) ? 'active' : ''}" do %>
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+            <span>Verifications</span>
+            <% if pending_verifications_count > 0 %>
+                <span class="nav-badge" style="margin-left: auto; background: rgba(239, 68, 68, 0.2); color: #ef4444; font-size: 0.65rem; padding: 2px 6px; border-radius: 10px;"><%= pending_verifications_count %></span>
+            <% end %>
         <% end %>
 
         <div class="nav-section-title">Finance</div>

@@ -1,0 +1,9 @@
+{
+    "sonarExtension.selectedSeverities": [
+        "BLOCKER",
+        "CRITICAL",
+        "MAJOR",
+        "MINOR",
+        "INFO"
+    ]
+}

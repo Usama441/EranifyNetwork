@@ -8,8 +8,15 @@ FactoryBot.define do
     role { 'earner' }
     verified_at { Time.current }
     
+    after(:create) do |user|
+      Wallet.find_or_create_by!(user: user) { |w| w.balance = 0 }
+    end
+    
     trait :advertiser do
       role { 'advertiser' }
+      after(:create) do |user|
+        Wallet.find_or_create_by!(user: user) { |w| w.balance = 1000 }
+      end
     end
     
     trait :admin do

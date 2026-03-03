@@ -11,6 +11,7 @@ class TaskCompletion < ApplicationRecord
   belongs_to :verification_token, class_name: 'TaskVerificationToken', optional: true
   belongs_to :video_session, class_name: 'VideoWatchSession', optional: true
   belongs_to :install_event, class_name: 'AndroidInstallEvent', optional: true
+  belongs_to :instagram_verification, class_name: 'InstagramVerification', optional: true
 
   # Enums
   enum :status, { pending: 'pending', approved: 'approved', rejected: 'rejected' }
@@ -97,6 +98,7 @@ class TaskCompletion < ApplicationRecord
     when 'auto_video' then 'Auto - Video Watch'
     when 'android_install' then 'Auto - App Install'
     when 'website_click' then 'Auto - Click Tracking'
+    when 'auto_instagram_follow' then 'Auto - Instagram Follow'
     else verification_method.humanize
     end
   end

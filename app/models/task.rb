@@ -20,7 +20,7 @@ class Task < ApplicationRecord
   # Enums
   STATUSES = %w[active paused completed archived].freeze
   TASK_TYPES = %w[social video app survey website game].freeze
-  VERIFICATION_TYPES = %w[manual auto_video auto_install auto_click].freeze
+  VERIFICATION_TYPES = %w[manual auto_video auto_install auto_click auto_instagram_follow].freeze
 
   # Scopes
   scope :active, -> { where(status: 'active') }
@@ -196,6 +196,27 @@ class Task < ApplicationRecord
   # Check if video supports checkpoints (long/extra_long)
   def supports_checkpoints?
     checkpoint_interval.present?
+  end
+
+  # ============================================================
+  # INSTAGRAM FOLLOW TASK METHODS
+  # ============================================================
+
+  # Check if task is instagram follow type
+  def instagram_follow?
+    verification_type == 'auto_instagram_follow' || 
+      (platform.to_s.downcase == 'instagram' && instagram_follow_action?)
+  end
+  
+  # Check if task has instagram follow action in task_actions
+  def instagram_follow_action?
+    task_actions = metadata&.dig('task_actions') || [metadata&.dig('task_action')].compact
+    task_actions.map(&:to_s).any? { |a| a.downcase == 'follow' }
+  end
+
+  # Confidence threshold for auto-approval
+  def min_confidence_threshold
+    verification_confidence_threshold || 0.75
   end
 
   # Class methods
